@@ -12,6 +12,7 @@ namespace FriendExe.EditorTools
     ///
     /// Menu "friend.exe":
     ///   Play From Title (Ctrl+Shift+P)
+    ///   Build And Run (Linux)             - builds to Builds/Linux/ and launches it
     ///   Rebuild Layout In Open Scene      - re-bake just the scene you have open
     ///   Rebuild All Scene Layouts         - re-bake every scene (overwrites manual edits!)
     ///   Rebuild Persistent Prefab         - audio + overlay/pause/settings prefab
@@ -162,6 +163,38 @@ namespace FriendExe.EditorTools
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             EditorSceneManager.OpenScene(ScenePaths[0]);
             EditorApplication.isPlaying = true;
+        }
+
+        [MenuItem("friend.exe/Build And Run (Linux)", priority = 10)]
+        static void BuildAndRunLinux()
+        {
+            if (EditorApplication.isPlaying) { EditorApplication.isPlaying = false; return; }
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            // A clone without git-lfs leaves tiny text "pointer" files instead of the real assets.
+            var pointer = Directory.GetFiles("Assets/Resources", "*.*", SearchOption.AllDirectories)
+                .Where(f => !f.EndsWith(".meta") && new FileInfo(f).Length < 300)
+                .FirstOrDefault(f => File.ReadAllText(f).StartsWith("version https://git-lfs"));
+            if (pointer != null)
+            {
+                EditorUtility.DisplayDialog("Assets not downloaded",
+                    "'" + pointer + "' is a Git LFS placeholder, not the real file.\n\n" +
+                    "Install git-lfs and run 'git lfs install' then 'git lfs pull' in the project folder, then try again.", "OK");
+                return;
+            }
+
+            var result = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = ScenePaths.Where(File.Exists).ToArray(),
+                locationPathName = "Builds/Linux/friend.exe.x86_64",
+                target = BuildTarget.StandaloneLinux64,
+                options = BuildOptions.AutoRunPlayer,
+            });
+            var s = result.summary;
+            if (s.result == UnityEditor.Build.Reporting.BuildResult.Succeeded)
+                Debug.Log("[friend.exe] Linux build OK (" + (s.totalSize / (1024 * 1024)) + " MB) -> " + Path.GetFullPath("Builds/Linux"));
+            else
+                Debug.LogError("[friend.exe] Linux build " + s.result + " with " + s.totalErrors + " error(s). See the Console above.");
         }
 
         [MenuItem("friend.exe/Rebuild Layout In Open Scene", priority = 20)]
