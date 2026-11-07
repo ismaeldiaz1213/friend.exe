@@ -16,6 +16,11 @@ namespace FriendExe
         [SerializeField] GameObject creditsPanel;
         [SerializeField] Button creditsOk, creditsClose;
 
+        [Header("Dev (jump to a day)")]
+        [SerializeField] Button devButton, devClose;
+        [SerializeField] GameObject devPanel;
+        [SerializeField] Button[] devDays = new Button[6];
+
         protected override void Layout()
         {
             UI.Img(stage, Art.Get("bg_bedroom_night"), null, "Background", false).RT().Fill();
@@ -37,8 +42,26 @@ namespace FriendExe
             creditsButton = MenuButton(body, "Credits", ref y);
             quitButton = MenuButton(body, "Quit", ref y);
 
-            var foot = UI.Label(stage, "Segfault Studios  -  Day 1 prototype", 14, new Color(1, 1, 1, 0.55f), TextAnchor.LowerRight);
-            foot.RT().Place(780, 680, 480, 30);
+            var foot = UI.Label(stage, "Segfault Studios", 14, new Color(1, 1, 1, 0.55f), TextAnchor.LowerRight);
+            foot.RT().Place(700, 682, 480, 30);
+
+            // dev: jump straight to a day with 99 tokens (bottom right)
+            devButton = UI.Button(stage, "dev", null, 13, FontStyle.Normal, "DevButton");
+            devButton.RT().Place(1196, 684, 72, 28);
+            var dp = UI.Node(stage, "DevPanel");
+            dp.Fill();
+            devPanel = dp.gameObject;
+            UI.Blocker(dp, 0.3f);
+            var dw = UI.Window(dp, "Dev - jump to a day", out var db, out devClose, true, Art.Get("icon_computer"));
+            dw.Place(880, 300, 380, 370);
+            UI.Label(db, "Starts a fresh save on that day with 99 tokens.", 14, UI.Gray, TextAnchor.UpperLeft).RT().Place(10, 6, 350, 24);
+            devDays = new Button[6];
+            for (int i = 0; i < 6; i++)
+            {
+                devDays[i] = UI.Button(db, i < 5 ? "Day " + (i + 1) : "Night 5 (last dinner)", null, 16, FontStyle.Normal, "Dev " + (i < 5 ? "Day " + (i + 1) : "Night 5"));
+                devDays[i].RT().Place(10 + (i % 2) * 178, 38 + (i / 2) * 62, i < 5 ? 168 : 168, 50);
+            }
+            devPanel.SetActive(false);
 
             // credits window (hidden)
             var cp = UI.Node(stage, "CreditsPanel");
@@ -51,7 +74,8 @@ namespace FriendExe
                 "<size=24>friend.exe</size>\n" +
                 "a Segfault Studios game\n\n" +
                 "Design\nIsmael Diaz\nSarah Tran\n\n" +
-                "Prototype art, music & sound\ngenerated for this build (see CREDITS.md)\n\n" +
+                "Music: Segfault Studios, and \"Fluffing a Duck\", \"Theme for\nHarold (var. 1)\", \"Merry Go Slower\" by Kevin MacLeod\n(incompetech.com), CC BY 4.0\n" +
+                "Sounds: Kenney, OpenGameArt & Wikimedia Commons\ncontributors (full list in CREDITS.md)\n\n" +
                 "Thank you for being Bahb's friend.",
                 16, UI.Ink, TextAnchor.UpperCenter);
             t.RT().Fill(16, 16, 16, 60);
@@ -83,8 +107,22 @@ namespace FriendExe
             UI.On(creditsOk, () => UI.Hide(creditsPanel));
             UI.On(creditsClose, () => UI.Hide(creditsPanel));
             UI.On(quitButton, Quit);
+            if (devButton != null)
+            {
+                UI.On(devButton, () => UI.Show(this, devPanel));
+                UI.On(devClose, () => UI.Hide(devPanel));
+                for (int i = 0; i < devDays.Length; i++)
+                {
+                    int d = i + 1;
+                    UI.On(devDays[i], () =>
+                    {
+                        if (d <= 5) { GameState.DevStart(d); Scenes.Go(Scenes.Desktop); }
+                        else { GameState.DevStart(5, allGamesDone: true); Scenes.Go(Scenes.Dinner); }
+                    });
+                }
+            }
 
-            continueButton.interactable = GameState.HasSave && !GameState.DayDone && GameState.IntroChatDone;
+            continueButton.interactable = InProgress;
             var label = continueButton.GetComponentInChildren<Text>();
             if (!continueButton.interactable && label != null) label.color = new Color(0.55f, 0.55f, 0.55f);
 
@@ -105,6 +143,8 @@ namespace FriendExe
         IEnumerator MascotBlink()
         {
             // every so often the smile isn't there for a moment
+            // after an ending, PlayPal isn't quite the same
+            if (PlayerPrefs.GetString("fe_ending", "") == "normalized") mascot.sprite = Art.Get("playpal_d4");
             var smile = mascot.sprite;
             while (true)
             {
@@ -117,7 +157,7 @@ namespace FriendExe
 
         void NewGame()
         {
-            if (GameState.HasSave && GameState.IntroChatDone && !GameState.DayDone)
+            if (InProgress)
             {
                 UI.MessageBox(stage, "PlayPal", "Start a new summer?\n\nYour current progress will be erased.",
                     ("Yes", () => { GameState.NewGame(); Scenes.Go(Scenes.Setup); }),
@@ -128,10 +168,13 @@ namespace FriendExe
             Scenes.Go(Scenes.Setup);
         }
 
+        /// <summary>A summer is saved and past the setup wizard.</summary>
+        static bool InProgress => GameState.HasSave && (GameState.IntroChatDone || GameState.Day > 1 || GameState.DayDone);
+
         void Continue()
         {
             GameState.Load();
-            Scenes.Go(GameState.Completed.Count >= GameState.GameIds.Length ? Scenes.Dinner : Scenes.Desktop);
+            Scenes.Go(GameState.ResumeScene());
         }
 
         void Quit()

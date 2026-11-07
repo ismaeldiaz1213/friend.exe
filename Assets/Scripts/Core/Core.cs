@@ -19,6 +19,10 @@ namespace FriendExe
         public const string Smell = "Game_Smell";
         public const string Dinner = "Dinner";
         public const string EndOfDay = "EndOfDay";
+        /// <summary>Morning of Day 2/3: pay to reconnect, or force it when Bahb refuses.</summary>
+        public const string Connect = "Connect";
+        /// <summary>After Night 3: Bahb begs you to disconnect.</summary>
+        public const string Ending = "Ending";
 
         public static string ForGame(string id)
         {

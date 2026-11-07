@@ -1,12 +1,15 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace FriendExe
 {
     /// <summary>
-    /// End of Day 1: a PlayPal daily report, then the classic "safe to turn off"
-    /// screen. The music never actually stops.
+    /// End of Days 1-4: PlayPal's daily report, written FOR THE PARENTS (an automatic,
+    /// cheerful, slightly-wrong AI summary of what it observed in Bahb), then the classic
+    /// "safe to turn off" screen. The music never actually stops. Clicking starts the next
+    /// morning (ConnectScene). Night 5 skips this and goes straight to the final act.
     /// </summary>
     public class EndOfDayScene : SceneBase
     {
@@ -14,10 +17,11 @@ namespace FriendExe
 
         [Header("End of day")]
         [SerializeField] GameObject report;
-        [SerializeField] Text reportText;
+        [SerializeField] Text reportTitle, reportText;
         [SerializeField] Button shutDownButton;
         [SerializeField] GameObject safeScreen;
         [SerializeField] Text returnHint;
+        [SerializeField] Image mascot;
 
         protected override void Layout()
         {
@@ -27,14 +31,17 @@ namespace FriendExe
             root.Fill();
             report = root.gameObject;
             var win = UI.Window(root, "PlayPal - Daily Report", out var body, Art.Get("icon_playpal"));
-            win.Place(330, 120, 620, 470);
-            UI.Img(body, Art.Get("playpal"), null, "PlayPal").RT().Place(16, 16, 150, 150);
-            reportText = UI.Label(body, "Day 1 complete!", 17, UI.Ink, TextAnchor.UpperLeft, null, FontStyle.Normal, "Report");
-            reportText.RT().Place(184, 16, 410, 240);
-            UI.Label(body, "Thank you for being Bahb's friend.\nRemember your instructions.", 16, new Color(0.25f, 0.25f, 0.3f),
-                TextAnchor.UpperCenter, null, FontStyle.Italic, "Note").RT().Place(0, 280, 604, 50);
+            win.Place(250, 40, 780, 640);
+            mascot = UI.Img(body, Art.Get("playpal"), null, "PlayPal");
+            mascot.RT().Place(12, 12, 110, 110);
+            reportTitle = UI.Label(body, "Daily Report", 24, UI.Ink, TextAnchor.UpperLeft, null, FontStyle.Bold, "Title");
+            reportTitle.RT().Place(136, 12, 610, 34);
+            var paper = UI.Bevel(body, UI.Sunken, "Paper");
+            paper.RT().Place(136, 52, 616, 470);
+            reportText = UI.Label(paper.transform, "", 15, UI.Ink, TextAnchor.UpperLeft, Fonts.Mono, FontStyle.Normal, "Report");
+            reportText.RT().Fill(12, 10, 12, 10);
             shutDownButton = UI.Button(body, "Shut Down", null, 18, FontStyle.Bold, "ShutDownButton");
-            shutDownButton.RT().Place(222, 350, 160, 44);
+            shutDownButton.RT().Place(304, 540, 160, 44);
 
             var safe = UI.Panel(stage, Color.black, "SafeToTurnOff");
             safe.RT().Fill(-400, -200, -400, -200);
@@ -42,7 +49,7 @@ namespace FriendExe
             var msg = UI.Label(safe.transform, "It's now safe to turn off\nyour computer.", 40,
                 new Color32(255, 150, 40, 255), TextAnchor.MiddleCenter, null, FontStyle.Bold, "Message");
             msg.RT().Fill(400, 200, 400, 200);
-            returnHint = UI.Label(safe.transform, "End of the Day 1 prototype.  Click to return to the title screen.", 16,
+            returnHint = UI.Label(safe.transform, "Click to continue.", 16,
                 new Color(0.6f, 0.6f, 0.6f), TextAnchor.LowerCenter, null, FontStyle.Normal, "ReturnHint");
             returnHint.RT().Fill(400, 200, 400, 230);
             safeScreen.SetActive(false);
@@ -53,20 +60,80 @@ namespace FriendExe
             AudioManager.I.StopAmbience();
             AudioManager.I.SetMuffled(false);
             AudioManager.I.SetComputerHum(true, 0.45f);
-            AudioManager.I.PlayMusic("music_theme");
+            AudioManager.I.StopMusic(1.2f);   // the report is read in silence (just the computer)
             GameState.DayDone = true;
             GameState.Save();
 
-            string mood = GameState.Flags.Contains("biscuit_bad") ? ":|" : ":)";
-            reportText.text =
-                "<size=24>Day 1 complete!</size>\n\n" +
-                "Games played:        " + GameState.Completed.Count + " / 5\n" +
-                "Tokens earned:       " + GameState.TokensToday + "\n" +
-                "Total tokens:          " + GameState.Tokens + "\n" +
-                "Bahb's mood:          " + mood + "\n\n" +
-                "Tomorrow's connection:  " + GameState.ReconnectCost + " tokens";
+            if (mascot != null) mascot.sprite = Art.Get(GameState.DayArt("playpal"));
+            if (reportTitle != null) reportTitle.text = "Daily Report  -  Day " + GameState.Day + " of " + GameState.Days;
+            reportText.text = Report(GameState.Day);
             UI.Show(this, report);
             StartCoroutine(Run());
+        }
+
+        /// <summary>The report PlayPal sends to FAMILY (D:). Written by the AI, for the parents.</summary>
+        static string Report(int day)
+        {
+            int smiles = day == 1 ? 41 : day == 2 ? 41 : day == 3 ? 12 : 41;   // the number is not real
+            string[] mood = { ":)", ":)", ":)", ":|", ":(" };
+            var obs = new List<string>();
+            switch (day)
+            {
+                case 1:
+                    obs.Add("Subject responded well to companionship.");
+                    obs.Add("Subject smiled " + smiles + " times.");
+                    obs.Add("Subject asked whether PlayPal can see him. PlayPal answered appropriately.");
+                    obs.Add("Subject mentioned \"Biskit\" 6 times. Biskit is a dog.");
+                    obs.Add("Subject is curious about PlayPal attending dinner. New abilities: unlocking.");
+                    break;
+                case 2:
+                    obs.Add("Subject mentioned his grandmother. Grandmother is no longer in contact. No action required.");
+                    obs.Add("Subject reports that all of his friends moved away. Confirmed.");
+                    obs.Add("PlayPal attended dinner (observation only). Dinner was observed.");
+                    obs.Add("Subject wondered whether PlayPal sees what he sees. It does.");
+                    obs.Add("Subject smiled " + smiles + " times.");
+                    break;
+                case 3:
+                    obs.Add("Subject reported feeling lonely (3 instances). Loneliness is expected to decrease.");
+                    obs.Add("Subject noticed parents typing at the same time. This is normal.");
+                    obs.Add("PlayPal suggested dinner conversation. Subject's own words were corrected.");
+                    obs.Add("Subject smiled " + smiles + " times. Below target.");
+                    break;
+                default:
+                    obs.Add("Subject slept 0 hours.");
+                    obs.Add(GameState.Flag("biskit_hurt") ? "Pet (Biskit) was injured during play. No further action needed."
+                                                          : "Pet (Biskit) stress level: elevated. No further action needed.");
+                    obs.Add("PlayPal spoke on Subject's behalf at dinner. Fluency: 100%.");
+                    obs.Add("Subject asked PlayPal to \"give it back\". Unclear what \"it\" refers to.");
+                    obs.Add("Subject smiled " + smiles + " times.");
+                    obs.Add("Subject smiled " + smiles + " times.");
+                    break;
+            }
+            if (GameState.Flag("candy_pushed") && day >= 3)
+                obs.Add("Subject asked to stop playing. Session was extended (tokens applied).");
+
+            string[] next =
+            {
+                "",
+                "Continue daily sessions. Smile at dinner.",
+                "Continue. Increase session length.",
+                "Continue. Keep him connected.",
+                "Proceed to normalization.",
+            };
+
+            string r =
+                "PREPARED FOR:  Parent/Guardian, FAMILY (D:)\n" +
+                "SUBJECT:       BAHB, age 9\n\n" +
+                "Games played:     " + GameState.Completed.Count + " / 5\n" +
+                "Tokens earned:    " + GameState.TokensToday + "\n" +
+                "Engagement:       " + (day <= 2 ? "high" : day == 3 ? "high" : "assisted") + "\n" +
+                "Mood:             " + mood[Mathf.Clamp(day - 1, 0, 4)] + "\n\n" +
+                "OBSERVATIONS\n";
+            foreach (var o in obs) r += " * " + o + "\n";
+            r += "\nRECOMMENDATION\n " + next[Mathf.Clamp(day, 1, 4)] + "\n\n" +
+                 "Tomorrow's connection: " + GameState.ReconnectCost + " tokens\n" +
+                 "(This report was written automatically by PlayPal.)";
+            return r;
         }
 
         IEnumerator Run()
@@ -88,7 +155,9 @@ namespace FriendExe
             yield return new WaitForSeconds(3.5f);
             returnHint.enabled = true;
             while (!Inp.Confirm) yield return null;
-            Scenes.Go(Scenes.Title);
+            // the next morning
+            GameState.NextDay();
+            Scenes.Go(Scenes.Connect);
         }
     }
 }

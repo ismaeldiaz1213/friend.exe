@@ -6,7 +6,9 @@ the script builds the camera and all UI at runtime. This script also writes
 the .meta for each bootstrap script so the GUID referenced by the scene is
 stable. Re-running keeps existing GUIDs.
 
-Usage:  python Tools/gen_scenes.py   (do it while Unity is closed or unfocused)
+Usage:  python Tools/gen_scenes.py           only writes scenes that don't exist yet
+        python Tools/gen_scenes.py --force   rewrites EVERY scene (wipes baked layouts!)
+(do it while Unity is closed or unfocused)
 """
 import os
 import re
@@ -24,6 +26,8 @@ SCENES = [
     ("Game_Smell", "Minigames/SmellSwipeGame.cs"),
     ("Dinner", "Scenes/DinnerScene.cs"),
     ("EndOfDay", "Scenes/EndOfDayScene.cs"),
+    ("Connect", "Scenes/ConnectScene.cs"),
+    ("Ending", "Scenes/EndingScene.cs"),
 ]
 
 SCRIPT_META = """fileFormatVersion: 2
@@ -229,6 +233,8 @@ def guid_of(meta_path):
 
 
 def main():
+    import sys
+    force = "--force" in sys.argv
     scenes_dir = os.path.join(ROOT, "Assets", "Scenes")
     os.makedirs(scenes_dir, exist_ok=True)
     for name, script in SCENES:
@@ -241,6 +247,8 @@ def main():
             with open(smeta, "w", newline="\n") as f:
                 f.write(SCRIPT_META.format(guid=sg))
         scene_path = os.path.join(scenes_dir, name + ".unity")
+        if os.path.exists(scene_path) and not force:
+            continue   # keep baked layouts
         with open(scene_path, "w", newline="\n") as f:
             f.write(SCENE.format(name=name, script_guid=sg))
         if guid_of(scene_path + ".meta") is None:

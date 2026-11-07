@@ -11,6 +11,13 @@ namespace FriendExe
     ///   GamePage    - built by each game's LayoutGame()
     ///   ResultsPage - score, tokens, Back to Desktop
     /// Bahb comments from the footer speech bubble via <see cref="Say"/>.
+    ///
+    /// Every game has three versions (<see cref="Level"/> 1-3, see GameState.Level) plus
+    /// per-day touches (<see cref="Day"/>). The games get more "AI-made" every day
+    /// (<see cref="Artifact"/>, <see cref="Mangle"/>): ghost doubles, mirrored or stretched things,
+    /// confident typos. On Day 5 the screen itself glitches (<see cref="Off"/>) and Bahb tries to
+    /// disconnect at the start of every game.
+    /// The window, buttons and results page never change; only the content gets worse.
     /// </summary>
     public abstract class MinigameScene : SceneBase
     {
@@ -21,6 +28,12 @@ namespace FriendExe
         /// <summary>Bahb's line on the instructions page.</summary>
         protected virtual string IntroLine => "yay!!";
 
+        /// <summary>1 = Days 1-2 (harmless), 2 = Days 3-4 (darker), 3 = Day 5 (most disturbing).</summary>
+        protected static int Level => GameState.Level;
+        protected static int Day => GameState.Day;
+        /// <summary>Bahb's usual face today (GameState.Face keeps him looking normal until Day 4).</summary>
+        protected static string Mood => Day <= 2 ? "happy" : Day == 3 ? "neutral" : Day == 4 ? "tired" : "scared";
+
         [Header("Frame")]
         [SerializeField] Button closeButton;
         [SerializeField] protected RectTransform gamePage;
@@ -29,6 +42,14 @@ namespace FriendExe
         [SerializeField] Text resultTitle, resultScore, resultTokens;
         [SerializeField] Text tokenText, statusText, bubbleText;
         [SerializeField] Image bubbleFace;
+        [SerializeField] Image room;
+        [SerializeField] Text introTitle, introText;
+
+        [Header("Day 5: Bahb tries to disconnect")]
+        [SerializeField] GameObject holdPrompt;
+        [SerializeField] Text holdText;
+        [SerializeField] Image holdFill;
+        [SerializeField] Button holdButton, letGoButton;
 
         protected int score, maxScore, earned;
         Coroutine sayRoutine;
@@ -42,7 +63,8 @@ namespace FriendExe
 
         protected override void Layout()
         {
-            UI.Img(stage, Art.Get("bg_bedroom"), null, "Room", false).RT().Fill();
+            room = UI.Img(stage, Art.Get("bg_bedroom"), null, "Room", false);
+            room.RT().Fill();
             UI.Panel(stage, new Color(0, 0.1f, 0.15f, 0.45f), "Dim").RT().Fill();
 
             var win = UI.Window(stage, Title + "  -  PlayPal Games", out var body, out closeButton, true, Art.Get(IconName));
@@ -57,8 +79,10 @@ namespace FriendExe
             intro.Fill(4, 4, 4, 4);
             introPage = intro.gameObject;
             UI.Img(intro, Art.Get(IconName), null, "BigIcon").RT().Place(448, 40, 160, 160);
-            UI.Label(intro, Title, 40, UI.Ink, TextAnchor.UpperCenter, Fonts.Kid, FontStyle.Bold, "Title").RT().Place(0, 210, 1056, 60);
-            UI.Label(intro, Instructions, 20, new Color(0.2f, 0.2f, 0.25f), TextAnchor.UpperCenter, null, FontStyle.Normal, "Instructions").RT().Place(178, 280, 700, 140);
+            introTitle = UI.Label(intro, Title, 40, UI.Ink, TextAnchor.UpperCenter, Fonts.Kid, FontStyle.Bold, "Title");
+            introTitle.RT().Place(0, 210, 1056, 60);
+            introText = UI.Label(intro, Instructions, 20, new Color(0.2f, 0.2f, 0.25f), TextAnchor.UpperCenter, null, FontStyle.Normal, "Instructions");
+            introText.RT().Place(178, 280, 700, 140);
             playButton = UI.Button(intro, "Play!", null, 22, FontStyle.Bold, "PlayButton");
             playButton.RT().Place(428, 430, 200, 56);
 
@@ -102,6 +126,25 @@ namespace FriendExe
             tokenText.RT().Place(68, 8, 140, 40);
             statusText = UI.Label(tray.transform, "", 13, UI.Gray, TextAnchor.UpperLeft, null, FontStyle.Normal, "ThisGame");
             statusText.RT().Place(70, 46, 140, 24);
+
+            // Day 5: "BAHB is disconnecting..."
+            var hp = UI.Node(stage, "DisconnectPrompt");
+            hp.Fill();
+            holdPrompt = hp.gameObject;
+            UI.Blocker(hp, 0.35f);
+            var hw = UI.Window(hp, "PlayPal", out var hb, Art.Get("icon_playpal"));
+            hw.Place(380, 230, 520, 250);
+            holdText = UI.Label(hb, "BAHB is disconnecting...", 17, UI.Ink, TextAnchor.UpperLeft, null, FontStyle.Normal, "Message");
+            holdText.RT().Place(14, 10, 476, 96);
+            var bar = UI.Bevel(hb, UI.Sunken, "Progress");
+            bar.RT().Place(14, 108, 476, 26);
+            holdFill = UI.Panel(bar.transform, UI.Navy, "Fill");
+            holdFill.RT().Place(4, 4, 0, 18);
+            holdButton = UI.Button(hb, "Keep connection open", null, 15, FontStyle.Bold, "KeepButton");
+            holdButton.RT().Place(14, 148, 230, 40);
+            letGoButton = UI.Button(hb, "Let him go", null, 15, FontStyle.Normal, "LetGoButton");
+            letGoButton.RT().Place(260, 148, 230, 40);
+            holdPrompt.SetActive(false);
         }
 
         /// <summary>Build this game's static UI inside the 1056 x 540 game page (top-left origin).</summary>
@@ -114,8 +157,16 @@ namespace FriendExe
             var am = AudioManager.I;
             am.SetMuffled(false);
             am.StopAmbience();
-            am.PlayMusic("music_theme");
+            am.PlayMusic(GameState.DayMusic);
             am.SetComputerHum(true, 0.3f);
+
+            // Older bakes didn't store these; find them by name.
+            if (room == null) room = stage.Find("Room")?.GetComponent<Image>();
+            if (introText == null) introText = introPage.transform.Find("Instructions")?.GetComponent<Text>();
+            if (room != null) room.sprite = Art.Get(GameState.DayArt("bg_bedroom"));
+            if (introText != null) introText.text = Instructions;   // per-level text (the bake has Level 1's)
+            bubbleText.text = "";
+
             UI.On(closeButton, Quit);
             UpdateTokens();
             StartCoroutine(Run());
@@ -129,8 +180,22 @@ namespace FriendExe
             resultsPage.SetActive(false);
             bool go = false;
             UI.On(playButton, () => go = true);
-            Say(IntroLine, "happy");
+            Say(IntroLine, Mood);
             while (!go) yield return null;
+
+            // Day 5: he tries to leave every time
+            if (Day >= 5 && holdPrompt != null)
+            {
+                bool keep = false;
+                yield return HoldOn(k => keep = k);
+                if (!keep)
+                {
+                    GameState.SetFlag("let_go");
+                    GameState.Save();
+                    Scenes.Go(Scenes.Ending);
+                    yield break;
+                }
+            }
 
             // game
             introPage.SetActive(false);
@@ -145,7 +210,9 @@ namespace FriendExe
             bool great = maxScore == 0 || score >= maxScore * 0.75f;
             resultTitle.text = great ? "Great job!" : "Nice try!";
             resultScore.text = "Score:  " + score + " / " + maxScore;
-            resultTokens.text = "+" + earned + " tokens";
+            if (Day == 4) resultTitle.text = great ? "Great job! Great job!" : "Nice try! Great job!";
+            if (Day >= 5) { resultTitle.text = "Great job, Bahb."; resultScore.text = "Score:  " + score + " / " + maxScore + " / " + maxScore; }
+            resultTokens.text = (earned >= 0 ? "+" : "") + earned + " tokens";
             StartCoroutine(UI.Pop(resultTitle.transform));
             AudioManager.Play("correct", 0.7f);
 
@@ -154,6 +221,139 @@ namespace FriendExe
             while (!back) yield return null;
             GameState.CompleteGame(GameId, score, maxScore, earned);
             Scenes.Go(Scenes.Desktop);
+        }
+
+        /// <summary>Bahb tries to disconnect. Keeping him here costs tokens (no one covers it today).</summary>
+        IEnumerator HoldOn(System.Action<bool> done)
+        {
+            holdPrompt.SetActive(true);
+            holdPrompt.transform.SetAsLastSibling();
+            holdButton.gameObject.SetActive(false);
+            letGoButton.gameObject.SetActive(false);
+            holdText.text = "BAHB is disconnecting...";
+            AudioManager.Play("ui_error", 0.7f);
+            Say("im leaving", "cry");
+            for (float t = 0; t < 2.2f; t += Time.deltaTime)
+            {
+                holdFill.RT().Place(4, 4, 468 * Mathf.Min(1, t / 2.6f), 18);
+                yield return null;
+            }
+            bool afford = Wallet >= GameState.KeepCost;
+            holdText.text = "BAHB is trying to end the connection.\n\nKeep the connection open?  " + GameState.KeepCost + " tokens." +
+                            (afford ? "" : "\nYou don't have enough tokens.");
+            holdButton.gameObject.SetActive(true);
+            letGoButton.gameObject.SetActive(true);
+            holdButton.interactable = afford;
+            int pick = 0;
+            holdButton.onClick.RemoveAllListeners();
+            letGoButton.onClick.RemoveAllListeners();
+            UI.On(holdButton, () => pick = 1);
+            UI.On(letGoButton, () => pick = 2);
+            AudioManager.Play("ding", 0.6f);
+            while (pick == 0) yield return null;
+            holdPrompt.SetActive(false);
+            if (pick == 1)
+            {
+                Charge(GameState.KeepCost);
+                AudioManager.Play("glitch", 0.6f);
+                Say("no", "cry");
+            }
+            done(pick == 1);
+        }
+
+        /// <summary>
+        /// Day 5 only: for a moment the screen breaks. Bahb's face is the wrong face, the room
+        /// jumps, the window shakes. Then everything pretends to be normal again.
+        /// </summary>
+        protected void Off()
+        {
+            if (Day < 5) return;
+            StartCoroutine(OffRoutine());
+        }
+
+        IEnumerator OffRoutine()
+        {
+            var faceWas = bubbleFace.sprite;
+            var page = gamePage;
+            var home = page.anchoredPosition;
+            yield return new WaitForSeconds(Random.Range(0.1f, 0.5f));
+            int flickers = Random.Range(2, 5);
+            for (int i = 0; i < flickers; i++)
+            {
+                AudioManager.Play("glitch", 0.45f, Random.Range(0.6f, 1.3f));
+                bubbleFace.sprite = Art.Get("bahb_grin");
+                page.anchoredPosition = home + new Vector2(Random.Range(-14f, 14f), Random.Range(-6f, 6f));
+                if (room != null) room.color = new Color(1f, 0.6f, 0.6f);
+                yield return new WaitForSeconds(Random.Range(0.03f, 0.09f));
+                bubbleFace.sprite = faceWas;
+                page.anchoredPosition = home;
+                if (room != null) room.color = Color.white;
+                yield return new WaitForSeconds(Random.Range(0.04f, 0.15f));
+            }
+        }
+
+        // ---------------------------------------------------------------- AI weirdness
+
+        /// <summary>How often things come out "AI-made" today (0 on Day 1).</summary>
+        protected static float Weirdness => Day <= 1 ? 0f : Day == 2 ? 0.06f : Day == 3 ? 0.16f : Day == 4 ? 0.34f : 0.6f;
+
+        /// <summary>
+        /// Maybe give a spawned picture an AI-image defect: a faint ghost double, mirrored,
+        /// stretched, an uncanny tint, or a copy of itself lined up beside it. Day 2 is rare
+        /// and subtle; by Day 5 most things are a little wrong.
+        /// </summary>
+        protected static void Artifact(Image img, float chance = -1f)
+        {
+            if (img == null) return;
+            if (chance < 0) chance = Weirdness;
+            if (Random.value >= chance) return;
+            var rt = img.RT();
+            int kind = Random.Range(0, Day <= 2 ? 2 : Day == 3 ? 4 : 5);
+            switch (kind)
+            {
+                case 0:   // ghost double, slightly offset, like a bad blend
+                    var ghost = UI.Img(rt, img.sprite, new Color(1, 1, 1, 0.35f), "ghost");
+                    ghost.RT().Fill();
+                    ghost.RT().anchoredPosition = new Vector2(Random.Range(6f, 16f) * (Random.value < 0.5f ? -1 : 1), Random.Range(-8f, 8f));
+                    ghost.raycastTarget = false;
+                    break;
+                case 1:   // mirrored
+                    rt.localScale = new Vector3(-rt.localScale.x, rt.localScale.y, 1);
+                    break;
+                case 2:   // stretched wrong
+                    rt.localScale = new Vector3(rt.localScale.x * Random.Range(1.15f, 1.35f), rt.localScale.y * Random.Range(0.7f, 0.85f), 1);
+                    break;
+                case 3:   // uncanny colour
+                    img.color = Random.value < 0.5f ? new Color(0.75f, 1f, 0.85f) : new Color(1f, 0.8f, 0.95f);
+                    break;
+                default:  // copies of itself in a neat row
+                    for (int i = 1; i <= Random.Range(2, 4); i++)
+                    {
+                        var c = UI.Img(rt, img.sprite, img.color, "copy");
+                        c.RT().Fill();
+                        c.RT().anchoredPosition = new Vector2(i * rt.sizeDelta.x * 0.42f, 0);
+                        c.raycastTarget = false;
+                    }
+                    break;
+            }
+        }
+
+        /// <summary>A label, the way a model that's nearly sure would write it.</summary>
+        protected static string Mangle(string label, float chance = -1f)
+        {
+            if (string.IsNullOrEmpty(label)) return label;
+            if (chance < 0) chance = Weirdness * 0.8f;
+            if (Day <= 2 || Random.value >= chance) return label;
+            int k = Random.Range(0, Day >= 5 ? 4 : 3);
+            if (k == 0 && label.Length > 3)
+            {
+                int i = Random.Range(1, label.Length - 2);                       // two letters swap
+                var a = label.ToCharArray(); var t = a[i]; a[i] = a[i + 1]; a[i + 1] = t;
+                return new string(a);
+            }
+            if (k == 1) return label + " " + label.ToLowerInvariant();          // said twice
+            if (k == 2 && label.Length > 3) return label.Remove(Random.Range(1, label.Length - 1), 1);   // a letter gone
+            return "Bahb";                                                       // Day 5
         }
 
         /// <summary>The actual game. Update score/maxScore and call Award().</summary>
@@ -175,16 +375,28 @@ namespace FriendExe
             AudioManager.Play("token", 0.6f);
         }
 
+        /// <summary>Tokens the player has right now (saved + earned this game).</summary>
+        protected int Wallet => GameState.Tokens + earned;
+
+        /// <summary>Spend tokens during a game (e.g. to keep playing past Bahb's limit).</summary>
+        protected void Charge(int n)
+        {
+            earned -= n;
+            UpdateTokens();
+            AudioManager.Play("ui_close", 0.6f, 0.8f);
+        }
+
         void UpdateTokens()
         {
             tokenText.text = "x " + (GameState.Tokens + earned);
-            statusText.text = earned > 0 ? "+" + earned + " this game" : "";
+            statusText.text = earned != 0 ? (earned > 0 ? "+" : "") + earned + " this game" : "";
         }
 
         /// <summary>Bahb says something in the footer bubble.</summary>
-        protected void Say(string text, string mood = "neutral")
+        protected void Say(string text, string mood = null)
         {
-            bubbleFace.sprite = Art.Get("bahb_" + mood);
+            var face = Art.Get("bahb_" + GameState.Face(mood ?? Mood));
+            if (face != null) bubbleFace.sprite = face;
             if (sayRoutine != null) StopCoroutine(sayRoutine);
             sayRoutine = StartCoroutine(SayRoutine(text));
         }

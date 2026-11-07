@@ -132,6 +132,8 @@ namespace FriendExe
 
         protected override void Begin()
         {
+            // No music during setup (Run() stops it at boot): just the computer running.
+            // The music starts on the desktop, once Bahb picks up.
             AudioManager.I.SetMuffled(false);
             AudioManager.I.StopAmbience();
             UI.On(nextButton, () => advance = true);
@@ -178,8 +180,6 @@ namespace FriendExe
             bootScreen.SetActive(false);
             AudioManager.Play("startup");
             yield return new WaitForSeconds(1.6f);
-            AudioManager.I.PlayMusic("music_theme");
-            AudioManager.I.SetComputerHum(true, 0.45f);
 
             // --- wizard ---------------------------------------------------------
             UI.Show(this, wizard);
@@ -227,29 +227,30 @@ namespace FriendExe
             yield return WaitNext();
             nextButton.interactable = false;
 
-            // The first connection: the music goes away and there's nothing but the modem
-            // for ~15 seconds. The music only comes back once Bahb is on the other end.
+            // The first connection: ~20 seconds of nothing but the modem.
+            // The music starts for the first time once Bahb is on the other end.
             heading.text = "Connecting...";
             ShowPage(pageProgress);
             AudioManager.I.StopMusic(1.2f);
             yield return new WaitForSecondsRealtime(1.6f);
             AudioManager.Play("dialup_long", 0.9f);
 
-            // statuses timed to the audio in dialup_long.wav (seconds -> text, bar %)
+            // Statuses timed to dialup_long (a real modem recording, see Tools/get_audio.py):
+            // dial tone 0.2s, DTMF 1.2s, calling tones 4.7s, answer 8.2s, 2100 Hz 12.2s, handshake 15.7s.
             (float at, string text, float bar)[] steps =
             {
                 (0.0f, "Waiting for dial tone...", 0.03f),
-                (1.6f, "Dialing 555-0192...", 0.10f),
-                (3.4f, "Ringing...", 0.18f),
-                (5.9f, "Remote computer answered.", 0.30f),
-                (7.8f, "Verifying user name and password...", 0.42f),
-                (10.6f, "Negotiating...", 0.55f),
-                (13.4f, "Logging on to network...", 0.88f),
-                (15.6f, "Connected to: BAHB", 1.00f),
+                (1.2f, "Dialing 555-0192...", 0.10f),
+                (4.6f, "Ringing...", 0.18f),
+                (8.2f, "Remote computer answered.", 0.30f),
+                (12.2f, "Verifying user name and password...", 0.42f),
+                (15.7f, "Negotiating...", 0.60f),
+                (18.4f, "Logging on to network...", 0.88f),
+                (19.9f, "Connected to: BAHB", 1.00f),
             };
             float shown = 0f;
             int step = 0;
-            for (float t = 0; t < 17f; t += Time.unscaledDeltaTime)
+            for (float t = 0; t < 21f; t += Time.unscaledDeltaTime)
             {
                 while (step < steps.Length - 1 && t >= steps[step + 1].at) step++;
                 progressStatus.text = steps[step].text;

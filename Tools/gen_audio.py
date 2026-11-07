@@ -1,15 +1,20 @@
 """
-friend.exe -- procedural music + sound effect generator.
+friend.exe -- the game's ORIGINAL music (synthesized from scratch with numpy).
 
-Everything is synthesized from scratch with numpy (no samples, no external
-audio). Output goes to Assets/Resources/Audio/*.wav (16-bit mono).
+Only the music comes from here now. All sound effects are real recordings built by
+Tools/get_audio.py (the old synthesized SFX functions are kept below for reference,
+but main() no longer writes them, so they can't overwrite the real ones).
 
-Usage:  python Tools/gen_audio.py
+Usage:  python Tools/gen_audio.py      writes music_theme, music_title, music_day5
 
-Tracks
-  music_theme   120 BPM toy-keyboard loop. Never stops. The rhythm game
-                syncs to it, so keep it at 120 BPM / beat 1 at t = 0.
+Tracks (Assets/Resources/Audio/*.wav)
+  music_theme   Day 1. 120 BPM toy-keyboard loop. The rhythm game syncs to it,
+                so keep it at 120 BPM / beat 1 at t = 0.
   music_title   The same tune on a music box, with a little tape wobble.
+  music_day5    Day 5: the Day 1 theme again, but wrong: slowed to 96 BPM, a warbling tape, crunchy and
+                a little hissy. Same tempo and length, so it still loops and still
+                lines up with the rhythm game.
+  (Days 2-4 are Kevin MacLeod tracks, see get_audio.py.)
 """
 import math
 import os
@@ -539,18 +544,41 @@ def dialup_long():
     return out
 
 
+SLOW = 0.8   # Day 5 plays at 80% speed (and pitch): 120 BPM -> 96 BPM. GameState.MusicBpm must match.
+
+
+def distort_day3(x):
+    """The Day 1 theme, slowed down and worn out. Beat 1 stays at t = 0."""
+    n0 = len(x)
+    x = np.interp(np.arange(int(n0 / SLOW)) * SLOW, np.arange(n0), x)    # slower and lower
+    n = len(x)
+    t = np.arange(n) / SR
+    length = n / SR
+    # tape wow: a slowly wandering delay (whole number of cycles per loop, so it loops cleanly)
+    cycles = max(1, round(length / 2.3))
+    flutter = max(1, round(length / 0.31))
+    delay = 0.0055 * np.sin(2 * np.pi * cycles * t / length) + 0.0009 * np.sin(2 * np.pi * flutter * t / length)
+    src = (t - delay) * SR
+    i0 = np.floor(src).astype(int) % n
+    frac = src - np.floor(src)
+    y = x[i0] * (1 - frac) + x[(i0 + 1) % n] * frac
+    # crunch: soft clipping + a lower bit depth / sample rate
+    y = np.tanh(2.4 * y / (np.max(np.abs(y)) or 1)) / np.tanh(2.4)
+    hold = 3
+    y = np.repeat(y[::hold], hold)[:n]
+    y = np.round(y * 48) / 48
+    y = lowpass(y, 6500)
+    # a little hiss
+    y = y + 0.012 * lowpass(rng.uniform(-1, 1, n), 4000)
+    return y
+
+
 def main():
-    import sys
-    print("Generating audio ->", OUT_DIR)
-    if "--dialup-only" in sys.argv:
-        save("dialup_long", dialup_long(), 0.7)
-        return
-    if "--computer-only" not in sys.argv:
-        save("music_theme", build_theme(), 0.8)
-        save("music_title", build_title(), 0.8)
-        sfx()
-    computer_sfx()
-    save("dialup_long", dialup_long(), 0.7)
+    print("Generating music ->", OUT_DIR)
+    theme = build_theme()
+    save("music_theme", theme, 0.8)
+    save("music_day5", distort_day3(np.asarray(theme, dtype=np.float64)), 0.78)
+    save("music_title", build_title(), 0.8)
     print("done.")
 
 

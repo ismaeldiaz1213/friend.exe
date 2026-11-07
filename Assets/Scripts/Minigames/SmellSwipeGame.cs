@@ -8,6 +8,9 @@ namespace FriendExe
     /// Smell Swipe: swipe right for a good smell, left for a bad one
     /// (arrow keys / A-D, the buttons, or drag the card).
     /// The last card has no wrong answer, but Bahb remembers which way you swiped.
+    ///   Level 1: burgers and candles (and Biskit).
+    ///   Level 2: everything has gone off. Biskit smells like medicine.
+    ///   Level 3: rot, gas, Mom and Dad (they don't smell like anything), and Biskit.
     /// </summary>
     public class SmellSwipeGame : MinigameScene
     {
@@ -15,16 +18,18 @@ namespace FriendExe
         protected override string Title => "Smell Swipe";
         protected override string IconName => "icon_smell";
         protected override string Instructions => "Does it smell GOOD or BAD?\nSwipe right for good, left for bad.\n(Arrow keys, buttons, or drag the card.)";
-        protected override string IntroLine => "sniff sniff lol";
+        protected override string IntroLine => Day == 1 ? "sniff sniff lol" : Day == 2 ? "sniff sniff!!" : Day == 3 ? "everything smells weird today" :
+                                               Day == 4 ? "why are the words spelled wrong" : "i dont want to";
 
         struct Card
         {
             public string Item, Name;
             public int Good;   // 1 good, 0 bad, -1 either
-            public Card(string item, string name, int good) { Item = item; Name = name; Good = good; }
+            public string Sound;   // extra sound when the card appears (flies, gas...)
+            public Card(string item, string name, int good, string sound = null) { Item = item; Name = name; Good = good; Sound = sound; }
         }
 
-        static readonly Card[] Deck =
+        static readonly Card[] Deck1 =
         {
             new Card("burger", "Burger", 1),
             new Card("sock", "Old Sock", 0),
@@ -34,8 +39,50 @@ namespace FriendExe
             new Card("fish", "Old Fish", 0),
             new Card("soap", "Soap", 1),
             new Card("flower", "Flower", 1),
-            new Card("biscuit", "Biscuit", -1),
+            new Card("biskit", "Biskit", -1),
         };
+
+        static readonly Card[] Deck2 =
+        {
+            new Card("burger_moldy", "Burger", 0, "snd_flies"),
+            new Card("candle", "Candle", 1),
+            new Card("milk", "Milk", 0),
+            new Card("soap", "Soap", 1),
+            new Card("apple_rotten", "Apple", 0, "snd_flies"),
+            new Card("cookie", "Cookie", 1),
+            new Card("flower_dead", "Flower", 0),
+            new Card("trash", "Trash", 0, "snd_flies"),
+            new Card("biskit_hurt", "Biskit", -1),
+        };
+
+        static Card[] Deck3 => new[]
+        {
+            new Card("burger_moldy", "Burgr", 0, "snd_flies"),
+            new Card("gas", "Gas", 0, "snd_gas"),
+            new Card("mom", "Mom", -1),
+            new Card("fish", "Old Fsh", 0, "snd_flies"),
+            new Card("dad", "Dad", -1),
+            new Card("apple_rotten", "Apple Apple", 0, "snd_flies"),
+            new Card("milk", "Mlik", 0),
+            new Card("flower_dead", "Flower", 0),
+            GameState.Flag("biskit_dead") ? new Card("biskit_dead", "Biskit", -1, "snd_flies") : new Card("biskit_hurt", "Biskit", -1),
+        };
+
+        // Day 4: almost right. The names aren't quite spelled right either.
+        static readonly Card[] Deck4 =
+        {
+            new Card("burger_moldy", "Burger", 0, "snd_flies"),
+            new Card("candle", "Candel", 1),
+            new Card("milk", "Milk", 0),
+            new Card("mom", "Mom", -1),
+            new Card("apple_rotten", "Aple", 0, "snd_flies"),
+            new Card("soap", "Soap", 1),
+            new Card("flower_dead", "Flower", 0),
+            new Card("trash", "Trash", 0, "snd_flies"),
+            new Card("biskit_hurt", "Biskit", -1),
+        };
+
+        static Card[] Deck => Day <= 2 ? Deck1 : Day == 3 ? Deck2 : Day == 4 ? Deck4 : Deck3;
 
         [Header("Smell Swipe")]
         [SerializeField] Text counter;
@@ -72,6 +119,39 @@ namespace FriendExe
             c.gameObject.AddComponent<CardDrag>();
         }
 
+        /// <summary>Bahb's comment on a card (null = say nothing).</summary>
+        static string React(Card c, int d, bool correct, int index)
+        {
+            switch (c.Item)
+            {
+                case "sock": return d < 0 ? "EWWW" : "no way thats gross";
+                case "fish": return Level == 1 ? "ewww it has flies" : "it has flies";
+                case "cookie": return Level == 1 ? "cookies!!" : "i dont really want cookies";
+                case "biskit":
+                    if (d > 0) return "biskit smells like popcorn kinda";
+                    GameState.SetFlag("biskit_bad");
+                    return "hey!! he doesnt smell bad";
+                case "burger_moldy": return Level == 2 ? "ew its all fuzzy" : null;
+                case "milk": return "it smells sour";
+                case "gas": return "it makes my head hurt";
+                case "mom": return "she doesnt smell like anything";
+                case "dad": return "same as mom";
+                case "biskit_hurt":
+                    if (Level == 2) return d > 0 ? "he smells like medicine" : "hes not bad hes just sick";
+                    return "he smells like the vet";
+                case "biskit_dead": return "why is biskit in here";
+                default: return index == 0 && Level == 1 ? (correct ? "yeah!" : "huh?") : null;
+            }
+        }
+
+        static string ReactMood(Card c)
+        {
+            if (Level == 1) return c.Item == "cookie" || c.Item == "biskit" ? "happy" : "unsure";
+            if (c.Item == "biskit_dead") return "cry";
+            if (c.Item == "mom" || c.Item == "dad") return "scared";
+            return Level == 2 ? "unsure" : "sad";
+        }
+
         void Zone(Transform page, string name, float x, Color bg, string icon, string label, Color labelColor)
         {
             var z = UI.Panel(page, bg, name);
@@ -82,24 +162,26 @@ namespace FriendExe
 
         protected override IEnumerator Play()
         {
-            maxScore = Deck.Length;
+            var deck = Deck;
+            maxScore = deck.Length;
             cardHome = card.anchoredPosition;
             UI.On(badButton, () => decision = -1);
             UI.On(goodButton, () => decision = 1);
             var drag = card.GetComponent<CardDrag>();
             drag.OnSwipe = d => decision = d;
 
-            for (int i = 0; i < Deck.Length; i++)
+            for (int i = 0; i < deck.Length; i++)
             {
-                var c = Deck[i];
-                counter.text = "Card " + (i + 1) + " / " + Deck.Length;
+                var c = deck[i];
+                counter.text = "Card " + (i + 1) + " / " + deck.Length;
                 cardIcon.sprite = Art.Get("item_" + c.Item);
-                cardName.text = c.Name;
+                cardName.text = Mangle(c.Name);
                 card.anchoredPosition = cardHome;
                 card.localRotation = Quaternion.identity;
                 card.gameObject.SetActive(true);
                 StartCoroutine(UI.Pop(card, 0.2f));
                 AudioManager.Play("sniff", 0.7f);
+                if (c.Sound != null) AudioManager.Play(c.Sound, 0.5f);
                 drag.enabled = true;
 
                 decision = 0;
@@ -126,22 +208,10 @@ namespace FriendExe
                 if (correct) { score++; Award(1); AudioManager.Play("correct", 0.6f); }
                 else AudioManager.Play("wrong", 0.6f);
 
-                switch (c.Item)
-                {
-                    case "sock": Say(d < 0 ? "EWWW" : "no way thats gross", "unsure"); break;
-                    case "fish": Say("ewww it has flies", "unsure"); break;
-                    case "cookie": Say("cookies!!", "happy"); break;
-                    case "biscuit":
-                        if (d > 0) Say("biscuit smells like popcorn kinda", "happy");
-                        else
-                        {
-                            Say("hey!! he doesnt smell bad", "unsure");
-                            GameState.Flags.Add("biscuit_bad");
-                        }
-                        break;
-                    default: if (i == 0) Say(correct ? "yeah!" : "huh?", correct ? "happy" : "unsure"); break;
-                }
-                yield return new WaitForSeconds(c.Item == "biscuit" ? 2.2f : 0.5f);
+                Off();
+                string line = React(c, d, correct, i);
+                if (line != null) Say(line, ReactMood(c));
+                yield return new WaitForSeconds(c.Good < 0 ? 2.4f : line != null && Level > 1 ? 1.2f : 0.5f);
             }
         }
     }

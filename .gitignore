@@ -116,3 +116,6 @@ InitTestScene*.unity*
 # Python caches from Tools/
 __pycache__/
 *.pyc
+
+# downloaded sound sources (Tools/get_audio.py)
+Tools/.audio_cache/

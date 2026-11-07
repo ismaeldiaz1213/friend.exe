@@ -671,8 +671,8 @@ def cry(p):
 
 
 @item
-def biscuit(p):
-    """Biscuit's face, for menus."""
+def biskit(p):
+    """Biskit's face, for menus."""
     tan, brown, cream = (214, 160, 98), (130, 82, 46), (246, 226, 196)
     p.circle(128, 132, 92, tan)
     p.blob(110, 94, 42, 30, brown, ow=0, seed=7)
