@@ -18036,6 +18036,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9eca5eae8a0af4272a8d0858e9c6e72b, type: 2}
   - {fileID: 11400000, guid: 1da891755d4854b51819e8394d4bdce1, type: 2}
   - {fileID: 11400000, guid: 3af94042a2ec34199b39e2eaf0d88dc1, type: 2}
+  - {fileID: 11400000, guid: 339b5017c93b44f239ea6eb22a7df246, type: 2}
   presetIndex: 0
   environmentPalettes:
   - {fileID: 11400000, guid: 61edd738cedf34a42afce1f7945208df, type: 2}

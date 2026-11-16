@@ -117,167 +117,169 @@ def crayon_dog(c, x, y, col, seed=4):
 # BEDROOM - PHYSICAL
 # =============================================================================
 def bedroom_physical():
+    """Bahb's room is in the basement: low drop ceiling, a pipe, wood paneling, one small high
+    window at grass level, a bare bulb, carpet, and the stairs up to the rest of the house."""
     c = Canvas(320, 180, BG)
-    # wallpaper: tiny warm flowers on a staggered grid
-    for j, y in enumerate(range(6, 112, 12)):
-        for x in range(4 + (j % 2) * 8, 320, 16):
-            c.px(x, y, BGL)
-            c.px(x - 1, y, BGL)
-            c.px(x + 1, y, BGL)
-            c.px(x, y - 1, BGL)
-            c.px(x, y + 1, BGL)
-    # skirting + floor
+    yy, xx = np.mgrid[0:180, 0:320]
+    rng = np.random.default_rng(11)
+
+    # ---- wood paneling: uneven grooves, a little knotty (human, imperfect)
+    x = 3
+    while x < 320:
+        c.line([(x, 17), (x, 109)], EN)
+        c.line([(x + 1, 17), (x + 1, 109)], BGL)
+        x += int(rng.integers(9, 14))
+    for _ in range(18):
+        kx, ky = int(rng.integers(0, 320)), int(rng.integers(22, 106))
+        c.put(c.m_ellipse(kx, ky, 1.5, 1), EN)
+    # ---- drop ceiling + pipe
+    c.rect(0, 0, 319, 12, HI)
+    for gx in range(0, 320, 24):
+        c.line([(gx, 0), (gx, 12)], EL)
+    c.line([(0, 6), (319, 6)], EL)
+    c.line([(0, 12), (319, 12)], ED)
+    c.rect(0, 13, 319, 15, ED)
+    c.line([(0, 13), (319, 13)], EL)
+    for bx in range(30, 320, 70):
+        c.rect(bx, 12, bx + 2, 16, INK)
+    c.dither(c.m_rect(0, 16, 319, 20), EN, 0.35)
+    # ---- skirting + carpet floor
     c.rect(0, 110, 319, 117, EL)
     c.line([(0, 110), (319, 110)], ED)
     c.line([(0, 118), (319, 118)], INK)
     c.rect(0, 119, 319, 179, EN)
-    rng = np.random.default_rng(11)
-    ys = [119, 123, 128, 134, 141, 149, 158, 168, 179]
-    for i in range(len(ys) - 1):
-        c.line([(0, ys[i + 1]), (319, ys[i + 1])], ED)
-        x = int(rng.integers(0, 40))
-        while x < 320:
-            c.line([(x, ys[i] + 1), (x, ys[i + 1] - 1)], ED)
-            x += int(rng.integers(38, 70))
-        # grain flecks
-        for _ in range(14):
-            gx, gy = int(rng.integers(0, 320)), int(rng.integers(ys[i] + 1, ys[i + 1]))
-            c.px(gx, gy, EL)
-    c.dither(c.m_rect(0, 119, 319, 124), ED, 0.35)
+    for _ in range(420):
+        sx, sy = int(rng.integers(0, 320)), int(rng.integers(120, 180))
+        c.px(sx, sy, ED if rng.random() < 0.6 else EL)
+    c.dither(c.m_rect(0, 119, 319, 123), ED, 0.4)
 
-    # window + sunset sky
-    wx0, wy0, wx1, wy1 = 232, 16, 286, 84
-    c.rect(wx0, wy0, wx1, wy1, EL)
-    gx0, gy0, gx1, gy1 = wx0 + 4, wy0 + 4, wx1 - 4, wy1 - 4
-    yy = np.mgrid[0:180, 0:320][0]
-    sky = c.m_rect(gx0, gy0, gx1, gy1)
-    c.put(sky, HUL)
-    lvl = np.clip((yy - gy0) / (gy1 - gy0) * 1.25 - 0.1, 0, 1)
-    c.dither(sky, HI, lvl)
-    c.put(c.m_ellipse(248, 70, 9, 9) & sky, HI)
-    c.put(edge(c.m_ellipse(248, 70, 11, 11)) & sky & ~c.m_ellipse(248, 70, 9, 9), HUL)
-    roofs = c.m_poly([(gx0, 80), (gx0, 72), (242, 66), (250, 72), (256, 72), (256, 68), (266, 61), (276, 68), (gx1, 68), (gx1, 80)])
-    c.put(roofs & sky, ED)
-    for wx in (262, 268):
-        c.px(wx, 71, HUL)
-    c.rect(258, gy0, 259, gy1, EL)
-    c.rect(gx0, 48, gx1, 49, EL)
-    c.put(edge(c.m_rect(wx0, wy0, wx1, wy1)), INK)
-    c.put(edge(sky), ED)
-    c.rect(wx0 - 4, wy1, wx1 + 4, wy1 + 4, EL)
-    c.put(edge(c.m_rect(wx0 - 4, wy1, wx1 + 4, wy1 + 4)), INK)
-    # curtains (organic folds, tied back)
-    for side in (0, 1):
-        if side == 0:
-            pts = [(222, 10), (238, 10), (240, 30), (235, 58), (239, 62), (233, 70), (231, 100), (219, 100), (221, 64), (217, 40)]
-        else:
-            pts = [(280, 10), (296, 10), (301, 40), (297, 64), (299, 100), (287, 100), (285, 70), (279, 62), (283, 58), (278, 30)]
-        m = c.m_poly(pts)
-        c.put(m, HU)
-        cx = 228 if side == 0 else 290
-        for k in (-4, 1, 5):
-            c.put(m & c.m_line([(cx + k, 12), (cx + k + (2 if side else -2), 58), (cx + k, 98)]), SL)
-        c.put(m & c.m_line([(cx - 1, 14), (cx - 1, 56)]), HUL)
-        ol(c, m)
-        c.rect(cx - 5, 60, cx + 5, 62, SD)
-    c.line([(214, 9), (306, 9)], ED)
-    c.line([(214, 10), (306, 10)], INK)
-    c.rect(212, 8, 214, 11, ED)
-    c.rect(306, 8, 308, 11, ED)
+    # ---- the high hopper window: ground level outside, grass against the glass
+    wx0, wy0, wx1, wy1 = 110, 20, 176, 40
+    win = c.m_rect(wx0, wy0, wx1, wy1)
+    c.put(win, EL)
+    gl = c.m_rect(wx0 + 3, wy0 + 3, wx1 - 3, wy1 - 3)
+    c.put(gl, HI)
+    c.dither(gl, BGL, np.clip((yy - wy0) / (wy1 - wy0) * 0.9, 0, 1))
+    blades = gl & (yy > wy1 - 3 - (np.abs(np.sin(xx * 1.7) * 4 + np.sin(xx * 0.45) * 2)).astype(int))
+    c.put(blades, ED)
+    c.put(gl & (yy >= wy1 - 4), ED)
+    c.rect(142, wy0 + 3, 143, wy1 - 3, EL)
+    c.put(edge(win), INK)
+    c.put(edge(gl), ED)
+    c.rect(wx0 - 2, wy1, wx1 + 2, wy1 + 2, EL)
+    c.put(edge(c.m_rect(wx0 - 2, wy1, wx1 + 2, wy1 + 2)), INK)
+    # pale daylight falling from it (weak - this is a basement)
+    beam = c.m_poly([(wx0 + 4, wy1 + 3), (wx1 - 4, wy1 + 3), (wx1 + 14, 110), (wx0 + 20, 110)])
+    dither_relight(c, np.where(beam, 0.25, 0), {BG: BGL, EN: BGL})
 
-    # sunbeam through the window onto wall and floor
-    beam = c.m_poly([(238, 88), (284, 88), (176, 178), (70, 178)]) & ~c.m_rect(216, 0, 305, 100)
-    yb = np.mgrid[0:180, 0:320][0]
-    strength = np.where(beam, 0.55 - (yb / 180) * 0.15, 0)
-    dither_relight(c, strength, {BG: BGL, EN: EL, ED: EN, EL: HI})
+    # ---- the bare bulb: the warm light of the room
+    bx, by = 204, 30
+    c.line([(bx, 16), (bx, by - 4)], INK)
+    c.rect(bx - 2, by - 5, bx + 2, by - 3, ED)
+    bulb = c.m_ellipse(bx, by, 3.2, 3.6)
+    glow = np.sqrt((xx - bx) ** 2 + ((yy - by) * 1.3) ** 2)
+    dither_relight(c, np.clip(1 - glow / 70, 0, 1) * 0.75, {BG: BGL, EN: BG, ED: EN})
+    c.put(bulb, HI)
+    c.put(edge(bulb), HUL)
+    c.line([(bx + 4, by - 3), (bx + 4, by + 16)], ED)     # pull chain
+    c.px(bx + 4, by + 17, EL)
+    # far from the bulb the basement falls off into shadow
+    dark = np.clip((glow - 150) / 110, 0, 1) * 0.6 * (yy > 16) * (yy < 111)
+    dither_relight(c, dark, {BG: EN, BGL: BG, EN: ED})
 
-    # poster: Bahb's crayon drawing of Biskit (slightly crooked)
-    pm = c.m_poly([(128, 25), (166, 24), (167, 70), (129, 71)])
+    # ---- the stairs up (right): wooden treads, a door at the top with light under it
+    st = c.m_poly([(234, 118), (319, 22), (319, 118)])
+    c.put(st, ED)
+    for k in range(12):
+        ty = 118 - k * 8
+        tx = 234 + k * 7.6
+        tread = c.m_rect(int(tx), ty - 2, 319, ty)
+        c.put(tread & st, EL)
+        c.put(c.m_rect(int(tx), ty - 1, 319, ty - 1) & st, EN)
+    c.put(edge(st), INK)
+    c.dither(c.m_poly([(234, 118), (319, 30), (319, 118)]) & (yy > 100), VOID, 0.35)
+    c.line([(232, 98), (318, 4)], ED)                     # handrail
+    c.line([(232, 99), (318, 5)], INK)
+    for k in range(5):
+        px_ = 240 + k * 17
+        c.line([(px_, 98 - int(k * 17 * 1.09) + 1), (px_, 118 - int(k * 17 * 1.13))], ED)
+    c.rect(300, 17, 319, 22, HUL)                         # light from the upstairs door
+
+    # ---- crayon drawing of Biskit above the bed, family photo beside it
+    pm = c.m_poly([(40, 35), (78, 34), (79, 80), (41, 81)])
     c.put(pm, HI)
     ol(c, pm)
-    c.text(133, 29, "BISKIT", SU, wobble_seed=3)
-    crayon_dog(c, 133, 42, EN)
-    for (tx, ty) in ((126, 23), (162, 22)):
+    c.text(45, 39, "BISKIT", SU, wobble_seed=3)
+    crayon_dog(c, 45, 52, EN)
+    for (tx, ty) in ((38, 33), (74, 32)):
         c.rect(tx, ty, tx + 5, ty + 2, HUL)
-    # family photo
-    fm = c.m_rect(98, 40, 116, 54)
+    fm = c.m_rect(86, 46, 102, 58)
     fill_ol(c, fm, EN)
-    c.rect(101, 43, 113, 51, HUL)
-    for hx, hy, r in ((104, 47, 1.6), (108, 46, 1.6), (111, 48, 1.2)):
+    c.rect(89, 49, 99, 55, HUL)
+    for hx, hy, r in ((91, 52, 1.4), (94, 51, 1.4), (97, 53, 1.1)):
         c.put(c.m_ellipse(hx, hy, r, r), ED)
-    c.line([(102, 51), (112, 51)], ED)
-    # shelf + toys
-    c.rect(176, 52, 216, 54, EL)
-    ol(c, c.m_rect(176, 52, 216, 54))
-    for bx in (180, 210):
-        c.line([(bx, 55), (bx + 2, 58)], ED)
-    fill_ol(c, c.m_rect(179, 43, 185, 51), SU)
-    c.text(181, 45, "A", HI)
-    bm = c.m_ellipse(194, 47, 4.5, 4.5)
-    fill_ol(c, bm, HU)
-    c.px(193, 45, HUL)
-    rb = c.m_rect(202, 41, 209, 51)
+
+    # ---- shelf + toys under the bulb
+    c.rect(178, 62, 222, 64, EL)
+    ol(c, c.m_rect(178, 62, 222, 64))
+    for sx in (182, 216):
+        c.line([(sx, 65), (sx + 2, 68)], ED)
+    fill_ol(c, c.m_rect(182, 53, 188, 61), SU)
+    c.text(184, 55, "A", HI)
+    fill_ol(c, c.m_ellipse(197, 57, 4.5, 4.5), HU)
+    c.px(196, 55, HUL)
+    rb = c.m_rect(205, 51, 212, 61)
     fill_ol(c, rb, EL)
-    c.px(204, 44, INK)
-    c.px(207, 44, INK)
-    c.line([(205, 39), (205, 40)], INK)
+    c.px(207, 54, INK)
+    c.px(210, 54, INK)
+    c.line([(208, 49), (208, 50)], INK)
 
-    # bed (headboard left, patchwork quilt)
-    hb = c.m_poly([(4, 128), (4, 64), (7, 58), (13, 56), (19, 58), (22, 64), (22, 128)])
+    # ---- bed (left), patchwork quilt
+    hb = c.m_poly([(4, 128), (4, 70), (7, 64), (13, 62), (19, 64), (22, 70), (22, 128)])
     fill_ol(c, hb, EN)
-    c.line([(9, 64), (9, 122)], ED)
-    c.line([(16, 64), (16, 122)], ED)
-    fb = c.m_poly([(114, 128), (114, 82), (117, 78), (121, 78), (124, 82), (124, 128)])
+    c.line([(9, 70), (9, 122)], ED)
+    c.line([(16, 70), (16, 122)], ED)
+    fb = c.m_poly([(104, 128), (104, 88), (107, 84), (111, 84), (114, 88), (114, 128)])
     fill_ol(c, fb, EN)
-    frame = c.m_rect(20, 104, 118, 114)
+    frame = c.m_rect(20, 106, 108, 116)
     fill_ol(c, frame, ED)
-    c.line([(22, 106), (116, 106)], EN)
-    pil = c.m_blob(36, 86, 15, 7, 0.1, 16, seed=8)
+    c.line([(22, 108), (106, 108)], EN)
+    pil = c.m_blob(36, 90, 14, 6.5, 0.1, 16, seed=8)
     fill_ol(c, pil, HI)
-    c.line([(26, 89), (44, 90)], HUL)
-    quilt = c.m_poly([(44, 84), (60, 82), (90, 83), (113, 86), (116, 106), (112, 110), (96, 108), (80, 111),
-                      (62, 108), (46, 111), (24, 109), (22, 96), (30, 92)])
+    c.line([(26, 93), (44, 94)], HUL)
+    quilt = c.m_poly([(44, 88), (60, 86), (84, 87), (103, 90), (106, 108), (102, 112), (86, 110), (70, 113),
+                      (54, 110), (40, 113), (24, 111), (22, 99), (30, 95)])
     c.put(quilt, SU)
-    yy, xx = np.mgrid[0:180, 0:320]
-    patch = quilt & ((((xx - 24) // 10) + ((yy - 82) // 8)) % 2 == 0)
+    patch = quilt & ((((xx - 24) // 10) + ((yy - 86) // 8)) % 2 == 0)
     c.put(patch, SL)
-    dots = quilt & ((xx % 10 == 5) & (yy % 8 == 2))
-    c.put(dots, HUL)
-    c.put(quilt & c.m_rect(0, 103, 319, 112), SD)
+    c.put(quilt & ((xx % 10 == 5) & (yy % 8 == 2)), HUL)
+    c.put(quilt & c.m_rect(0, 105, 319, 114), SD)
     ol(c, quilt)
-    c.dither(c.m_rect(22, 115, 116, 122), VOID, 0.5)
-    # nightlight in the wall socket by the bed
-    c.rect(128, 100, 131, 105, HUL)
-    ol(c, c.m_rect(128, 100, 131, 105))
+    c.dither(c.m_rect(22, 117, 106, 124), VOID, 0.5)
+    c.rect(112, 101, 115, 105, HUL)                       # nightlight in the socket
+    ol(c, c.m_rect(112, 101, 115, 105))
 
-    # toy box
-    tb = c.m_rect(236, 100, 294, 138)
+    # ---- toy box (right of Bahb)
+    tb = c.m_rect(184, 92, 230, 124)
     fill_ol(c, tb, SU)
-    c.rect(237, 101, 293, 106, SL)
-    c.line([(237, 107), (293, 107)], SD)
-    c.text(254, 116, "TOYS", HI, wobble_seed=9)
-    c.line([(237, 137), (293, 137)], SD)
-    # dog bed
-    db = c.m_ellipse(205, 133, 22, 7)
+    c.rect(185, 93, 229, 97, SL)
+    c.line([(185, 98), (229, 98)], SD)
+    c.text(199, 106, "TOYS", HI, wobble_seed=9)
+    # ---- Biskit's bed (he sits on it, front left) and the braided rug
+    db = c.m_ellipse(62, 168, 30, 8)
     fill_ol(c, db, HU)
-    inner = c.m_ellipse(205, 132, 15, 4)
+    inner = c.m_ellipse(62, 167, 21, 5)
     c.put(inner, HUL)
     c.put(edge(inner), SD)
-    c.put(c.m_rect(200, 128, 204, 130), HI)    # bone
-    c.px(199, 128, HI); c.px(205, 130, HI)
-    # rug (braided rings)
     for k, role in enumerate([SD, SU, HUL, SU, SL, SU]):
-        c.put(c.m_ellipse(160, 160, 80 - k * 7, 15 - k * 1.6), role)
-    c.put(edge(c.m_ellipse(160, 160, 80, 15)), INK)
-    # floor clutter
-    sock = c.m_poly([(64, 146), (72, 145), (73, 150), (78, 152), (77, 155), (67, 154)])
+        c.put(c.m_ellipse(170, 156, 70 - k * 6, 14 - k * 1.5) & ~c.m_ellipse(62, 168, 31, 9), role)
+    c.put(edge(c.m_ellipse(170, 156, 70, 14)) & ~c.m_ellipse(62, 168, 31, 9), INK)
+    sock = c.m_poly([(246, 150), (254, 149), (255, 154), (260, 156), (259, 159), (249, 158)])
     fill_ol(c, sock, HI)
-    c.line([(66, 149), (72, 149)], SU)
-    cr = c.m_line([(246, 158), (256, 155)], 2)
-    c.put(cr, SU)
-    c.px(257, 155, HI)
+    c.line([(248, 153), (254, 153)], SU)
+    c.put(c.m_line([(118, 132), (128, 129)], 2), SU)
+    c.px(129, 129, HI)
 
-    chair(c, EN, EL, ED)
     c.set_corder_radial(160, 190, noise=0.12, seed=21)
     return c
 
@@ -330,47 +332,43 @@ def desk(name, top, front, key, keyhi, ink=INK, wobble=True):
 def bedroom_physical_geo():
     """Digital intrusions, revealed in order as the Geometry control rises."""
     c = Canvas(320, 180)
-    # 1..60 perfect tile grid on the floor, nearest first
+    # 1..60 a perfect tile grid replaces the carpet, nearest first
     for y in range(119, 180):
         for x in range(0, 320):
             if x % 16 == 0 or (y - 119) % 10 == 0:
                 c.reveal(1 + int((179 - y) / 61 * 55))
                 c.px(x, y, ED)
-    # 60..110 rug becomes a rectangle
+    # 60..110 the rug becomes a rectangle
     c.reveal(70)
-    r = c.m_rect(80, 145, 240, 175)
+    r = c.m_rect(104, 143, 236, 169)
     c.put(r, SU)
-    c.put(c.m_rect(84, 149, 236, 171) & ~c.m_rect(88, 153, 232, 167), HUL)
+    c.put(c.m_rect(108, 147, 232, 165) & ~c.m_rect(112, 151, 228, 161), HUL)
     c.put(edge(r), INK)
-    # 110..150 window becomes a Windows 95 window
+    # 110..150 the window becomes an application window
     c.reveal(120)
-    c.rect(229, 12, 289, 20, SD)
-    c.text(232, 14, "SKY.BMP", HI)
-    bevel_box(c, 280, 13, 286, 18, EL)
-    c.put(edge(c.m_rect(228, 5, 290, 88)), INK)
-    # 150..190 curtains straighten into stepped blocks
+    c.rect(108, 16, 178, 22, SD)
+    c.text(111, 17, "OUTSIDE", HI)
+    bevel_box(c, 170, 17, 176, 21, EL)
+    # 150..190 the paneling straightens: perfectly even grooves
     c.reveal(160)
-    for x0 in (218, 280):
-        m = c.m_rect(x0, 10, x0 + 18, 100)
-        c.put(m, HU)
-        for k in range(x0 + 3, x0 + 18, 5):
-            c.line([(k, 11), (k, 99)], SL)
-        c.put(edge(m), INK)
+    for x in range(4, 320, 10):
+        for y in range(23, 110):
+            if c.role[y, x] == T:
+                c.px(x, y, EN)
     # 190..230 the family photo is replaced by a second, identical drawing
     c.reveal(200)
-    pm = c.m_rect(84, 25, 122, 71)
+    pm = c.m_rect(84, 35, 122, 81)
     c.put(pm, HI)
     c.put(edge(pm), INK)
-    c.text(89, 29, "BISKIT", SU)
-    crayon_dog(c, 89, 42, EN)
-    c.rect(97, 61, 100, 64, SU)
+    c.text(89, 39, "BISKIT", SU)
+    crayon_dog(c, 89, 52, EN)
     # 230..255 confident labels
     c.reveal(236)
-    label(c, 52, 74, "BED")
+    label(c, 48, 76, "BED")
     c.reveal(244)
-    label(c, 193, 118, "DOG")
+    label(c, 270, 64, "STAIRS")
     c.reveal(252)
-    label(c, 238, 92, "TOYS 100%")
+    label(c, 186, 82, "TOYS 100%")
     c.set_corder_radial(160, 190, noise=0.12, seed=21)
     return c
 
@@ -699,11 +697,6 @@ def bedroom_connection():
     c.put(edge(pm), EN)
     crayon_dog(c, 76, 40, ED)
     c.text(76, 29, "BISKIT", ED, wobble_seed=3)
-    cm = c.m_poly([(124, 10), (138, 10), (140, 30), (136, 56), (140, 60), (134, 68), (133, 98), (122, 98), (124, 62), (120, 36)])
-    c.put(cm, EN)
-    c.put(cm & c.m_line([(129, 12), (127, 58), (128, 96)]), EL)
-    c.put(edge(cm), INK)
-
     # ---- right: its twin, rectilinear, purple
     bevel_box(c, 294, 66, 312, 128, SU, hi=SL, lo=SD)
     bevel_box(c, 200, 104, 296, 112, SD, hi=SU, lo=VOID)
@@ -723,19 +716,15 @@ def bedroom_connection():
     for lx in (226, 230, 236, 240):
         c.rect(lx, 49, lx + 1, 54, SU)
     c.text(222, 28, "BISKIT", SL)
-    cm2 = c.m_rect(182, 10, 196, 98)
-    c.put(cm2, SU)
-    for k in range(185, 196, 4):
-        c.line([(k, 11), (k, 97)], SL)
-    c.put(edge(cm2), INK)
-
     # ---- window in the middle: a night sky whose stars sit on a perfect grid
-    wm = c.m_rect(141, 14, 179, 72)
+    wm = c.m_rect(128, 14, 192, 34)
     c.put(wm, VOID)
-    for y in range(18, 70, 6):
-        for x in range(145, 178, 6):
+    for y in range(17, 32, 4):
+        for x in range(131, 190, 5):
             c.px(x, y, HI)
-    c.put(c.m_ellipse(151, 28, 5, 5) & ~c.m_ellipse(154, 26, 5, 5), HI)
+    c.put(c.m_ellipse(140, 22, 4, 4) & ~c.m_ellipse(142, 20, 4, 4), HI)
+    yb = np.mgrid[0:180, 0:320][0]
+    c.put(wm & (yb >= 31), ED)
     c.put(edge(wm) & L_, EN)
     c.put(edge(wm) & R_, SU)
 

@@ -192,7 +192,7 @@ namespace FriendExe.EditorTools
             var v640 = new Vector2Int(640, 360);
             var dark = new Color32(0x1A, 0x14, 0x20, 255);
             SceneDef("Bedroom_Physical", "Bahb's bedroom - physical world", Perspective.Computer, v320, Pal("env_physical"), Color.black,
-                "Golden hour, seen from the computer on the desk. Organic, slightly crooked shapes; warm wood and amber light.",
+                "The basement: low ceiling, one high window at grass level, a bare bulb, stairs up to the house. Seen from the computer on the desk. Organic, slightly crooked shapes; warm paneling and lamplight.",
                 new[] { L("bedroom_physical", true), L("bedroom_physical_fg", false, true) }, new[] { C("bahb", 128, 106), C("biskit", 30, 112) });
             SceneDef("Bedroom_Digital", "Bahb's bedroom - digital world", Perspective.Computer, v320, Pal("env_digital"), Color.black,
                 "The room as the computer models it: one-point perspective, mirrored, bevelled, labelled. The bed is 'selected'.",
@@ -241,6 +241,13 @@ namespace FriendExe.EditorTools
                         L("bedroom_subconscious", false, false, 0, 180, Pal("env_subconscious")), L("bedroom_connection", false, false, 320, 180, Pal("env_connection")) },
                 new[] { C("bahb", 128, 106), C("bahb", 448, 106), C("bahb", 448, 286) },
                 new[] { Cap("Physical", 4, 2, 80), Cap("Digital", 324, 2, 80), Cap("Subconscious", 4, 182, 110), Cap("Connection", 324, 182, 100) });
+
+            // Desktop proof of concept: the basement room composed around the Win95 desktop
+            // (icons on the left, chat window over the right third, taskbar along the bottom).
+            // No Biskit: on the real desktop his story state (hurt, gone) would be contradicted.
+            SceneDef("Desktop_Bedroom", "Desktop wallpaper - basement bedroom", Perspective.Computer, v320, Pal("env_physical"), Color.black,
+                "The production desktop's wallpaper in the new style. Bahb sits where the old Bahb sat; the desk is the taskbar.",
+                new[] { L("bedroom_physical", true) }, new[] { C("bahb", 114, 108) });
         }
 
         // ================================================================ looks (presets)
@@ -314,6 +321,29 @@ namespace FriendExe.EditorTools
                 l => { l.scanlines = 0.3f; l.glow = 0.3f; l.vignette = 0.35f; l.influence = 0.45f; l.geometry = 0.5f; l.transitionPalette = Pal("env_connection"); l.transition = 0.25f; },
                 "PlayPal's purple spreads out from the screen, the room straightens, and Bahb wears PlayPal's face.",
                 ("bahb", 3, null), ("biskit", 3, null));
+            Look("15_Desktop_PoC", "Desktop - basement wallpaper (proof of concept)", "Desktop_Bedroom",
+                l => { l.glow = 0.12f; l.vignette = 0.15f; },
+                "Used by the Desktop proof of concept (friend.exe > Art Direction > Desktop Uses New Art). No scanlines here: the game's own overlay already draws them.",
+                ("bahb", 0, "neutral"));
+        }
+
+        // ================================================================ desktop proof of concept
+
+        const string PocMenu = "friend.exe/Art Direction/Desktop Uses New Art (PoC)";
+
+        [MenuItem(PocMenu, priority = 70)]
+        static void TogglePoc()
+        {
+            DesktopArtPreview.Enabled = !DesktopArtPreview.Enabled;
+            if (DesktopArtPreview.Enabled) ImportArt(false);
+            Debug.Log("[friend.exe] Desktop PoC " + (DesktopArtPreview.Enabled ? "ON - enter the Desktop in Play Mode." : "OFF - production desktop art."));
+        }
+
+        [MenuItem(PocMenu, true)]
+        static bool TogglePocValidate()
+        {
+            Menu.SetChecked(PocMenu, DesktopArtPreview.Enabled);
+            return true;
         }
 
         // ================================================================ scene
