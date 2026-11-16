@@ -1,0 +1,124 @@
+{
+  "id": "biskit",
+  "label": "Biskit",
+  "palette": "biskit",
+  "rules": "Lovable, readable from silhouette alone (ears, patch, collar). Never faceless by default - abstraction stops at dot eyes so the attachment survives.",
+  "max_abstraction": 0.75,
+  "expressions": {
+    "happy": {
+      "eyes": "open",
+      "brows": "none",
+      "mouth": "tongue",
+      "extras": []
+    },
+    "joy": {
+      "eyes": "happy",
+      "brows": "none",
+      "mouth": "tongue",
+      "extras": []
+    },
+    "alert": {
+      "eyes": "open",
+      "brows": "raised",
+      "mouth": "smile",
+      "extras": []
+    },
+    "sad": {
+      "eyes": "sad",
+      "brows": "worried",
+      "mouth": "frown",
+      "extras": []
+    },
+    "flinch": {
+      "eyes": "wide",
+      "brows": "worried",
+      "mouth": "o",
+      "extras": []
+    },
+    "sleepy": {
+      "eyes": "closed",
+      "brows": "none",
+      "mouth": "smile",
+      "extras": []
+    },
+    "still": {
+      "eyes": "vacant",
+      "brows": "none",
+      "mouth": "flat",
+      "extras": []
+    },
+    "hurt_happy": {
+      "eyes": "open",
+      "brows": "none",
+      "mouth": "tongue",
+      "extras": [
+        "bandage"
+      ]
+    }
+  },
+  "layers": [
+    "brows_neutral",
+    "brows_raised",
+    "brows_worried",
+    "extra_bandage",
+    "extra_tears",
+    "eyes_closed",
+    "eyes_dot",
+    "eyes_happy",
+    "eyes_look_l",
+    "eyes_look_r",
+    "eyes_open",
+    "eyes_pal",
+    "eyes_sad",
+    "eyes_vacant",
+    "eyes_wide",
+    "mouth_flat",
+    "mouth_frown",
+    "mouth_line",
+    "mouth_o",
+    "mouth_pal",
+    "mouth_smile",
+    "mouth_tongue",
+    "mouth_wide"
+  ],
+  "states": [
+    {
+      "name": "Innocent",
+      "expression": "happy",
+      "blink": "natural"
+    },
+    {
+      "name": "Subtly unnatural",
+      "expression": "still",
+      "symmetry": true,
+      "blink": "never"
+    },
+    {
+      "name": "Inconsistent",
+      "expression": "hurt_happy",
+      "blink": "natural"
+    },
+    {
+      "name": "Artificial",
+      "expression": "alert",
+      "borrow": 1.0,
+      "blink": "metronome",
+      "contamination": 0.35
+    },
+    {
+      "name": "Abstracted",
+      "expression": "alert",
+      "abstraction": 0.75,
+      "blink": "never",
+      "contamination": 0.5
+    }
+  ],
+  "abstraction": {
+    "extras": 0.2,
+    "brows": 0.4,
+    "eyes_dot": 0.55,
+    "mouth_line": 0.7,
+    "mouth_none": 0.85,
+    "eyes_none": 0.95
+  }
+}

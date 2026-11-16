@@ -1,0 +1,178 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5436c84cf2a04d6bb744b88a08e1695, type: 3}
+  m_Name: dad
+  m_EditorClassIdentifier: Assembly-CSharp::FriendExe.CharacterDesign
+  id: dad
+  label: Dad
+  rules: 'Glasses are part of his identity and persist through every abstraction
+    level - a blank face behind familiar glasses. Unease: mirrored Mom expressions,
+    synced blinks.'
+  palette: {fileID: 11400000, guid: 6fd822e8bf2854fb9affe5e3bf97a00c, type: 2}
+  body: {fileID: 21300000, guid: 7bcbf6ea35c64425eb198b93eb11640d, type: 3}
+  size: {x: 64, y: 64}
+  maxAbstraction: 1
+  persistentExtras:
+  - glasses
+  layers:
+  - name: brows_angry
+    sprite: {fileID: 21300000, guid: 8ed25c1dcae2d4440bbdb6c40daf7205, type: 3}
+  - name: brows_neutral
+    sprite: {fileID: 21300000, guid: 9782e16ae471a4859b6011a28dbd60f5, type: 3}
+  - name: brows_raised
+    sprite: {fileID: 21300000, guid: 1423efc701da04925a923a961e4f0eb8, type: 3}
+  - name: brows_sad
+    sprite: {fileID: 21300000, guid: 8dfb3e1c94a8a4d638f1dc3d95a6efc8, type: 3}
+  - name: brows_worried
+    sprite: {fileID: 21300000, guid: e7c6d93b1b373417a9348e23418ba967, type: 3}
+  - name: extra_glasses
+    sprite: {fileID: 21300000, guid: 03dba418605c44a53aaf98d1af6b0c73, type: 3}
+  - name: eyes_closed
+    sprite: {fileID: 21300000, guid: 61c5dddf598f74ec0856746abf6b56be, type: 3}
+  - name: eyes_dot
+    sprite: {fileID: 21300000, guid: 1bd193982753c437186a9558e74641ef, type: 3}
+  - name: eyes_half
+    sprite: {fileID: 21300000, guid: f8007696645dc47d0822d6a9a5677870, type: 3}
+  - name: eyes_happy
+    sprite: {fileID: 21300000, guid: dd9fb4197c1c0468a902341e70625691, type: 3}
+  - name: eyes_look_down
+    sprite: {fileID: 21300000, guid: a7aa2eed2f2d844f2b5ba557c154bee3, type: 3}
+  - name: eyes_look_l
+    sprite: {fileID: 21300000, guid: 5d967a0a64ff04dee871cb36ff783301, type: 3}
+  - name: eyes_look_r
+    sprite: {fileID: 21300000, guid: b4cd314fd896c4608b47184e02733912, type: 3}
+  - name: eyes_open
+    sprite: {fileID: 21300000, guid: 5c31f0cbe3a4748259f998cb37498822, type: 3}
+  - name: eyes_pal
+    sprite: {fileID: 21300000, guid: 76b4d569498ef4fdea7dfa446a1c018d, type: 3}
+  - name: eyes_vacant
+    sprite: {fileID: 21300000, guid: da3fa8cab2d6f45479a218569e433667, type: 3}
+  - name: eyes_wide
+    sprite: {fileID: 21300000, guid: 43de456de4bae488ebe125da68db2d65, type: 3}
+  - name: mouth_flat
+    sprite: {fileID: 21300000, guid: 7a5ad96babd9b4e6b8bd5d486c8449bb, type: 3}
+  - name: mouth_frown
+    sprite: {fileID: 21300000, guid: 7a204c689cb0a48ec885a3238f38919b, type: 3}
+  - name: mouth_grin
+    sprite: {fileID: 21300000, guid: 5da299f61b3254671a24eaa7f97da6a2, type: 3}
+  - name: mouth_line
+    sprite: {fileID: 21300000, guid: 350e33f717e5147a685e8653153b063b, type: 3}
+  - name: mouth_o
+    sprite: {fileID: 21300000, guid: 660e9fe3e7f5d442cb3a1bba1cde5221, type: 3}
+  - name: mouth_pal
+    sprite: {fileID: 21300000, guid: 3afbd6093c8074fa8a47a333b32ecbd1, type: 3}
+  - name: mouth_smile
+    sprite: {fileID: 21300000, guid: 8d406c9d2406b4b2f82a141b087cb87c, type: 3}
+  - name: mouth_wide
+    sprite: {fileID: 21300000, guid: bb9dd6829f84443b2ac5b726ace2493a, type: 3}
+  - name: mouth_wobble
+    sprite: {fileID: 21300000, guid: 23c8f28dc8a484a1780c7ea9a5464d71, type: 3}
+  expressions:
+  - name: smile
+    eyes: open
+    brows: neutral
+    mouth: smile
+    extras:
+    - glasses
+  - name: warm
+    eyes: happy
+    brows: raised
+    mouth: smile
+    extras:
+    - glasses
+  - name: listening
+    eyes: look_r
+    brows: neutral
+    mouth: smile
+    extras:
+    - glasses
+  - name: flat
+    eyes: half
+    brows: none
+    mouth: flat
+    extras:
+    - glasses
+  - name: stern
+    eyes: open
+    brows: angry
+    mouth: frown
+    extras:
+    - glasses
+  - name: too_wide
+    eyes: open
+    brows: neutral
+    mouth: wide
+    extras:
+    - glasses
+  - name: lens
+    eyes: wide
+    brows: neutral
+    mouth: wide
+    extras:
+    - glasses
+  - name: stare
+    eyes: vacant
+    brows: none
+    mouth: smile
+    extras:
+    - glasses
+  states:
+  - name: Innocent
+    face:
+      expression: smile
+      abstraction: 0
+      symmetry: 0
+      borrow: 0
+      blink: 0
+      contamination: 0
+      signature: 0
+      extrasAdd: []
+  - name: Subtly unnatural
+    face:
+      expression: smile
+      abstraction: 0
+      symmetry: 1
+      borrow: 0
+      blink: 1
+      contamination: 0
+      signature: 0
+      extrasAdd: []
+  - name: Repetitive
+    face:
+      expression: too_wide
+      abstraction: 0
+      symmetry: 1
+      borrow: 0
+      blink: 2
+      contamination: 0
+      signature: 0
+      extrasAdd: []
+  - name: Artificial
+    face:
+      expression: smile
+      abstraction: 0
+      symmetry: 1
+      borrow: 1
+      blink: 2
+      contamination: 0.4
+      signature: 0
+      extrasAdd: []
+  - name: Faceless
+    face:
+      expression: smile
+      abstraction: 1
+      symmetry: 0
+      borrow: 0
+      blink: 1
+      contamination: 0
+      signature: 0
+      extrasAdd: []

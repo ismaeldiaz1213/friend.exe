@@ -1,0 +1,173 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5436c84cf2a04d6bb744b88a08e1695, type: 3}
+  m_Name: mom
+  m_EditorClassIdentifier: Assembly-CSharp::FriendExe.CharacterDesign
+  id: mom
+  label: Mom
+  rules: 'Warm and human at first (lashes, lipstick smile). Unease comes from consistency:
+    symmetry, synchronised blinking, the same smile as Dad, smiling when nothing
+    is funny.'
+  palette: {fileID: 11400000, guid: 55fed182904564bd9883a328617d8e24, type: 2}
+  body: {fileID: 21300000, guid: d315f59dd000f4d52b8d3caf45882b96, type: 3}
+  size: {x: 64, y: 64}
+  maxAbstraction: 1
+  persistentExtras: []
+  layers:
+  - name: brows_angry
+    sprite: {fileID: 21300000, guid: f2cc28e3e0a1641eabc4942ef9206068, type: 3}
+  - name: brows_neutral
+    sprite: {fileID: 21300000, guid: a32c4ed4b610c47938ff38bd748e0d9e, type: 3}
+  - name: brows_raised
+    sprite: {fileID: 21300000, guid: 55e3bfbf3058745378007533ca525831, type: 3}
+  - name: brows_sad
+    sprite: {fileID: 21300000, guid: d0df172250d784ca3a180a14952b8866, type: 3}
+  - name: brows_worried
+    sprite: {fileID: 21300000, guid: 9429a2904f9974bd186d85ebabc80427, type: 3}
+  - name: extra_blush
+    sprite: {fileID: 21300000, guid: c376600a052fe42ddbb9bdfa3b9d2ecb, type: 3}
+  - name: extra_tears
+    sprite: {fileID: 21300000, guid: cdb3042d248714f0abd3e5ad6409fc51, type: 3}
+  - name: eyes_closed
+    sprite: {fileID: 21300000, guid: a20bce1eb7dea4a1d96dc28a749a0554, type: 3}
+  - name: eyes_dot
+    sprite: {fileID: 21300000, guid: 66462d631aaca4bbba9bd022a921dfd4, type: 3}
+  - name: eyes_half
+    sprite: {fileID: 21300000, guid: 3127906fefb9b496ba44a96ea82b5922, type: 3}
+  - name: eyes_happy
+    sprite: {fileID: 21300000, guid: bdf89336fd6ec47eba0b3cdfe864fa0a, type: 3}
+  - name: eyes_look_down
+    sprite: {fileID: 21300000, guid: 94d863e89fee846efb19e46c9603ac21, type: 3}
+  - name: eyes_look_l
+    sprite: {fileID: 21300000, guid: 8b77c07832e23488998af5237770f1a9, type: 3}
+  - name: eyes_look_r
+    sprite: {fileID: 21300000, guid: 77678fd48c7234dcb9940fdf3241546a, type: 3}
+  - name: eyes_open
+    sprite: {fileID: 21300000, guid: 32b5ab22c735040659a94d6c66780827, type: 3}
+  - name: eyes_pal
+    sprite: {fileID: 21300000, guid: 4e06d43e558624bc6bc776a7f1ac8665, type: 3}
+  - name: eyes_vacant
+    sprite: {fileID: 21300000, guid: f15b59567a09f4d9ab2aa16ed3a9afb1, type: 3}
+  - name: eyes_wide
+    sprite: {fileID: 21300000, guid: 451c6b4add675456dacd99cffe3d9dd1, type: 3}
+  - name: mouth_flat
+    sprite: {fileID: 21300000, guid: fc2d5df310359436c922802f033c733a, type: 3}
+  - name: mouth_frown
+    sprite: {fileID: 21300000, guid: 3f1abd02e51404936b202cfc6477f164, type: 3}
+  - name: mouth_grin
+    sprite: {fileID: 21300000, guid: 428179cdcab6044b3b4f5e6c11be4d2b, type: 3}
+  - name: mouth_line
+    sprite: {fileID: 21300000, guid: 6eac1b36e82294942b6bdf481089f2ee, type: 3}
+  - name: mouth_o
+    sprite: {fileID: 21300000, guid: 98cb399082595435bbeafe0294d1422a, type: 3}
+  - name: mouth_pal
+    sprite: {fileID: 21300000, guid: fb0edde2f1c5b4fd19026029d637457e, type: 3}
+  - name: mouth_smile
+    sprite: {fileID: 21300000, guid: 4655d747b8e5347d28276e5db92e7370, type: 3}
+  - name: mouth_wide
+    sprite: {fileID: 21300000, guid: 278abe20a34a04965a3b5fcba2e6d6e3, type: 3}
+  - name: mouth_wobble
+    sprite: {fileID: 21300000, guid: eec7ead118eca42cc99bf3452f3c056a, type: 3}
+  expressions:
+  - name: smile
+    eyes: open
+    brows: neutral
+    mouth: smile
+    extras:
+    - blush
+  - name: warm
+    eyes: happy
+    brows: raised
+    mouth: smile
+    extras:
+    - blush
+  - name: listening
+    eyes: look_l
+    brows: neutral
+    mouth: smile
+    extras: []
+  - name: flat
+    eyes: half
+    brows: none
+    mouth: flat
+    extras: []
+  - name: worried
+    eyes: look_down
+    brows: worried
+    mouth: frown
+    extras: []
+  - name: too_wide
+    eyes: open
+    brows: neutral
+    mouth: wide
+    extras: []
+  - name: lens
+    eyes: wide
+    brows: neutral
+    mouth: wide
+    extras: []
+  - name: stare
+    eyes: vacant
+    brows: none
+    mouth: smile
+    extras: []
+  states:
+  - name: Innocent
+    face:
+      expression: warm
+      abstraction: 0
+      symmetry: 0
+      borrow: 0
+      blink: 0
+      contamination: 0
+      signature: 0
+      extrasAdd: []
+  - name: Subtly unnatural
+    face:
+      expression: smile
+      abstraction: 0
+      symmetry: 1
+      borrow: 0
+      blink: 1
+      contamination: 0
+      signature: 0
+      extrasAdd: []
+  - name: Repetitive
+    face:
+      expression: too_wide
+      abstraction: 0
+      symmetry: 1
+      borrow: 0
+      blink: 2
+      contamination: 0
+      signature: 0
+      extrasAdd: []
+  - name: Artificial
+    face:
+      expression: smile
+      abstraction: 0
+      symmetry: 1
+      borrow: 1
+      blink: 2
+      contamination: 0.4
+      signature: 0
+      extrasAdd: []
+  - name: Faceless
+    face:
+      expression: smile
+      abstraction: 1
+      symmetry: 0
+      borrow: 0
+      blink: 1
+      contamination: 0
+      signature: 0
+      extrasAdd: []

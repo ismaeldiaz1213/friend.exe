@@ -16,6 +16,11 @@ namespace FriendExe.EditorTools
 
         void OnPreprocessTexture()
         {
+            if (assetPath.StartsWith("Assets/ArtDirection/Sprites/"))
+            {
+                IndexMap((TextureImporter)assetImporter);
+                return;
+            }
             if (!assetPath.StartsWith("Assets/Resources/Art/")) return;
             var ti = (TextureImporter)assetImporter;
             bool ui = assetPath.Contains("/Art/UI/");
@@ -41,6 +46,31 @@ namespace FriendExe.EditorTools
             ti.SetTextureSettings(s);
             ti.maxTextureSize = 2048;
             ti.textureCompression = ui ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;
+        }
+
+        /// <summary>
+        /// Art-direction role maps (Tools/graphics/pixkit.py): the channels are data, not colour, so they must
+        /// arrive bit-exact - point filter, uncompressed, linear (no sRGB), no mipmaps, no alpha dilation.
+        /// </summary>
+        static void IndexMap(TextureImporter ti)
+        {
+            var s = new TextureImporterSettings();
+            ti.ReadTextureSettings(s);
+            s.textureType = TextureImporterType.Sprite;
+            s.spriteMode = (int)SpriteImportMode.Single;
+            s.spriteMeshType = SpriteMeshType.FullRect;
+            s.spritePixelsPerUnit = 100;
+            s.spriteAlignment = (int)SpriteAlignment.Center;
+            s.mipmapEnabled = false;
+            s.sRGBTexture = false;
+            s.alphaIsTransparency = false;
+            s.wrapMode = TextureWrapMode.Clamp;
+            s.filterMode = FilterMode.Point;
+            s.npotScale = TextureImporterNPOTScale.None;
+            s.spriteBorder = Vector4.zero;
+            ti.SetTextureSettings(s);
+            ti.maxTextureSize = 2048;
+            ti.textureCompression = TextureImporterCompression.Uncompressed;
         }
     }
 }

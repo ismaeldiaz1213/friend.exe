@@ -1,0 +1,144 @@
+{
+  "id": "dad",
+  "label": "Dad",
+  "palette": "dad",
+  "rules": "Glasses are part of his identity and persist through every abstraction level - a blank face behind familiar glasses. Unease: mirrored Mom expressions, synced blinks.",
+  "persistent_extras": [
+    "glasses"
+  ],
+  "expressions": {
+    "smile": {
+      "eyes": "open",
+      "brows": "neutral",
+      "mouth": "smile",
+      "extras": [
+        "glasses"
+      ]
+    },
+    "warm": {
+      "eyes": "happy",
+      "brows": "raised",
+      "mouth": "smile",
+      "extras": [
+        "glasses"
+      ]
+    },
+    "listening": {
+      "eyes": "look_r",
+      "brows": "neutral",
+      "mouth": "smile",
+      "extras": [
+        "glasses"
+      ]
+    },
+    "flat": {
+      "eyes": "half",
+      "brows": "none",
+      "mouth": "flat",
+      "extras": [
+        "glasses"
+      ]
+    },
+    "stern": {
+      "eyes": "open",
+      "brows": "angry",
+      "mouth": "frown",
+      "extras": [
+        "glasses"
+      ]
+    },
+    "too_wide": {
+      "eyes": "open",
+      "brows": "neutral",
+      "mouth": "wide",
+      "extras": [
+        "glasses"
+      ]
+    },
+    "lens": {
+      "eyes": "wide",
+      "brows": "neutral",
+      "mouth": "wide",
+      "extras": [
+        "glasses"
+      ]
+    },
+    "stare": {
+      "eyes": "vacant",
+      "brows": "none",
+      "mouth": "smile",
+      "extras": [
+        "glasses"
+      ]
+    }
+  },
+  "layers": [
+    "brows_angry",
+    "brows_neutral",
+    "brows_raised",
+    "brows_sad",
+    "brows_worried",
+    "extra_glasses",
+    "eyes_closed",
+    "eyes_dot",
+    "eyes_half",
+    "eyes_happy",
+    "eyes_look_down",
+    "eyes_look_l",
+    "eyes_look_r",
+    "eyes_open",
+    "eyes_pal",
+    "eyes_vacant",
+    "eyes_wide",
+    "mouth_flat",
+    "mouth_frown",
+    "mouth_grin",
+    "mouth_line",
+    "mouth_o",
+    "mouth_pal",
+    "mouth_smile",
+    "mouth_wide",
+    "mouth_wobble"
+  ],
+  "states": [
+    {
+      "name": "Innocent",
+      "expression": "smile",
+      "blink": "natural"
+    },
+    {
+      "name": "Subtly unnatural",
+      "expression": "smile",
+      "symmetry": true,
+      "blink": "never"
+    },
+    {
+      "name": "Repetitive",
+      "expression": "too_wide",
+      "symmetry": true,
+      "blink": "metronome"
+    },
+    {
+      "name": "Artificial",
+      "expression": "smile",
+      "borrow": 1.0,
+      "symmetry": true,
+      "blink": "metronome",
+      "contamination": 0.4
+    },
+    {
+      "name": "Faceless",
+      "expression": "smile",
+      "abstraction": 1.0,
+      "blink": "never"
+    }
+  ],
+  "abstraction": {
+    "extras": 0.2,
+    "brows": 0.4,
+    "eyes_dot": 0.55,
+    "mouth_line": 0.7,
+    "mouth_none": 0.85,
+    "eyes_none": 0.95
+  }
+}

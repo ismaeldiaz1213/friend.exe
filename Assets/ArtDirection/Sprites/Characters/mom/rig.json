@@ -1,0 +1,130 @@
+{
+  "id": "mom",
+  "label": "Mom",
+  "palette": "mom",
+  "rules": "Warm and human at first (lashes, lipstick smile). Unease comes from consistency: symmetry, synchronised blinking, the same smile as Dad, smiling when nothing is funny.",
+  "expressions": {
+    "smile": {
+      "eyes": "open",
+      "brows": "neutral",
+      "mouth": "smile",
+      "extras": [
+        "blush"
+      ]
+    },
+    "warm": {
+      "eyes": "happy",
+      "brows": "raised",
+      "mouth": "smile",
+      "extras": [
+        "blush"
+      ]
+    },
+    "listening": {
+      "eyes": "look_l",
+      "brows": "neutral",
+      "mouth": "smile",
+      "extras": []
+    },
+    "flat": {
+      "eyes": "half",
+      "brows": "none",
+      "mouth": "flat",
+      "extras": []
+    },
+    "worried": {
+      "eyes": "look_down",
+      "brows": "worried",
+      "mouth": "frown",
+      "extras": []
+    },
+    "too_wide": {
+      "eyes": "open",
+      "brows": "neutral",
+      "mouth": "wide",
+      "extras": []
+    },
+    "lens": {
+      "eyes": "wide",
+      "brows": "neutral",
+      "mouth": "wide",
+      "extras": []
+    },
+    "stare": {
+      "eyes": "vacant",
+      "brows": "none",
+      "mouth": "smile",
+      "extras": []
+    }
+  },
+  "layers": [
+    "brows_angry",
+    "brows_neutral",
+    "brows_raised",
+    "brows_sad",
+    "brows_worried",
+    "extra_blush",
+    "extra_tears",
+    "eyes_closed",
+    "eyes_dot",
+    "eyes_half",
+    "eyes_happy",
+    "eyes_look_down",
+    "eyes_look_l",
+    "eyes_look_r",
+    "eyes_open",
+    "eyes_pal",
+    "eyes_vacant",
+    "eyes_wide",
+    "mouth_flat",
+    "mouth_frown",
+    "mouth_grin",
+    "mouth_line",
+    "mouth_o",
+    "mouth_pal",
+    "mouth_smile",
+    "mouth_wide",
+    "mouth_wobble"
+  ],
+  "states": [
+    {
+      "name": "Innocent",
+      "expression": "warm",
+      "blink": "natural"
+    },
+    {
+      "name": "Subtly unnatural",
+      "expression": "smile",
+      "symmetry": true,
+      "blink": "never"
+    },
+    {
+      "name": "Repetitive",
+      "expression": "too_wide",
+      "symmetry": true,
+      "blink": "metronome"
+    },
+    {
+      "name": "Artificial",
+      "expression": "smile",
+      "borrow": 1.0,
+      "symmetry": true,
+      "blink": "metronome",
+      "contamination": 0.4
+    },
+    {
+      "name": "Faceless",
+      "expression": "smile",
+      "abstraction": 1.0,
+      "blink": "never"
+    }
+  ],
+  "abstraction": {
+    "extras": 0.2,
+    "brows": 0.4,
+    "eyes_dot": 0.55,
+    "mouth_line": 0.7,
+    "mouth_none": 0.85,
+    "eyes_none": 0.95
+  }
+}

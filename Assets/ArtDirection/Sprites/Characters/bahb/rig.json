@@ -1,0 +1,160 @@
+{
+  "id": "bahb",
+  "label": "Bahb",
+  "palette": "bahb",
+  "rules": "Human, imperfect, expressive. Highlights fall on the same side of both eyes; symmetry mirrors them (subtly wrong). Later states should worry you FOR him.",
+  "expressions": {
+    "happy": {
+      "eyes": "open",
+      "brows": "raised",
+      "mouth": "grin",
+      "extras": [
+        "blush"
+      ]
+    },
+    "neutral": {
+      "eyes": "open",
+      "brows": "neutral",
+      "mouth": "smile",
+      "extras": [
+        "blush"
+      ]
+    },
+    "unsure": {
+      "eyes": "look_down",
+      "brows": "worried",
+      "mouth": "flat",
+      "extras": [
+        "blush"
+      ]
+    },
+    "sad": {
+      "eyes": "look_down",
+      "brows": "sad",
+      "mouth": "frown",
+      "extras": []
+    },
+    "scared": {
+      "eyes": "wide",
+      "brows": "raised",
+      "mouth": "o",
+      "extras": []
+    },
+    "cry": {
+      "eyes": "closed",
+      "brows": "sad",
+      "mouth": "wobble",
+      "extras": [
+        "tears"
+      ]
+    },
+    "tired": {
+      "eyes": "half",
+      "brows": "neutral",
+      "mouth": "flat",
+      "extras": []
+    },
+    "still": {
+      "eyes": "vacant",
+      "brows": "none",
+      "mouth": "line",
+      "extras": []
+    },
+    "too_wide": {
+      "eyes": "vacant",
+      "brows": "neutral",
+      "mouth": "wide",
+      "extras": [
+        "blush"
+      ]
+    },
+    "look_away": {
+      "eyes": "look_l",
+      "brows": "neutral",
+      "mouth": "smile",
+      "extras": [
+        "blush"
+      ]
+    },
+    "smiling_tears": {
+      "eyes": "open",
+      "brows": "sad",
+      "mouth": "smile",
+      "extras": [
+        "tears",
+        "blush"
+      ]
+    }
+  },
+  "layers": [
+    "brows_angry",
+    "brows_neutral",
+    "brows_raised",
+    "brows_sad",
+    "brows_worried",
+    "extra_blush",
+    "extra_freckles",
+    "extra_tears",
+    "eyes_closed",
+    "eyes_dot",
+    "eyes_half",
+    "eyes_happy",
+    "eyes_look_down",
+    "eyes_look_l",
+    "eyes_look_r",
+    "eyes_open",
+    "eyes_pal",
+    "eyes_vacant",
+    "eyes_wide",
+    "mouth_flat",
+    "mouth_frown",
+    "mouth_grin",
+    "mouth_line",
+    "mouth_o",
+    "mouth_pal",
+    "mouth_smile",
+    "mouth_wide",
+    "mouth_wobble"
+  ],
+  "states": [
+    {
+      "name": "Innocent",
+      "expression": "happy",
+      "blink": "natural"
+    },
+    {
+      "name": "Subtly unnatural",
+      "expression": "neutral",
+      "symmetry": true,
+      "blink": "never"
+    },
+    {
+      "name": "Inconsistent",
+      "expression": "smiling_tears",
+      "blink": "natural"
+    },
+    {
+      "name": "Artificial",
+      "expression": "neutral",
+      "borrow": 1.0,
+      "symmetry": true,
+      "blink": "never",
+      "contamination": 0.35
+    },
+    {
+      "name": "Abstracted",
+      "expression": "still",
+      "abstraction": 0.6,
+      "blink": "never",
+      "contamination": 0.45
+    }
+  ],
+  "abstraction": {
+    "extras": 0.2,
+    "brows": 0.4,
+    "eyes_dot": 0.55,
+    "mouth_line": 0.7,
+    "mouth_none": 0.85,
+    "eyes_none": 0.95
+  }
+}

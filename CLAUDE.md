@@ -1,114 +1,254 @@
-# CLAUDE.md: friend.exe
+# CLAUDE.md — friend.exe
 
-Unity 6 (**6000.3.25f1**, URP 2D, new Input System only) 2D horror game by Segfault Studios
-(Ismael Diaz, Sarah Tran). The player is **PlayPal**, an AI "friend" on a 90s family computer,
-keeping a lonely kid, **Bahb**, company over three days. The design doc is the source of truth
-(the user keeps it outside the repo). The game is **five days** (the user expanded it from the doc's three for
-pacing) plus endings; see README "The summer" for the beat of each day.
-The dog is **Biskit** (spelled like the poster in Bahb's room), in text, ids, flags and sprites.
+## 1. Project and non-negotiable rules
 
-## Tone rules (from the designers; don't break these)
-- Dialogue must be **subtle**. Never state the twist (AI has taken over the parents, the escalation).
-  Unsettling details are implied: parents speak in flat monotone with no question marks, say things twice,
-  "We know.", "Everyone does now.", full plates, notes.txt repeating "smile at dinner".
-- Bahb types like a 9-year-old: lowercase, "u", "ur", little punctuation.
-- Art: cartoonish, slightly unsettling but not scary. The music is cheerful and **never stops**
-  (it's muffled at dinner and keeps going on the shutdown screen).
-- Escalation: things get weirder and uglier each day (room, Bahb, Biskit, items, dialogue), but the
-  **Win95 interface and the music never change** (that dissonance is the point).
-- Everything should feel like a real retro computer: clicky mouse/keys, fan hum, HDD grind on loads.
+- **Stack:** Unity 6 `6000.3.25f1`, URP 2D, new Input System only.
+- **Studio:** Segfault Studios (Ismael Diaz, Sarah Tran).
+- **Premise:** The player is PlayPal, an AI friend on a 90s family computer, keeping a lonely nine-year-old, Bahb, company. The game combines minigames and visual-novel storytelling over **five days plus endings** (expanded from three for pacing).
+- **Canon:** The external design document is the source of truth, subject to newer explicit designer decisions. See README → “The summer” for daily beats. Ask when a consequential narrative conflict cannot be resolved; do not invent canon.
+- **Naming:** The dog is **Biskit** in dialogue, IDs, flags, and sprites.
+- Preserve existing gameplay, narrative, and authored scene edits during graphics tasks. Do not migrate the entire game to a new visual system without approval.
+- Use Unity MCP to verify changes in the actual editor whenever available. Compilation alone is not proof of correctness or visual quality.
 
-## Layout of the code
+## 2. Narrative, tone, and escalation
+
+### Established direction
+
+- Horror emerges from familiarity, companionship, intimacy, and AI behavior that is almost right. Start cartoonish and slightly unsettling, not overtly scary.
+- Keep dialogue subtle. Never explicitly reveal the twist (AI takeover of the parents or the escalation). Parents speak in flat monotone without question marks, repeat themselves, and say things like “We know.” or “Everyone does now.” Other cues include full plates and `notes.txt` repeating “smile at dinner”.
+- Bahb types in lowercase, uses “u” and “ur”, and uses little punctuation.
+- Escalate through the room, Bahb, Biskit, items, and dialogue. Use repetition, near-duplicates, confident-but-wrong labels and statistics, and gradual darkening.
+- Preserve the recognizable Windows 95 interface and cheerful musical identity; their contrast with the horror is intentional. Follow the explicit audio and Day 5 exceptions below.
+- Use authentic retro computer sounds: clicky mouse and keyboard, fan hum, and HDD grind on loads.
+- **Screen glitches (`Off()`, desktop `Haunt()`) are Day 5 only.** Earlier glitches after successful rounds were rejected. Subtle non-screen artifacts can escalate earlier through existing helpers.
+- Day 5 should feel miserable and evoke sympathy for Bahb: crying, vomiting after candy, “LOVING YOU IS BEING YOU”, and degraded/slowed music. No music on end-of-day reports, the last dinner, or the ending.
+
+### The Connection — established concept, unresolved implementation
+
+PlayPal initially resides in the computer. A narrative event called **the Connection** allows PlayPal to reside inside Bahb. Its timing, mechanics, consequences, and narrative implementation are still being developed.
+
+Treat the following as **proposals**, not canonical events or committed mechanics:
+
+- The boundary between software and consciousness gradually dissolves; the Connection may initially feel comforting rather than threatening.
+- PlayPal's visual signature may appear outside the computer, then overlap with human imagery and thoughts.
+- Digital geometry may appear in organic spaces; mental imagery may become increasingly ambiguous.
+- Do not assume a linear progression, numerical gameplay meter, specific day, new playable world, or new dialogue/ending. The existing `ConnectScene` name alone does not establish that it implements this narrative event.
+
+## 3. Art direction and color storytelling
+
+### Two complementary styles
+
+| Layer | Direction |
+| --- | --- |
+| Computer interface | Preserve authentic Windows 95: rectangular windows, solid colors, beveled borders, hard shadows, bitmap-style icons, readable typography. |
+| Illustrated content | Explore minimalist Atari-era pixel horror: flat silhouettes, stepped edges, restricted colors, colored outlines, sparse detail, strong negative space. Begin approachable and escalate with the story. |
+
+Avoid modern rounded UI, smooth antialiased illustrated edges, photorealism, excessive gradients, generic AI-looking artwork, and indiscriminate glitches. Pixelation alone is not art direction. Prioritize composition, perspective, recognizable silhouettes, and focal points.
+
+Inspect supplied reference images before generating artwork. Use the existing reference directory or `references/`. Do not copy external reference assets without appropriate rights.
+
+### Candidate palette system (not locked production colors)
+
+| Signature | Hex | Meaning |
+| --- | --- | --- |
+| PlayPal purple | `#9639D4` | Presence, attachment, influence |
+| Human amber | `#EE581F` | Humanity, autonomy, physical world |
+
+| Visual world | Background | Environment | Subject | Accent | Highlight |
+| --- | --- | --- | --- | --- | --- |
+| Computer | `#008080` | `#C0C0C0` | `#000080` | `#9639D4` | `#FFFFFF` |
+| Physical world | `#17100E` | `#62443A` | `#AC7049` | `#E2AD71` | `#F3D6A4` |
+| Subconscious | `#100B1C` | `#463451` | `#6943AF` | `#B65DD4` | `#DFADD9` |
+| Connection | `#09070D` | `#EE581F` | `#9639D4` | `#C51C31` | `#F6DCD0` |
+
+- The desktop can use `#808080` for recessed borders and shadows. Preserve conventional control/text contrast; reserve purple for meaningful PlayPal elements.
+- Prefer 3–5 dominant colors per illustrated scene, excluding functional UI, accessible text, and subtle effects.
+- Explore selective color contamination: purple begins associated with PlayPal and may later appear in unexpected physical or mental imagery. Do not recolor the stable desktop globally as part of this proposal.
+- Physical-world and subconscious profiles are visual experiments, not necessarily distinct playable environments.
+
+### Reusable visual design system — proposed implementation
+
+Extend existing `UI`, `Art`, `DayArt`, and `Overlay` systems rather than building competing frameworks.
+
+- Centralize palettes and visual profiles in ScriptableObjects or existing equivalent configuration. Define semantic roles: background, environment, subject, PlayPal, human, accent, highlight, text, warning.
+- Separate artwork geometry from palette mapping where practical (indexed sprites, masks, or lookup shaders). Support palette swaps, transitions, and selective object-level recoloring independently of gameplay.
+- Explore 320×240 or 640×480 artwork canvases; preserve aspect ratio and choose resolution through screenshot testing. Keep the existing 1280×720 UI stage and readable desktop text. Avoid stretching low-resolution artwork.
+- Use point-filtered textures, nearest-neighbor upscaling, pixel alignment, and deliberately stepped asset outlines. Do not rely only on fullscreen pixelation.
+- Expose optional scanlines, restrained glow, vignette, flicker, and distortion through reusable URP-compatible effects. Respect Day 5 glitch restrictions in production, support reduced effects, and avoid rapid flashing.
+- Build an editor-only preview for palettes and effects. A normalized 0–1 Connection preview parameter is acceptable for experimentation, not a committed gameplay mechanic.
+- Keep reusable Windows 95 widgets and typography consistent. Never communicate essential gameplay information through color alone.
+
+## 4. Repository map
+
+| Path | Responsibility |
+| --- | --- |
+| `Assets/Scripts/Core` | `GameState` (PlayerPrefs save, Day/Level/Forced/flags, DayArt), Settings, AudioManager, `Core.cs` (Scenes, Inp, Art, Fonts, Persistent, SceneBase) |
+| `Assets/Scripts/UI` | `UI.cs` (Win95 widgets), `ChatView.cs`, `Overlay.cs` (fade/scanlines/pause/settings), `Clickable.cs` |
+| `Assets/Scripts/Scenes` | TitleScene, SetupScene, ConnectScene (Day 2/3 mornings), DesktopScene (hub and all desktop chat by day), DinnerScene, EndOfDayScene, EndingScene |
+| `Assets/Scripts/Minigames` | MinigameScene (shared frame), MemoryFlash, Sound, FindCandy, PetDog (rhythm), SmellSwipe, CardDrag |
+| `Assets/Scripts/Editor` | FriendExeSetup (layout bake, build settings, menu), ArtImportSettings |
+| `Assets/Resources/Art` | Generated PNGs; `Art/UI` contains Win95 9-slice pieces. Use `Art.Get("name")` or `Art.Get("UI/ui_raised")`. |
+| `Assets/Resources/Audio` | Recorded `.ogg` effects and `.wav` music; use `AudioManager.Play("name")`. |
+| `Assets/Resources/Fonts` | PT Sans, Comic Neue, Courier Prime (SIL OFL); use `Fonts.UI`, `UIBold`, `Kid`, `KidBold`, `Mono`. |
+| `Assets/Resources/Prefabs/Persistent.prefab` | AudioManager and Overlay, `DontDestroyOnLoad` |
+| `Tools/` | `gen_art.py`, `gen_art_days.py`, `gen_audio.py`, `get_audio.py`, `gen_scenes.py` |
+
+### Game state and flow
+
+Intended flow: Title → Setup → Desktop ↔ Game_* (five minigames) → Dinner → EndOfDay → Connect/next day → final night → Ending → Title. Some existing documentation refers to the older three-day implementation; inspect the code and README before changing progression.
+
+- `Scenes` in `Core.cs` defines scene names; `GameState.ResumeScene()` determines Continue destination.
+- `GameState.Level`: 1 = Days 1–2; 2 = Days 3–4; 3 = Day 5. Minigames also check `Day` for individual variations, including Day 4 twists.
+- `GameState.Face(mood)` keeps Bahb normal through Day 3 and tired on Day 4.
+- Flags: `biskit_bad`, `biskit_hurt`, `biskit_dead`, `biskit_spared`, `candy_pushed`, `let_go`.
+- Endings write PlayerPrefs `fe_ending` (`alone`, `let_go`, `normalized`) and delete the save.
+- Title dev button (bottom right): fresh save on Days 1–5 or Night 5 with 99 tokens via `GameState.DevStart`.
+- Per-day art: `Art.Get(GameState.DayArt("bg_bedroom"))` resolves day variants such as `_d3` and `_d2` if present.
+- Existing AI-like artifacts: `MinigameScene.Artifact(img)`, `Mangle(label)` (probability increases per day), `ChatView.BahbEdited` (autocorrection), and `ChatView.PalSays`.
+
+## 5. Unity implementation rules
+
+### Scene lifecycle and layout baking
+
+Each scene derives from `SceneBase`:
+
+- `Layout()` builds static UI with `UI` helpers and must be edit-mode safe: no AudioManager calls, coroutines, or `onClick` lambdas. Store references in `[SerializeField]` fields.
+- `Begin()` runs in Play Mode: wire buttons with `UI.On(button, action)` and start coroutines.
+- Static layouts must be baked into `.unity` files so designers can inspect and edit all objects. Only per-round elements (chat lines, toy pile, rhythm notes) spawn at runtime under `(spawned)` objects.
+- `friend.exe → Rebuild Layout In Open Scene / Rebuild All Scene Layouts` overwrites manual edits. **Ask before rebaking potentially hand-edited scenes.** This also applies to automated upgrade rebakes.
+- For approved changes requiring a rebake, bump `LayoutVersion` in `FriendExeSetup.cs` and list only affected scenes in `RebakeOnUpgrade`. Version state is stored in `ProjectSettings/FriendExeLayoutVersion.txt`.
+- `UI.Place(x, y, w, h)` uses top-left origin on a 1280×720 stage and center pivot. Use `rt.SetCenter(cx, cy)` for direct positioning.
+
+### Known pitfalls
+
+- Each MonoBehaviour must be in its own class-named file; otherwise baked references can become missing scripts (previously Clickable and CardDrag).
+- Domain reload is disabled. Reset statics via `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]`.
+- Old Input Manager is disabled. Use `Inp`, `Keyboard.current`, and `InputSystemUIInputModule`; never `UnityEngine.Input`.
+- Every scene camera needs an AudioListener.
+- Collect root objects before destroying them while iterating `scene.GetRootGameObjects()`.
+- Runtime-created sprites/fonts cannot be saved into scenes; use asset files under Resources.
+- Bash heredocs previously mangled backslash-n escapes in generated C# literals. Prefer the Edit tool or a standalone `.py` script.
+- `Tools/gen_scenes.py` creates only missing scenes and preserves GUIDs; `--force` wipes baked layouts. Do not use it without approval.
+
+## 6. Graphics and asset toolchain
+
+Claude Code can use installed CLI tools through its terminal; no additional MCP server is required for ordinary command-line tools. Unity MCP bridges to the running editor. Verify actual availability and permissions first.
+
+| Tool | Use |
+| --- | --- |
+| Unity MCP | Inspect scenes, manipulate objects, read logs, capture screenshots, run supported tests |
+| Python Pillow | Draw low-resolution silhouettes, sprites, masks, polygons, backgrounds |
+| NumPy | Pixel manipulation, palette mapping, procedural effects |
+| CairoSVG | Rasterize authored SVG to PNG |
+| ImageMagick | Resize, inspect, convert, batch-process images |
+| Shader Graph / HLSL | URP-compatible palette mapping and runtime effects |
+
+Prefer existing `Tools/` scripts and conventions. Add reusable helpers under `Tools/graphics/` if needed. Aseprite and ComfyUI are optional; do not introduce them without a specific need.
+
+### Environment setup (only if needed)
+
+Windows is the documented development machine; macOS may also be used. Discover the local interpreter and CLI paths before running commands. A known Windows Python installation is `C:/Users/diazi/AppData/Local/Programs/Python/Python312/python.exe` (not necessarily on PATH). This is a machine-specific fallback, never a runtime dependency.
+
+Example macOS setup, if missing and approved:
+
+```bash
+brew install imagemagick cairo
+python3 -m venv .venv
+.venv/bin/python -m pip install pillow cairosvg numpy
+magick -version
+.venv/bin/python -c "import PIL, cairosvg, numpy; print('Graphics tools ready')"
 ```
-Assets/Scripts/Core      GameState (PlayerPrefs save, Day/Level/Forced/flags, DayArt), Settings, AudioManager, Core.cs (Scenes, Inp, Art, Fonts, Persistent, SceneBase)
-Assets/Scripts/UI        UI.cs (Win95 widget toolkit), ChatView.cs (PlayPal chat window), Overlay.cs (fade/scanlines/pause/settings), Clickable.cs
-Assets/Scripts/Scenes    TitleScene, SetupScene, ConnectScene (Day 2/3 mornings), DesktopScene (hub + ALL desktop chat, by day),
-                         DinnerScene (3 nights of lines + choices), EndOfDayScene, EndingScene (final act)
-Assets/Scripts/Minigames MinigameScene (shared frame) + MemoryFlash, Sound, FindCandy, PetDog (rhythm), SmellSwipe, CardDrag
-Assets/Scripts/Editor    FriendExeSetup (bake tool, build settings, menu), ArtImportSettings (texture import rules)
-Assets/Resources/Art     generated PNGs (Art/UI = Win95 9-slice pieces). Load with Art.Get("name") / Art.Get("UI/ui_raised")
-Assets/Resources/Audio   real recordings (.ogg, music .wav) built by Tools/get_audio.py. Play with AudioManager.Play("name")
-Assets/Resources/Fonts   PT Sans, Comic Neue, Courier Prime (SIL OFL). Use Fonts.UI / UIBold / Kid / KidBold / Mono
-Assets/Resources/Prefabs/Persistent.prefab   AudioManager + Overlay (DontDestroyOnLoad)
-Tools/                   gen_art.py (Day 1 art), gen_art_days.py (Day 2/3 art), get_audio.py (real sounds), gen_scenes.py
-```
-Flow: Title → Setup → Desktop ⇄ Game_* (x5) → Dinner → EndOfDay → Connect (next day) → ... → Night 3 → Ending → Title.
-Scene names are in `Scenes` (Core.cs); `GameState.ResumeScene()` decides where Continue goes.
-- `GameState.Level` (1 = Days 1-2, 2 = Days 3-4, 3 = Day 5) picks each minigame's version; games also check `Day`
-  for in-between touches (`Off()` glitch on Days 2-3, Day 4 twists). `GameState.Face(mood)` keeps Bahb looking normal
-  through Day 3 and tired on Day 4. Flags: `biskit_bad/hurt/dead/spared`, `candy_pushed`, `let_go`.
-  Endings write PlayerPrefs `fe_ending` (`alone`, `let_go`, `normalized`) and delete the save.
-- Creepiness should come from **AI-ness** (user's direction): repetition ("smile smile smile"), near-duplicates,
-  confident-but-wrong labels and stats, things that are almost right. Plus the darkening already in place.
-  Tools for it: `MinigameScene.Artifact(img)` / `Mangle(label)` (chance grows per day), `ChatView.BahbEdited`
-  (PlayPal "autocorrects" Bahb), `ChatView.PalSays`. Screen glitches (`Off()`, desktop `Haunt()`) are **Day 5 only**:
-  the user found glitches after successful rounds on earlier days out of place.
-- Day 5 must feel miserable (feel bad for Bahb): slowed music (96 BPM), crying, vomit after candy, "LOVING YOU IS
-  BEING YOU". No music on end-of-day reports, the last dinner, or the ending.
-- Title has a **dev** button (bottom right): fresh save on Day 1-5 or Night 5 with 99 tokens (`GameState.DevStart`).
-- Per-day art: `Art.Get(GameState.DayArt("bg_bedroom"))` picks `name_d3`/`name_d2` if present.
 
-## How scenes work (important)
-- Each scene script derives from `SceneBase` and has two halves:
-  - `Layout()` builds the static UI with the `UI` helpers. It must be **edit-mode safe**: no AudioManager,
-    no coroutines, no `onClick` lambdas. Store references in `[SerializeField]` fields.
-  - `Begin()` runs at play time: wire buttons with `UI.On(button, action)`, then start coroutines.
-- Layouts are **baked into the .unity files** by the editor tool so the user can see/edit every object.
-  The user explicitly does NOT want UI that only exists at runtime.
-  Only per-round content (chat lines, toy pile, rhythm notes) is spawned at runtime under objects named `(spawned)`.
-- Menu **friend.exe → Rebuild Layout In Open Scene / Rebuild All Scene Layouts** re-bakes. This **overwrites
-  manual edits**, so don't re-bake scenes the user may have hand-edited without asking.
-- After a code change that requires re-baking specific scenes, bump `LayoutVersion` in `FriendExeSetup.cs`
-  and list those scenes in `RebakeOnUpgrade`. The editor re-bakes them once on next load.
-  The version is stored in `ProjectSettings/FriendExeLayoutVersion.txt`.
-- `UI.Place(x, y, w, h)` uses a **top-left origin** on a 1280x720 stage, with the **pivot at the centre**.
-  To move something directly use `rt.SetCenter(cx, cy)`, not raw anchoredPosition math.
+On Windows use the discovered interpreter and, if applicable, `.venv/Scripts/python.exe`. Prefer an existing environment; keep `.venv/` out of Git and record adopted dependencies in a requirements file. Do not assume tools are already installed or install unnecessary dependencies.
 
-## Gotchas learned the hard way
-- **Every MonoBehaviour must be in its own file named after the class.** Otherwise it saves into scenes as
-  a "missing script" (this broke `Clickable` and `CardDrag` once).
-- **Domain reload is disabled** in Enter Play Mode settings. Reset statics with
-  `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]`.
-- **Old Input Manager is disabled** (activeInputHandler = new only). Use `Inp` / `Keyboard.current`,
-  and `InputSystemUIInputModule` for EventSystems. Never `UnityEngine.Input`.
-- The camera needs an **AudioListener** (baked into each scene's Main Camera). Missing it = total silence.
-- When iterating `scene.GetRootGameObjects()` while destroying, collect what you need first.
-- Runtime-created sprites/fonts can't be saved into scenes. Use asset files under Resources.
-- Music is per day (`GameState.DayMusic`): Day 1 `music_theme` (original, 120), Day 2 "Fluffing a Duck" (122),
-  Day 3 "Theme for Harold" (120), Day 4 "Merry Go Slower" (119, cut to start on beat 1), Day 5 `music_day5`
-  (Day 1 theme + tape-wobble/crunch, 120). Beat 1 at t=0 in all; BPMs live in `GameState.MusicBpm`.
-  The Pet Biskit rhythm game syncs via `AudioSettings.dspTime` using `GameState.MusicBpm`. Re-measure if a track changes.
-  The setup wizard deliberately has **no music** (user request): only the computer hum, chime and modem.
-- Bash heredocs here mangle backslash-n escapes inside Python strings (they became real newlines in C# literals
-  once). Patch files with the Edit tool or a .py file instead.
+### Art generation and imports
 
-## Verifying changes without the Unity window
-Unity is usually open on this project (batchmode can't run then), and it only imports when focused.
-To catch compile errors, compile all scripts with Unity's bundled Roslyn against the references in
-`Assembly-CSharp-Editor.csproj`:
-```
+- Original art is generated by `Tools/gen_art.py` (Day 1) and `Tools/gen_art_days.py` (day variants). Inspect existing scripts and import rules before extending them.
+- Preserve editable sources, deterministic seeds where applicable, reproducible parameters, existing assets, and Unity `.meta` files. Do not destructively replace approved art without permission.
+- Export transparent PNGs when appropriate; check filtering, compression, sprite scale, pivots, and hard pixel edges. Inspect artwork within the game, not only in isolation.
+- Keep temporary screenshots, caches, and machine-specific paths out of Git unless explicitly requested.
+- Document every external asset in `CREDITS.md` (name, link, usage); this is a course requirement.
+
+## 7. Audio
+
+- Use real recorded sound effects, not synthesized replacements (the designers rejected synthesized effects). Original synthesized music is approved; `Tools/gen_audio.py` now generates music only.
+- `Tools/get_audio.py` downloads openly licensed recordings from Wikimedia Commons, OpenGameArt/Kenney, and incompetech, cuts them via ffmpeg, and updates the audio credits table. Change `CLIPS`/`SOURCES` and run `get_audio.py <clip>` to replace one clip.
+- Kenney.nl blocks scripted downloads; use OpenGameArt mirrors. Wikimedia Commons may rate-limit (429). ffmpeg was installed via winget (`Gyan.FFmpeg`); the script discovers it.
+- Setup wizard has no music: computer hum, chime, modem only. Music is generally cheerful and continuous, including muffled dinner music and shutdown, except the explicit silence and final-day exceptions in §2.
+
+| Day | Track | Documented BPM |
+| --- | --- | --- |
+| 1 | `music_theme` (original) | 120 |
+| 2 | Fluffing a Duck | 122 |
+| 3 | Theme for Harold | 120 |
+| 4 | Merry Go Slower (cut to beat 1) | 119 |
+| 5 | `music_day5` (Day 1 theme with tape wobble/crunch) | 120 in technical notes; 96 in narrative direction — verify |
+
+`GameState.DayMusic` selects tracks. Beat 1 is at t=0; `GameState.MusicBpm` stores BPM. Pet Biskit syncs with `AudioSettings.dspTime`. Do not change audio, playback speed, or BPM independently; measure and verify rhythm timing if a track changes. The Day 5 BPM discrepancy is unresolved; inspect the implementation and audio before acting, and ask if a creative decision is required.
+
+## 8. Mandatory validation workflow
+
+For every meaningful change, use the following loop, scaling effort to the task:
+
+1. Inspect relevant code, existing editor state, references, and constraints. Define observable acceptance criteria; capture a baseline screenshot for visual work.
+2. Implement the smallest representative, reversible change. Preserve unrelated mechanics and authored layouts.
+3. Wait for Unity import/compilation and inspect the console. If a bake is required, follow §5.
+4. Use Unity MCP to open the appropriate scene, enter Play Mode when needed, and exercise the relevant interactions. Check runtime state and regressions; run available relevant tests.
+5. For visual work, capture and **actually inspect** the rendered screenshot using image-capable tooling. A filename or successful screenshot call is not visual inspection.
+6. Compare against reference art and baseline: composition, hierarchy, silhouettes, palette fidelity, pixel consistency, legibility, atmosphere, and technical artifacts. Use an independent visual-review subagent if available and useful.
+7. Fix specific deficiencies and repeat. Default to at most three visual review iterations; escalate unresolved artistic decisions rather than endlessly rewriting.
+8. Report changes, tests and visual evidence, and anything unverified. Never claim a check passed if it was not performed.
+
+### Fallback when editor validation is unavailable
+
+Unity is usually open, so batchmode may fail because the project is locked. Import has previously required editor focus. Prefer MCP and current editor evidence; do not close the user's editor without permission.
+
+On the documented Windows setup, Unity's bundled Roslyn can provide a compilation-only fallback using references from `Assembly-CSharp-Editor.csproj`:
+
+```bash
 U="C:/Program Files/Unity/Hub/Editor/6000.3.25f1/Editor/Data"
 "$U/NetCoreRuntime/dotnet.exe" "$U/DotNetSdkRoslyn/csc.dll" @check.rsp
 ```
-`check.rsp` contains `-target:library -nostdlib+ -langversion:9.0 -define:UNITY_EDITOR -out:check.dll`, one
-`-r:"<HintPath>"` per HintPath in the csproj (backslashes → forward slashes, relative paths prefixed with
-the project dir), and every `Assets/Scripts/**/*.cs`. Runtime errors show up in
-`%LOCALAPPDATA%/Unity/Editor/Editor.log` (grep for `[friend.exe]` / `Exception`).
-A clean compile is NOT proof it works in Unity; tell the user what was and wasn't verified.
 
-## Assets
-- Art is original, generated by `Tools/gen_art.py` + `gen_art_days.py`.
-- **Sound effects are NOT generated** (the user didn't like the synthesized set), but the user DOES like the original
-  synthesized music, which `Tools/gen_audio.py` (music only now) makes. `Tools/get_audio.py` downloads openly
-  licensed recordings (Wikimedia Commons, OpenGameArt/Kenney, incompetech), cuts them with ffmpeg and rewrites
-  the audio table in CREDITS.md. To change a sound, edit its CLIPS/SOURCES entry and run `get_audio.py <clip>`.
-  Kenney.nl itself blocks scripted downloads; use the OpenGameArt mirrors. Commons rate-limits hard (429s).
-  ffmpeg was installed via winget (Gyan.FFmpeg); the script finds it automatically.
-- `gen_scenes.py` only creates missing scene files (keeps GUIDs). `--force` would wipe every baked layout.
-- **Document every external asset in CREDITS.md** (name, link, how it was used). The course design doc requires it.
-- Python lives at `C:/Users/diazi/AppData/Local/Programs/Python/Python312/python.exe` (not on PATH in bash).
+`check.rsp`: `-target:library -nostdlib+ -langversion:9.0 -define:UNITY_EDITOR -out:check.dll`, one `-r:"<HintPath>"` for each csproj reference (normalize slashes and resolve relative paths against project root), and all `Assets/Scripts/**/*.cs`.
 
-## Platforms
-Windows is the dev machine. The user also wants it **playable on Linux**: keep code platform-neutral
-(no Windows paths or OS fonts at runtime). Linux builds need the "Linux Build Support (Mono)" module.
-See README "Playing on Linux".
+Windows editor log: `%LOCALAPPDATA%/Unity/Editor/Editor.log`; search for `[friend.exe]` and `Exception`. Discover equivalent paths on other platforms. This fallback is not a substitute for Unity import, Play Mode, or visual verification. Report disconnected MCP, missing tools, and unverified checks explicitly.
+
+## 9. Graphics foundation rollout
+
+When asked to establish the new graphics foundation:
+
+1. Audit current assets, rendering, UI, and tool availability.
+2. Preserve the desktop; choose one representative illustrated scene for a proof of concept.
+3. Extend existing procedural artwork generation and introduce configurable palettes only as needed.
+4. Provide editor preview controls for palette, resolution, and Connection-inspired effects without changing gameplay.
+5. Add optional CRT/distortion only after the base artwork works visually.
+6. Capture before/after screenshots and obtain designer approval before broader migration.
+
+Favor small reversible changes, reusable assets, and observable results over speculative architecture. Keep narrative experiments separate from production rules.
+
+### Character Design and Facial Storytelling
+
+Preserve recognizable, expressive faces in the initial character designs. Minimalist pixel artwork should not be interpreted as requiring faceless characters.
+
+Early character designs should feel approachable, innocent, nostalgic and slightly cartoonish. Establish emotional attachment before introducing overtly unsettling imagery.
+
+Treat facial features as a visual storytelling mechanism alongside color and environmental design.
+
+Explore:
+- Natural and expressive faces during early gameplay.
+- Repeated or contextually inappropriate expressions.
+- Unnaturally symmetrical facial features.
+- Gradual simplification or disappearance of facial details.
+- Shared facial expressions between PlayPal and human characters.
+- Contrast between cheerful expressions and disturbing circumstances.
+
+Different characters should have distinct visual identities and patterns of expression.
+
+Facelessness should be reserved for meaningful artistic or narrative moments rather than used as the default character design.
+
+These are artistic possibilities, not finalized narrative events. Keep facial variations independently configurable and do not tie them to specific gameplay events without designer approval.
+
+## 10. Platforms
+
+Keep runtime code platform-neutral: no hardcoded Windows paths or OS fonts. Windows is the documented development environment; Linux must remain playable. Linux builds require the **Linux Build Support (Mono)** module. See README → “Playing on Linux”.

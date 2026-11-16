@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8550a0b54e84d4cad9891e7e4f1a2967, type: 3}
+  m_Name: Bedroom_Subconscious
+  m_EditorClassIdentifier: Assembly-CSharp::FriendExe.PreviewScene
+  label: Bahb's bedroom - subconscious
+  notes: Night. The bed floats; the moon is too big for its window; the drawing drifts;
+    everything is mirrored in still water. Bahb is asleep under the quilt.
+  labels: []
+  perspective: 0
+  artSize: {x: 320, y: 180}
+  palette: {fileID: 11400000, guid: 1c4cb079ed16c466c92fbf00dfc88275, type: 2}
+  backdrop: {r: 0, g: 0, b: 0, a: 1}
+  layers:
+  - name: bedroom_subconscious
+    sprite: {fileID: 21300000, guid: 8fa26ad9583b7416f9cab5d689763a32, type: 3}
+    geometry: {fileID: 21300000, guid: 06eecdb62ffbf4b9982dc49622a0a0f3, type: 3}
+    position: {x: 0, y: 0}
+    paletteOverride: {fileID: 0}
+    front: 0
+  cast: []
+  captions: 0
+  lockFaces: 0

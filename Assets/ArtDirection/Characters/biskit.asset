@@ -1,0 +1,163 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5436c84cf2a04d6bb744b88a08e1695, type: 3}
+  m_Name: biskit
+  m_EditorClassIdentifier: Assembly-CSharp::FriendExe.CharacterDesign
+  id: biskit
+  label: Biskit
+  rules: Lovable, readable from silhouette alone (ears, patch, collar). Never faceless
+    by default - abstraction stops at dot eyes so the attachment survives.
+  palette: {fileID: 11400000, guid: 3d8c9b6ce52df49e480aff60bceef1fa, type: 2}
+  body: {fileID: 21300000, guid: 151c0b03de2e34ad986cf1e3f4b60ee7, type: 3}
+  size: {x: 64, y: 64}
+  maxAbstraction: 0.75
+  persistentExtras: []
+  layers:
+  - name: brows_neutral
+    sprite: {fileID: 21300000, guid: 6b0e2009e31dd4a9fbbbbcc73642db7e, type: 3}
+  - name: brows_raised
+    sprite: {fileID: 21300000, guid: ee5cd8bc9784d4eda8fac7618f822704, type: 3}
+  - name: brows_worried
+    sprite: {fileID: 21300000, guid: 89cedfb57f28f4aae9c4ecb795dedf24, type: 3}
+  - name: extra_bandage
+    sprite: {fileID: 21300000, guid: 9a15e4edb73b64ef69c8310519d98c77, type: 3}
+  - name: extra_tears
+    sprite: {fileID: 21300000, guid: 359fec099dec540be8844b1479411b3a, type: 3}
+  - name: eyes_closed
+    sprite: {fileID: 21300000, guid: 96f6d76541bcd4bb5a5b84aa4d433d55, type: 3}
+  - name: eyes_dot
+    sprite: {fileID: 21300000, guid: e96a858d6b2054f08bce8dc49fa383f6, type: 3}
+  - name: eyes_happy
+    sprite: {fileID: 21300000, guid: a870b3074322b4487ad7dc624661c9dc, type: 3}
+  - name: eyes_look_l
+    sprite: {fileID: 21300000, guid: 3db778fbdf5e44ebb919ecddb50c1a1f, type: 3}
+  - name: eyes_look_r
+    sprite: {fileID: 21300000, guid: 75a61ca616a7c4983a21d16f1f9e4032, type: 3}
+  - name: eyes_open
+    sprite: {fileID: 21300000, guid: 91154791fb98c4a428162f2fb8c1ba81, type: 3}
+  - name: eyes_pal
+    sprite: {fileID: 21300000, guid: 4e7080e865d824d0597f2207cf3455ad, type: 3}
+  - name: eyes_sad
+    sprite: {fileID: 21300000, guid: 7071f6c34c2524ff7836f6ad9520c9fc, type: 3}
+  - name: eyes_vacant
+    sprite: {fileID: 21300000, guid: 60e724463cab84032bb455d62e03ca5c, type: 3}
+  - name: eyes_wide
+    sprite: {fileID: 21300000, guid: 67a9a44a33a894f1f8615bb9e440a537, type: 3}
+  - name: mouth_flat
+    sprite: {fileID: 21300000, guid: a6b066370ef204b75b2b34c010c9c0e1, type: 3}
+  - name: mouth_frown
+    sprite: {fileID: 21300000, guid: 57267cee3a9d2433ba7daaab3ed4582b, type: 3}
+  - name: mouth_line
+    sprite: {fileID: 21300000, guid: 7eedc3feb11e8417ca26cb5fb5a090e5, type: 3}
+  - name: mouth_o
+    sprite: {fileID: 21300000, guid: d0ed6b43445fa4d428a853f541965c36, type: 3}
+  - name: mouth_pal
+    sprite: {fileID: 21300000, guid: 39fabe672163a4cfbaa1e27a446b0a73, type: 3}
+  - name: mouth_smile
+    sprite: {fileID: 21300000, guid: 257ec66bebecf4541a1bb168f1f2e729, type: 3}
+  - name: mouth_tongue
+    sprite: {fileID: 21300000, guid: 123df73b99bce4b028de913101b0e3dd, type: 3}
+  - name: mouth_wide
+    sprite: {fileID: 21300000, guid: a014b8ac5692b4594a77b8ef2ff4e670, type: 3}
+  expressions:
+  - name: happy
+    eyes: open
+    brows: none
+    mouth: tongue
+    extras: []
+  - name: joy
+    eyes: happy
+    brows: none
+    mouth: tongue
+    extras: []
+  - name: alert
+    eyes: open
+    brows: raised
+    mouth: smile
+    extras: []
+  - name: sad
+    eyes: sad
+    brows: worried
+    mouth: frown
+    extras: []
+  - name: flinch
+    eyes: wide
+    brows: worried
+    mouth: o
+    extras: []
+  - name: sleepy
+    eyes: closed
+    brows: none
+    mouth: smile
+    extras: []
+  - name: still
+    eyes: vacant
+    brows: none
+    mouth: flat
+    extras: []
+  - name: hurt_happy
+    eyes: open
+    brows: none
+    mouth: tongue
+    extras:
+    - bandage
+  states:
+  - name: Innocent
+    face:
+      expression: happy
+      abstraction: 0
+      symmetry: 0
+      borrow: 0
+      blink: 0
+      contamination: 0
+      signature: 0
+      extrasAdd: []
+  - name: Subtly unnatural
+    face:
+      expression: still
+      abstraction: 0
+      symmetry: 1
+      borrow: 0
+      blink: 1
+      contamination: 0
+      signature: 0
+      extrasAdd: []
+  - name: Inconsistent
+    face:
+      expression: hurt_happy
+      abstraction: 0
+      symmetry: 0
+      borrow: 0
+      blink: 0
+      contamination: 0
+      signature: 0
+      extrasAdd: []
+  - name: Artificial
+    face:
+      expression: alert
+      abstraction: 0
+      symmetry: 0
+      borrow: 1
+      blink: 2
+      contamination: 0.35
+      signature: 0
+      extrasAdd: []
+  - name: Abstracted
+    face:
+      expression: alert
+      abstraction: 0.75
+      symmetry: 0
+      borrow: 0
+      blink: 1
+      contamination: 0.5
+      signature: 0
+      extrasAdd: []

@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 686b27310d26c40ecb90948b1b6232b5, type: 3}
+  m_Name: 14_Example_AllChannels
+  m_EditorClassIdentifier: Assembly-CSharp::FriendExe.VisualProfile
+  label: Example - colour, faces and geometry together
+  scene: {fileID: 11400000, guid: 8db615a919c3d4a04ba5851bcee2c407, type: 2}
+  look:
+    palette: {fileID: 0}
+    transitionPalette: {fileID: 11400000, guid: e0df812e964014d3ba1873c78b0d923f, type: 2}
+    transition: 0.25
+    ditherTransition: 0
+    signature: 0
+    influence: 0.45
+    influenceStrength: 1
+    influenceScope: 0
+    geometry: 0.5
+    faceOverride: 0
+    faceTarget: all
+    faceState: -1
+    face:
+      expression: 
+      abstraction: 0
+      symmetry: 0
+      borrow: 0
+      blink: 0
+      contamination: 0
+      signature: 0
+      extrasAdd: []
+    framingZoom: 1
+    framingFocus: {x: 0.5, y: 0.5}
+    surveillanceHud: 0
+    camLabel: CAM 2   DINING RM
+    noise: 0
+    colorFidelity: 1
+    chromaBleed: 0
+    pixelDivisor: 1
+    scanlines: 0.3
+    glow: 0.3
+    distortion: 0
+    vignette: 0.35
+    flicker: 0
+    connection: 0
+    reduceEffects: 0
+  cast:
+  - id: bahb
+    state: 3
+    expression: 
+  - id: biskit
+    state: 3
+    expression: 
+  notes: PlayPal's purple spreads out from the screen, the room straightens, and
+    Bahb wears PlayPal's face.

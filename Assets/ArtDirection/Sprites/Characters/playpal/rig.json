@@ -1,0 +1,107 @@
+{
+  "id": "playpal",
+  "label": "PlayPal",
+  "palette": "playpal",
+  "rules": "Cute, simple, predictable. The smile stays reassuring no matter what happens. Its 'artificial' direction is inverted: it becomes more HUMAN (eyes with pupils, brows, a lopsided mouth).",
+  "expressions": {
+    "smile": {
+      "eyes": "oval",
+      "brows": "none",
+      "mouth": "smile",
+      "extras": []
+    },
+    "happy": {
+      "eyes": "happy",
+      "brows": "none",
+      "mouth": "big",
+      "extras": []
+    },
+    "wait": {
+      "eyes": "wait",
+      "brows": "none",
+      "mouth": "flat",
+      "extras": []
+    },
+    "wow": {
+      "eyes": "wide",
+      "brows": "none",
+      "mouth": "big",
+      "extras": []
+    },
+    "human": {
+      "eyes": "human",
+      "brows": "human",
+      "mouth": "human",
+      "extras": []
+    },
+    "smile_wide": {
+      "eyes": "oval",
+      "brows": "none",
+      "mouth": "wide_smile",
+      "extras": []
+    },
+    "smile_tiled": {
+      "eyes": "oval",
+      "brows": "none",
+      "mouth": "smile",
+      "extras": [
+        "tiled"
+      ]
+    }
+  },
+  "layers": [
+    "brows_human",
+    "brows_none",
+    "extra_scanlines",
+    "extra_tiled",
+    "eyes_closed",
+    "eyes_dot",
+    "eyes_happy",
+    "eyes_human",
+    "eyes_oval",
+    "eyes_wait",
+    "eyes_wide",
+    "mouth_big",
+    "mouth_flat",
+    "mouth_human",
+    "mouth_smile",
+    "mouth_wave",
+    "mouth_wide_smile"
+  ],
+  "states": [
+    {
+      "name": "Innocent",
+      "expression": "smile",
+      "blink": "natural"
+    },
+    {
+      "name": "Subtly unnatural",
+      "expression": "smile_wide",
+      "blink": "never"
+    },
+    {
+      "name": "Repetitive",
+      "expression": "smile_tiled",
+      "blink": "metronome"
+    },
+    {
+      "name": "Too human",
+      "expression": "human",
+      "blink": "natural"
+    },
+    {
+      "name": "Abstracted",
+      "expression": "smile",
+      "abstraction": 0.7,
+      "blink": "never"
+    }
+  ],
+  "abstraction": {
+    "extras": 0.2,
+    "brows": 0.4,
+    "eyes_dot": 0.55,
+    "mouth_line": 0.7,
+    "mouth_none": 0.85,
+    "eyes_none": 0.95
+  }
+}
