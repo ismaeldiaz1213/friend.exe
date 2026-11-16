@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8550a0b54e84d4cad9891e7e4f1a2967, type: 3}
+  m_Name: Dinner_BahbPOV
+  m_EditorClassIdentifier: Assembly-CSharp::FriendExe.PreviewScene
+  label: Dinner - through Bahb's eyes
+  notes: 'PlayPal inside: Bahb''s seat, his plate, his hands. Half the resolution
+    - everything is closer and chunkier.'
+  labels: []
+  perspective: 2
+  artSize: {x: 160, y: 90}
+  palette: {fileID: 11400000, guid: 61edd738cedf34a42afce1f7945208df, type: 2}
+  backdrop: {r: 0, g: 0, b: 0, a: 1}
+  layers:
+  - name: dinner_pov_bg
+    sprite: {fileID: 21300000, guid: 61a18b9005f334a90b082ab57c554684, type: 3}
+    geometry: {fileID: 0}
+    position: {x: 0, y: 0}
+    paletteOverride: {fileID: 0}
+    front: 0
+  - name: dinner_pov_fg
+    sprite: {fileID: 21300000, guid: c2fe9db9ce8464d128c105b6622af57f, type: 3}
+    geometry: {fileID: 0}
+    position: {x: 0, y: 0}
+    paletteOverride: {fileID: 0}
+    front: 1
+  cast:
+  - character: {fileID: 11400000, guid: dcb864db0981d46a9a805aaf9cbdf725, type: 2}
+    position: {x: 8, y: 8}
+    state: 0
+    expression: 
+    front: 0
+    caption: 
+  - character: {fileID: 11400000, guid: 76ce5a5cb82484a3db9e5fec95957b4c, type: 2}
+    position: {x: 88, y: 8}
+    state: 0
+    expression: 
+    front: 0
+    caption: 
+  captions: 0
+  lockFaces: 0

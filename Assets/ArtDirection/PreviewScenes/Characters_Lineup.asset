@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8550a0b54e84d4cad9891e7e4f1a2967, type: 3}
+  m_Name: Characters_Lineup
+  m_EditorClassIdentifier: Assembly-CSharp::FriendExe.PreviewScene
+  label: Characters - lineup
+  notes: Everyone side by side at full size. Use the Faces page to try expressions,
+    symmetry, borrowing and abstraction.
+  labels:
+  - text: Bahb
+    position: {x: 0, y: 120}
+    width: 64
+  - text: PlayPal
+    position: {x: 64, y: 120}
+    width: 64
+  - text: Mom
+    position: {x: 128, y: 120}
+    width: 64
+  - text: Dad
+    position: {x: 192, y: 120}
+    width: 64
+  - text: Biskit
+    position: {x: 256, y: 120}
+    width: 64
+  perspective: 4
+  artSize: {x: 320, y: 180}
+  palette: {fileID: 11400000, guid: 61edd738cedf34a42afce1f7945208df, type: 2}
+  backdrop: {r: 0.101960786, g: 0.078431375, b: 0.1254902, a: 1}
+  layers: []
+  cast:
+  - character: {fileID: 11400000, guid: 1bce057d8254445d1b547eae304c302a, type: 2}
+    position: {x: 0, y: 52}
+    state: 0
+    expression: 
+    front: 0
+    caption: 
+  - character: {fileID: 11400000, guid: b519916421e84492198017127f8246fb, type: 2}
+    position: {x: 64, y: 52}
+    state: 0
+    expression: 
+    front: 0
+    caption: 
+  - character: {fileID: 11400000, guid: dcb864db0981d46a9a805aaf9cbdf725, type: 2}
+    position: {x: 128, y: 52}
+    state: 0
+    expression: 
+    front: 0
+    caption: 
+  - character: {fileID: 11400000, guid: 76ce5a5cb82484a3db9e5fec95957b4c, type: 2}
+    position: {x: 192, y: 52}
+    state: 0
+    expression: 
+    front: 0
+    caption: 
+  - character: {fileID: 11400000, guid: 17965ca1c54ee4abcb5a70543d8517a2, type: 2}
+    position: {x: 256, y: 52}
+    state: 0
+    expression: 
+    front: 0
+    caption: 
+  captions: 1
+  lockFaces: 0

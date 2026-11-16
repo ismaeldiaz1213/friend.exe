@@ -1,0 +1,71 @@
+{
+  "_comment": "Seed palettes for the art-direction playground. 16 semantic roles each (see pixkit.ENV_ROLES / CHAR_ROLES and PaletteProfile.cs). Unity menu 'friend.exe > Art Direction > Import Palettes From JSON' creates/updates the PaletteProfile assets; after that the assets are the source of truth. Candidate colours, not locked production colours.",
+  "environment": {
+    "physical": {
+      "label": "Physical world - golden hour",
+      "colors": ["#17100E", "#E3B27F", "#F3D6A4", "#62443A", "#94603F", "#B97A4D",
+                 "#7E2F1E", "#C24A2C", "#E9774A", "#EE581F", "#F7A25A",
+                 "#9639D4", "#C98BEA", "#FFF2DA", "#2E1D18", "#C51C31"]
+    },
+    "digital": {
+      "label": "Computer - Windows 95",
+      "colors": ["#003C3C", "#008080", "#1C9C9C", "#808080", "#C0C0C0", "#DFDFDF",
+                 "#000040", "#000080", "#1084D0", "#EE581F", "#FFB070",
+                 "#9639D4", "#C98BEA", "#FFFFFF", "#000000", "#C51C31"]
+    },
+    "subconscious": {
+      "label": "Subconscious - night interior",
+      "colors": ["#100B1C", "#1D1530", "#2C2043", "#30243F", "#463451", "#5E4870",
+                 "#47307C", "#6943AF", "#8E6CCB", "#E59A5C", "#F3D6A4",
+                 "#B65DD4", "#DFADD9", "#F6E6F2", "#07050C", "#C51C31"]
+    },
+    "connection": {
+      "label": "Connection - overlap",
+      "colors": ["#09070D", "#16101F", "#261A36", "#7A2A10", "#EE581F", "#F79A5E",
+                 "#4E1E73", "#9639D4", "#C07BEB", "#EE581F", "#FFB37A",
+                 "#9639D4", "#D9A6F5", "#F6DCD0", "#050308", "#C51C31"]
+    }
+  },
+  "character": {
+    "bahb": {
+      "label": "Bahb",
+      "colors": ["#2A1F2D", "#E8A47F", "#FFD6B6", "#FFEBDA", "#5A3218", "#8A532C",
+                 "#D9A11E", "#FFD84A", "#3D6CB3", "#6E9DE0", "#F28E8E",
+                 "#FFFFFF", "#2A1F2D", "#A8344A", "#9639D4", "#FFFFFF"]
+    },
+    "mom": {
+      "label": "Mom",
+      "colors": ["#2A1F2D", "#E2A07E", "#F8D2B4", "#FFE6D2", "#2C1915", "#4E2E28",
+                 "#647F55", "#93AE7E", "#C4BBA8", "#EFE8D8", "#D46F78",
+                 "#FFFFFF", "#2A1F2D", "#A8344A", "#9639D4", "#FFFFFF"]
+    },
+    "dad": {
+      "label": "Dad",
+      "colors": ["#2A1F2D", "#D9967A", "#F2C9A6", "#FADCC2", "#4F443B", "#7D6E60",
+                 "#384A70", "#5A70A0", "#C6C6D0", "#F2F2F4", "#B8323A",
+                 "#FFFFFF", "#2A1F2D", "#A8344A", "#9639D4", "#FFFFFF"]
+    },
+    "biskit": {
+      "label": "Biskit",
+      "colors": ["#2A1F2D", "#B97C42", "#E3AE6B", "#F5D7A4", "#4C2A14", "#7A4826",
+                 "#8E1E28", "#CC3440", "#B08A20", "#EBC550", "#F27C8E",
+                 "#FFFFFF", "#241A1E", "#A8344A", "#9639D4", "#FFFFFF"]
+    },
+    "playpal": {
+      "label": "PlayPal - signature purple face",
+      "colors": ["#2A1F2D", "#B5AB8D", "#E4DBBE", "#F7F1DC", "#5E5848", "#8A826A",
+                 "#062A2E", "#0C4E52", "#A69C80", "#CFC5A6", "#5AD07A",
+                 "#1E6C70", "#D7A6F2", "#B65DD4", "#9639D4", "#FFFFFF"]
+    },
+    "playpal_classic": {
+      "label": "PlayPal - classic mint face (current game)",
+      "colors": ["#2A1F2D", "#B5AB8D", "#E4DBBE", "#F7F1DC", "#5E5848", "#8A826A",
+                 "#0E3E3C", "#175E5A", "#A69C80", "#CFC5A6", "#5AD07A",
+                 "#2A7A74", "#B6F4D2", "#B6F4D2", "#9639D4", "#FFFFFF"]
+    }
+  },
+  "signatures": {
+    "playpal": ["#09070D", "#2A1440", "#4E1E73", "#9639D4", "#C98BEA", "#F1DDFB"],
+    "human":   ["#17100E", "#62443A", "#AC4A1F", "#EE581F", "#F59A52", "#F3D6A4"]
+  }
+}

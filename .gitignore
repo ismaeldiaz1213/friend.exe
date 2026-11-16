@@ -119,3 +119,7 @@ __pycache__/
 
 # downloaded sound sources (Tools/get_audio.py)
 Tools/.audio_cache/
+
+# Python graphics tooling (Tools/graphics)
+.venv/
+__pycache__/
