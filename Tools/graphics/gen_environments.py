@@ -116,9 +116,15 @@ def crayon_dog(c, x, y, col, seed=4):
 # =============================================================================
 # BEDROOM - PHYSICAL
 # =============================================================================
-def bedroom_physical():
+def bedroom_physical(day=1):
     """Bahb's room is in the basement: low drop ceiling, a pipe, wood paneling, one small high
-    window at grass level, a bare bulb, carpet, and the stairs up to the rest of the house."""
+    window at grass level, a bare bulb, carpet, and the stairs up to the rest of the house.
+
+    day > 1 ports the production desktop's day variants (Tools/gen_art_days.py) to this room:
+      3  overcast, toys left on the floor, the BISKIT drawing peeling
+      4  window covered, the drawing taken down, PlayPal drawings taped up, SMILE, dog bed pushed away
+      5  as 4, darker, writing all over the walls
+    Day 1 (and Day 2, which looks like Day 1 in production) is unchanged by the parameter."""
     c = Canvas(320, 180, BG)
     yy, xx = np.mgrid[0:180, 0:320]
     rng = np.random.default_rng(11)
@@ -166,11 +172,23 @@ def bedroom_physical():
     c.rect(142, wy0 + 3, 143, wy1 - 3, EL)
     c.put(edge(win), INK)
     c.put(edge(gl), ED)
+    if day == 3:                                          # overcast: grey light, no sun on the grass
+        c.recolor(gl, BGL, EN)
+        c.recolor(gl, HI, BGL)
+    if day >= 4:                                          # an old blanket taped over the glass
+        cloth = c.m_rect(wx0 + 1, wy0 + 1, wx1 - 1, wy1 + 1)
+        c.put(cloth, EN)
+        for fx in range(wx0 + 4, wx1 - 1, 6):
+            c.line([(fx, wy0 + 2), (fx + 1, wy1)], ED)
+        c.put(edge(cloth) & (yy == wy1 + 1), ED)
+        for tx, ty in ((wx0, wy0), (wx1 - 4, wy0), (wx0, wy1 - 1), (wx1 - 4, wy1 - 1)):
+            c.rect(tx, ty, tx + 4, ty + 2, HUL)
     c.rect(wx0 - 2, wy1, wx1 + 2, wy1 + 2, EL)
     c.put(edge(c.m_rect(wx0 - 2, wy1, wx1 + 2, wy1 + 2)), INK)
     # pale daylight falling from it (weak - this is a basement)
     beam = c.m_poly([(wx0 + 4, wy1 + 3), (wx1 - 4, wy1 + 3), (wx1 + 14, 110), (wx0 + 20, 110)])
-    dither_relight(c, np.where(beam, 0.25, 0), {BG: BGL, EN: BGL})
+    if day <= 3:
+        dither_relight(c, np.where(beam, 0.25 if day < 3 else 0.12, 0), {BG: BGL, EN: BGL})
 
     # ---- the bare bulb: the warm light of the room
     bx, by = 204, 30
@@ -206,13 +224,22 @@ def bedroom_physical():
     c.rect(300, 17, 319, 22, HUL)                         # light from the upstairs door
 
     # ---- crayon drawing of Biskit above the bed, family photo beside it
-    pm = c.m_poly([(40, 35), (78, 34), (79, 80), (41, 81)])
-    c.put(pm, HI)
-    ol(c, pm)
-    c.text(45, 39, "BISKIT", SU, wobble_seed=3)
-    crayon_dog(c, 45, 52, EN)
-    for (tx, ty) in ((38, 33), (74, 32)):
-        c.rect(tx, ty, tx + 5, ty + 2, HUL)
+    if day < 4:
+        pm = c.m_poly([(40, 35), (78, 34), (79, 80), (41, 81)])
+        c.put(pm, HI)
+        ol(c, pm)
+        c.text(45, 39, "BISKIT", SU, wobble_seed=3)
+        crayon_dog(c, 45, 52, EN)
+        for (tx, ty) in ((38, 33), (74, 32)):
+            c.rect(tx, ty, tx + 5, ty + 2, HUL)
+        if day == 3:                                       # the top corner has come unstuck
+            c.put(c.m_poly([(70, 34), (78, 34), (78, 42)]), BG)
+            fold = c.m_poly([(70, 34), (78, 42), (71, 41)])
+            fill_ol(c, fold, EL)
+    else:                                                  # taken down: only the tape is left
+        for (tx, ty) in ((38, 33), (74, 32), (39, 79), (75, 79)):
+            c.rect(tx, ty, tx + 5, ty + 2, HUL)
+        playpal_drawings(c, day)
     fm = c.m_rect(86, 46, 102, 58)
     fill_ol(c, fm, EN)
     c.rect(89, 49, 99, 55, HUL)
@@ -266,22 +293,122 @@ def bedroom_physical():
     c.line([(185, 98), (229, 98)], SD)
     c.text(199, 106, "TOYS", HI, wobble_seed=9)
     # ---- Biskit's bed (he sits on it, front left) and the braided rug
-    db = c.m_ellipse(62, 168, 30, 8)
+    bx_, by_ = (62, 168) if day < 4 else (30, 172)      # Day 4+: the empty bed, pushed away
+    db = c.m_ellipse(bx_, by_, 30, 8)
     fill_ol(c, db, HU)
-    inner = c.m_ellipse(62, 167, 21, 5)
+    inner = c.m_ellipse(bx_, by_ - 1, 21, 5)
     c.put(inner, HUL)
     c.put(edge(inner), SD)
     for k, role in enumerate([SD, SU, HUL, SU, SL, SU]):
-        c.put(c.m_ellipse(170, 156, 70 - k * 6, 14 - k * 1.5) & ~c.m_ellipse(62, 168, 31, 9), role)
-    c.put(edge(c.m_ellipse(170, 156, 70, 14)) & ~c.m_ellipse(62, 168, 31, 9), INK)
+        c.put(c.m_ellipse(170, 156, 70 - k * 6, 14 - k * 1.5) & ~c.m_ellipse(bx_, by_, 31, 9), role)
+    c.put(edge(c.m_ellipse(170, 156, 70, 14)) & ~c.m_ellipse(bx_, by_, 31, 9), INK)
     sock = c.m_poly([(246, 150), (254, 149), (255, 154), (260, 156), (259, 159), (249, 158)])
     fill_ol(c, sock, HI)
     c.line([(248, 153), (254, 153)], SU)
     c.put(c.m_line([(118, 132), (128, 129)], 2), SU)
     c.px(129, 129, HI)
 
+    if day >= 3:
+        floor_toys(c, day)
+    if day >= 4:
+        scribbles(c, day)
+    if day >= 3:                                           # the room gets a little darker each day
+        dim = {3: 0.14, 4: 0.4, 5: 0.9}[min(day, 5)]
+        vig = np.clip(np.sqrt(((xx - 160) / 160.0) ** 2 + ((yy - 70) / 110.0) ** 2), 0, 1)
+        dark_map = {EN: ED, BG: EN, BGL: BG, EL: EN, HUL: HU, SL: SU, HI: BGL}
+        dither_relight(c, dim * (0.45 + 0.55 * vig), dark_map)
+        if day >= 5:                                       # and darker again, away from the bulb
+            dither_relight(c, 0.55 * vig, {ED: VOID, EN: ED, BG: EN, SU: SD})
+
     c.set_corder_radial(160, 190, noise=0.12, seed=21)
     return c
+
+
+def playpal_drawings(c, day):
+    """Day 4+: nine crayon drawings of PlayPal's screen face, taped up next to where the BISKIT drawing was
+    and over the family photo (clear of the desktop's icon columns). Near-duplicates: the same face,
+    drawn over and over, each a pixel off."""
+    rng = np.random.default_rng(40 + day)
+    for i in range(9):
+        x = 58 + (i % 3) * 16 + int(rng.integers(-1, 2))
+        y = 30 + (i // 3) * 16 + int(rng.integers(-1, 2))
+        paper = c.m_rect(x, y, x + 12, y + 12)
+        fill_ol(c, paper, HI)
+        mon = c.m_rect(x + 2, y + 2, x + 10, y + 9)
+        fill_ol(c, mon, PA)
+        c.px(x + 4, y + 4, PAL_)
+        c.px(x + 8, y + 4, PAL_)
+        c.line([(x + 4, y + 7), (x + 8, y + 7)], PAL_)
+        c.px(x + 3, y + 6, PAL_)
+        c.px(x + 9, y + 6, PAL_)
+        c.rect(x + 5, y - 1, x + 7, y, HUL)               # tape
+
+
+def floor_toys(c, day):
+    """Day 3+: toys left where they were dropped."""
+    rng = np.random.default_rng(30 + day)
+    # visible floor on the desktop: between the icons and Bahb, and between Bahb and the chat window
+    spots = [(66, 138), (92, 130), (84, 160), (186, 140), (202, 162), (104, 148), (60, 124), (196, 128)]
+    kinds = ["block", "ball", "crayon", "teddy", "car"] + (["note", "block", "ball"] if day >= 4 else [])
+    for (x, y), k in zip(spots, kinds):
+        x += int(rng.integers(-3, 4))
+        y += int(rng.integers(-2, 3))
+        if k == "block":
+            fill_ol(c, c.m_rect(x, y, x + 5, y + 5), SL)
+            c.px(x + 2, y + 2, HI)
+        elif k == "ball":
+            fill_ol(c, c.m_ellipse(x, y, 3.2, 3.2), HU)
+            c.px(x - 1, y - 1, HUL)
+        elif k == "crayon":
+            c.put(c.m_line([(x, y), (x + 7, y - 2)], 2), PA)
+            c.px(x + 8, y - 2, PAL_)
+        elif k == "teddy":
+            body = c.m_ellipse(x, y + 2, 3.5, 3) | c.m_ellipse(x, y - 2, 2.5, 2.2) | c.m_ellipse(x - 2, y - 4, 1, 1) | c.m_ellipse(x + 2, y - 4, 1, 1)
+            fill_ol(c, body, EL)
+            c.px(x, y - 2, INK)
+        elif k == "car":
+            fill_ol(c, c.m_rect(x, y, x + 8, y + 3), SU)
+            c.rect(x + 2, y - 2, x + 6, y - 1, HI)
+            c.px(x + 1, y + 4, INK)
+            c.px(x + 7, y + 4, INK)
+        elif k == "note":
+            fill_ol(c, c.m_poly([(x, y), (x + 9, y - 1), (x + 10, y + 8), (x + 1, y + 9)]), HI)
+            for j in range(3):
+                c.line([(x + 2, y + 2 + j * 2), (x + 7, y + 2 + j * 2)], WARN)
+
+
+def scribbles(c, day):
+    """Day 4: SMILE, in red crayon. Day 5: the writing is everywhere now."""
+    rng = np.random.default_rng(55)
+    if day == 4:
+        for x, y in ((120, 52), (184, 76), (150, 94)):
+            c.text(x, y, "SMILE", WARN, wobble_seed=x)
+        return
+    words = ["SMILE", "SMILE", "SMILE AT DINNER", "MAKE NO MISTAKES", "WE KNOW", "SMILE", "EVERYONE DOES NOW",
+             "PLAYPAL", "MY FREND", "SMILE", "STAY CONNECTED", "BEDTIME SOON"]
+    placed = 0
+    boxes = []
+    for _ in range(600):
+        if placed >= 34:
+            break
+        w = words[int(rng.integers(0, len(words)))]
+        x, y = int(rng.integers(56, 262)), int(rng.integers(18, 104))   # icons live left of x=56
+        if 106 < x < 180 and y < 46:                       # mostly not over the window
+            continue
+        if x + len(w) * 4 > 318:
+            continue
+        box = (x - 2, y - 2, x + len(w) * 4 + 1, y + 7)
+        if any(box[0] < b[2] and b[0] < box[2] and box[1] < b[3] and b[1] < box[3] for b in boxes):
+            continue                                       # crowded, but each word still legible
+        boxes.append(box)
+        role = [WARN, WARN, INK, PA][int(rng.integers(0, 4))]
+        c.text(x, y, w, role, wobble_seed=int(rng.integers(0, 999)))
+        placed += 1
+    for _ in range(14):                                    # the same smile, drawn over and over
+        x, y = int(rng.integers(8, 312)), int(rng.integers(22, 104))
+        c.px(x - 2, y - 2, PA)
+        c.px(x + 2, y - 2, PA)
+        c.line([(x - 3, y + 1), (x - 2, y + 2), (x + 2, y + 2), (x + 3, y + 1)], PA)
 
 
 def chair(c, face, light_, dark, digital=False):
@@ -1113,6 +1240,10 @@ def dinner_shared_geo():
 
 ALL = {
     "bedroom_physical": (bedroom_physical, bedroom_physical_geo),
+    # production desktop day variants (Desktop.unity picks _d3/_d4/_d5 like GameState.DayArt)
+    "bedroom_physical_d3": (lambda: bedroom_physical(3), None),
+    "bedroom_physical_d4": (lambda: bedroom_physical(4), None),
+    "bedroom_physical_d5": (lambda: bedroom_physical(5), None),
     "bedroom_physical_fg": (lambda: desk("p", EL, EN, HI, HUL), None),
     "bedroom_digital_fg": (lambda: desk("d", HI, EN, EN, HI), None),
     "bedroom_connection_fg": (lambda: desk("c", SU, BG, SD, PAL_), None),

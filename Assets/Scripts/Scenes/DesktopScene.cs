@@ -39,9 +39,8 @@ namespace FriendExe
             new[] { "6:00 AM", "6:00 AM", "6:00 AM", "6:00 AM", "6:00 AM", "6:00 PM" },
         };
 
-        [Header("Room")]
-        [SerializeField] Image wallpaper;
-        [SerializeField] Image bahb;
+        [Header("Room (pixel art - Assets/ArtDirection)")]
+        [SerializeField] DesktopRoom room;
 
         [Header("Desktop icons")]
         [SerializeField] Button computerIcon, binIcon, notesIcon;
@@ -51,7 +50,6 @@ namespace FriendExe
 
         [Header("Chat window")]
         [SerializeField] Text chatTitle;
-        [SerializeField] Image avatar;
         [SerializeField] RectTransform log, options;
         [SerializeField] Text typing;
         [SerializeField] Text chatStatus;
@@ -78,10 +76,11 @@ namespace FriendExe
 
         protected override void Layout()
         {
-            wallpaper = UI.Img(stage, Art.Get("bg_bedroom"), null, "Wallpaper (Bahb's room)", false);
-            wallpaper.RT().Fill();
-            bahb = UI.Img(stage, Art.Get("bahb_neutral"), null, "Bahb");
-            bahb.RT().Place(390, 214, 390, 468);
+            // Bahb's basement room and Bahb, rendered at 320x180 behind the desktop (see DesktopRoom)
+            room = DesktopRoom.Build(transform, stage);
+#if UNITY_EDITOR
+            AssignRoomArt();
+#endif
 
             var icons = UI.Node(stage, "DesktopIcons");
             icons.Fill();
@@ -102,12 +101,45 @@ namespace FriendExe
                 m.gameObject.SetActive(false);
             }
 
-            var win = ChatView.Layout(stage, "PlayPal Chat  -  Day 1", out avatar, out log, out options, out typing, out chatStatus, out chatStatusDot);
+            var win = ChatView.Layout(stage, "PlayPal Chat  -  Day 1", out var avatarSlot, out log, out options, out typing, out chatStatus, out chatStatusDot);
+            room.BuildAvatar(avatarSlot, RoomArt<CharacterDesign>("Characters/bahb.asset"));
             chatTitle = win.Find("TitleBar/Title").GetComponent<Text>();
             LayoutTaskbar();
             LayoutNotepad();
             LayoutStartMenu();
         }
+
+        /// <summary>Editor-only: the art-direction assets are serialized into the scene when it is baked.</summary>
+        static T RoomArt<T>(string path) where T : Object
+        {
+#if UNITY_EDITOR
+            var a = UnityEditor.AssetDatabase.LoadAssetAtPath<T>("Assets/ArtDirection/" + path);
+            if (a == null) Debug.LogWarning("[friend.exe] Desktop room: missing Assets/ArtDirection/" + path + " (friend.exe > Art Direction > Import Art)");
+            return a;
+#else
+            return null;
+#endif
+        }
+
+#if UNITY_EDITOR
+        void AssignRoomArt()
+        {
+            // Day 1-2 share a look (production Day 2 looks like Day 1); 3-5 are the ported day variants.
+            var d1 = RoomArt<VisualProfile>("Looks/15_Desktop_D1.asset");
+            room.days = new List<VisualProfile>
+            {
+                d1, d1,
+                RoomArt<VisualProfile>("Looks/16_Desktop_D3.asset"),
+                RoomArt<VisualProfile>("Looks/17_Desktop_D4.asset"),
+                RoomArt<VisualProfile>("Looks/18_Desktop_D5.asset"),
+            };
+            room.nightPalette = RoomArt<PaletteProfile>("Palettes/env_subconscious.asset");
+            room.director.presets = new List<VisualProfile>();
+            foreach (var p in room.days)
+                if (p != null && !room.director.presets.Contains(p)) room.director.presets.Add(p);
+            if (room.director.presets.Count > 0) room.director.LoadPreset(0);
+        }
+#endif
 
         Button DesktopIcon(Transform parent, string label, string icon, float x, float y, out Image img)
         {
@@ -247,16 +279,17 @@ namespace FriendExe
             am.SetComputerHum(true, 0.45f);
 
             // Safety net for scenes baked before these fields existed.
-            if (wallpaper == null) wallpaper = stage.Find("Wallpaper (Bahb's room)")?.GetComponent<Image>();
             if (chatTitle == null) chatTitle = stage.Find("Window - PlayPal Chat  -  Day 1/TitleBar/Title")?.GetComponent<Text>();
             if (notepadText == null && notepad != null) notepadText = notepad.transform.Find("Window - notes.txt - Notepad/Body/Paper/Contents")?.GetComponent<Text>();
 
             // The room changes from day to day. The interface doesn't.
-            if (wallpaper != null) wallpaper.sprite = Art.Get(GameState.DayArt("bg_bedroom"));
+            room.ShowDay(Day);
+            room.bob = Day >= 4 ? 1f : 3f;   // Day 4+: he barely moves
             if (chatTitle != null) chatTitle.text = "PlayPal Chat  -  Day " + Day;
             if (notepadText != null) notepadText.text = Notes(Day);
 
-            chat = new ChatView(this, log, options, typing, avatar, bahb, chatStatus, chatStatusDot);
+            chat = new ChatView(this, log, options, typing, null, null, chatStatus, chatStatusDot);
+            chat.FaceChanged = room.SetFace;
             chat.Clear();
             chat.Restore();
             chat.SetMood(DefaultMood);
@@ -292,7 +325,6 @@ namespace FriendExe
             });
 
             Refresh();
-            StartCoroutine(Idle(bahb.RT()));
             StartCoroutine(Script());
             if (Day >= 5) StartCoroutine(Haunt());
         }
@@ -306,16 +338,15 @@ namespace FriendExe
             while (true)
             {
                 yield return new WaitForSeconds(Random.Range(14f, 28f));
-                if (bahb.enabled) AudioManager.Play("amb_bahb_cry", 0.3f, Random.Range(0.95f, 1.05f));
+                if (room.BahbVisible) AudioManager.Play("amb_bahb_cry", 0.3f, Random.Range(0.95f, 1.05f));
                 yield return new WaitForSeconds(Random.Range(4f, 9f));
-                var wall = wallpaper != null ? wallpaper.sprite : null;
-                var face = bahb.sprite;
+                var face = room.Face;
                 AudioManager.Play("glitch", 0.5f, 0.7f);
-                if (wallpaper != null) wallpaper.sprite = Art.Get("bg_bedroom_night_d5");
-                if (bahb.enabled) bahb.sprite = Art.Get("bahb_grin");
+                room.SetNight(true);
+                if (room.BahbVisible) room.SetFace("grin");
                 yield return new WaitForSeconds(0.08f);
-                if (wallpaper != null) wallpaper.sprite = wall;
-                bahb.sprite = face;
+                room.SetNight(false);
+                room.SetFace(face);
             }
         }
 
@@ -405,18 +436,6 @@ namespace FriendExe
         void Sys(string text) => chat.Sys(text);
         IEnumerator Wait(float s) { yield return new WaitForSeconds(s); }
 
-        IEnumerator Idle(RectTransform rt)
-        {
-            var p = rt.anchoredPosition;
-            while (true)
-            {
-                // Day 3: he barely moves.
-                float amp = Day >= 4 ? 1f : 3f;
-                rt.anchoredPosition = p + new Vector2(0, Mathf.Sin(Time.time * 1.8f) * amp);
-                yield return null;
-            }
-        }
-
         // ================================================================ script (dispatch)
 
         IEnumerator Intro() { switch (Day) { case 1: return Intro1(); case 2: return Intro2(); case 3: return Intro3(); case 4: return Intro4(); default: return Intro5(); } }
@@ -475,7 +494,7 @@ namespace FriendExe
                 yield return Wait(0.8f);
                 Sys("- BAHB has disconnected -");
                 AudioManager.Play("ui_error", 0.6f);
-                bahb.enabled = false;
+                room.BahbVisible = false;
                 chat.SetStatus("offline", new Color32(130, 130, 130, 255));
                 if (Day >= 2) Sys("- PlayPal is still running -");
                 yield return Wait(2.0f);

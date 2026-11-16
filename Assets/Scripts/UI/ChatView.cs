@@ -131,9 +131,14 @@ namespace FriendExe
 
         public void Sys(string text) => AddLine("sys", text);
 
+        /// <summary>Called with the face name (bahb_&lt;face&gt;) whenever the mood changes; for rooms not drawn with sprites.</summary>
+        public System.Action<string> FaceChanged;
+
         public void SetMood(string mood)
         {
-            var s = Art.Get("bahb_" + GameState.Face(mood));   // he looks normal until Day 4
+            var face = GameState.Face(mood);   // he looks normal until Day 4
+            FaceChanged?.Invoke(face);
+            var s = Art.Get("bahb_" + face);
             if (s == null) return;
             if (room != null) room.sprite = s;
             if (avatar != null) avatar.sprite = s;

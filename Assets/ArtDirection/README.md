@@ -45,24 +45,35 @@ The **Look Controls** window has four pages:
 To add or change one: duplicate an asset in `Looks/` (or *Create → friend.exe → Art Direction → Visual Profile*),
 then **friend.exe → Art Direction → Open Playground** re-collects the list. Presets are sorted by file name.
 
-## Desktop proof of concept
+## Production Desktop (migrated)
 
-**friend.exe → Art Direction → Desktop Uses New Art (PoC)** (a checkmark; stored in EditorPrefs, so it only
-affects your editor). When on, entering the Desktop in Play Mode replaces the wallpaper and the Bahb image
-with the basement bedroom (`Looks/15_Desktop_PoC`, scene `Desktop_Bedroom`) under the unchanged Win95 desktop.
+`Desktop.unity` now draws Bahb's room in this direction (the old `DesktopArtPreview` PoC toggle is retired).
+`DesktopScene.Layout` bakes a `Room Art` rig (`ArtDirector` + `DesktopRoom`) under the scene controller and a
+`Wallpaper (Bahb's room)` RawImage at the back of the stage; looks, palettes and shaders are serialized into the
+scene, so builds need nothing from `Resources`.
 
-* Bahb's face mirrors the production sprite: `bahb_<mood>` → rig expression, `bahb_grin` → `too_wide`;
-  hidden when production disables him. Day 5's night flash maps to the night palette.
-* `Desktop.unity`, `DesktopScene.cs` and builds are unchanged (`DesktopArtPreview` is editor-only).
-* Not ported: the day-specific wallpaper variants (`bg_bedroom_d3`…`_d5`), the chat avatar, Bahb's idle bob.
+| Day | Look | Preview scene | Art |
+| --- | --- | --- | --- |
+| 1–2 | `15_Desktop_D1` | `Desktop_Bedroom` | `bedroom_physical` |
+| 3 | `16_Desktop_D3` | `Desktop_Bedroom_D3` | `bedroom_physical_d3`: overcast, toys on the floor, drawing peeling |
+| 4 | `17_Desktop_D4` | `Desktop_Bedroom_D4` | `_d4`: window covered, PlayPal drawings, SMILE, dog bed pushed away |
+| 5 | `18_Desktop_D5` | `Desktop_Bedroom_D5` | `_d5`: darker, writing all over the walls |
+
+* Ported from the old `bg_bedroom_d3`…`_d5` (same story beats). Day 2 looks like Day 1, as before.
+* Bahb's face follows `ChatView.SetMood` (`bahb_<face>` → rig expression, `grin` → `too_wide`); hidden on disconnect;
+  idle bob snapped to whole art pixels (still on Day 4+). Day 5's night flash → `env_subconscious` palette.
+* The chat avatar is the Bahb rig at 1:1 (head and shoulders), same expressions.
 * Biskit is left out on purpose: his story state (hurt, gone) would be contradicted on the real desktop.
+* Edit the looks/preview scenes freely (they also appear in the playground); changing which looks a day uses
+  means editing `DesktopScene.AssignRoomArt` and re-baking Desktop.
+* Not migrated yet: Connect, Title, Ending, Dinner, minigame backgrounds (still the old Resources art).
 
 ## Decisions so far
 
 * Pixel scale may change with perspective (Bahb's first-person dinner is 8×).
 * PlayPal's face is signature purple (`chr_playpal`); mint stays as `chr_playpal_classic`.
 * Bahb's room is in the **basement**: low ceiling, a high window at grass level, a bare bulb, stairs up.
-* Direction 1 (physical) is the first desktop proof of concept.
+* Direction 1 (physical) is the first desktop proof of concept, now the production Desktop (Sarah, 2026-11-16: Desktop first; rebake per scene after a hand-edit check).
 
 ## How it works
 

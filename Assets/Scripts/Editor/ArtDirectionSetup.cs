@@ -18,7 +18,8 @@ namespace FriendExe.EditorTools
     ///   Reset Palettes From JSON         overwrites palette assets from Tools/graphics/palettes.json
     ///   Rebuild Playground Layout        re-bakes the playground (it is generated - no hand edits expected)
     /// Regenerate the pixel art first with Tools/graphics/gen_characters.py and gen_environments.py.
-    /// Production scenes, Build Settings and LayoutVersion are untouched.
+    /// Production: the Desktop_* preview scenes and 15-18 Desktop looks are baked into Desktop.unity (DesktopRoom);
+    /// this setup never touches production scenes, Build Settings or LayoutVersion itself.
     /// </summary>
     public static class ArtDirectionSetup
     {
@@ -242,12 +243,22 @@ namespace FriendExe.EditorTools
                 new[] { C("bahb", 128, 106), C("bahb", 448, 106), C("bahb", 448, 286) },
                 new[] { Cap("Physical", 4, 2, 80), Cap("Digital", 324, 2, 80), Cap("Subconscious", 4, 182, 110), Cap("Connection", 324, 182, 100) });
 
-            // Desktop proof of concept: the basement room composed around the Win95 desktop
+            // Production Desktop (Desktop.unity via DesktopRoom): the basement room composed around the Win95 desktop
             // (icons on the left, chat window over the right third, taskbar along the bottom).
             // No Biskit: on the real desktop his story state (hurt, gone) would be contradicted.
             SceneDef("Desktop_Bedroom", "Desktop wallpaper - basement bedroom", Perspective.Computer, v320, Pal("env_physical"), Color.black,
-                "The production desktop's wallpaper in the new style. Bahb sits where the old Bahb sat; the desk is the taskbar.",
+                "The production desktop's wallpaper (Days 1-2). Bahb sits where the old Bahb sat; the desk is the taskbar.",
                 new[] { L("bedroom_physical", true) }, new[] { C("bahb", 114, 108) });
+            // Day variants ported from the old desktop art (Tools/gen_art_days.py), same story beats.
+            SceneDef("Desktop_Bedroom_D3", "Desktop wallpaper - Day 3", Perspective.Computer, v320, Pal("env_physical"), Color.black,
+                "Overcast, toys left on the floor, the BISKIT drawing peeling.",
+                new[] { L("bedroom_physical_d3") }, new[] { C("bahb", 114, 108) });
+            SceneDef("Desktop_Bedroom_D4", "Desktop wallpaper - Day 4", Perspective.Computer, v320, Pal("env_physical"), Color.black,
+                "Window covered, the BISKIT drawing taken down and PlayPal drawings taped up, SMILE, the dog bed pushed away.",
+                new[] { L("bedroom_physical_d4") }, new[] { C("bahb", 114, 108) });
+            SceneDef("Desktop_Bedroom_D5", "Desktop wallpaper - Day 5", Perspective.Computer, v320, Pal("env_physical"), Color.black,
+                "Darker; the writing is all over the walls now.",
+                new[] { L("bedroom_physical_d5") }, new[] { C("bahb", 114, 108) });
         }
 
         // ================================================================ looks (presets)
@@ -321,29 +332,11 @@ namespace FriendExe.EditorTools
                 l => { l.scanlines = 0.3f; l.glow = 0.3f; l.vignette = 0.35f; l.influence = 0.45f; l.geometry = 0.5f; l.transitionPalette = Pal("env_connection"); l.transition = 0.25f; },
                 "PlayPal's purple spreads out from the screen, the room straightens, and Bahb wears PlayPal's face.",
                 ("bahb", 3, null), ("biskit", 3, null));
-            Look("15_Desktop_PoC", "Desktop - basement wallpaper (proof of concept)", "Desktop_Bedroom",
-                l => { l.glow = 0.12f; l.vignette = 0.15f; },
-                "Used by the Desktop proof of concept (friend.exe > Art Direction > Desktop Uses New Art). No scanlines here: the game's own overlay already draws them.",
-                ("bahb", 0, "neutral"));
-        }
-
-        // ================================================================ desktop proof of concept
-
-        const string PocMenu = "friend.exe/Art Direction/Desktop Uses New Art (PoC)";
-
-        [MenuItem(PocMenu, priority = 70)]
-        static void TogglePoc()
-        {
-            DesktopArtPreview.Enabled = !DesktopArtPreview.Enabled;
-            if (DesktopArtPreview.Enabled) ImportArt(false);
-            Debug.Log("[friend.exe] Desktop PoC " + (DesktopArtPreview.Enabled ? "ON - enter the Desktop in Play Mode." : "OFF - production desktop art."));
-        }
-
-        [MenuItem(PocMenu, true)]
-        static bool TogglePocValidate()
-        {
-            Menu.SetChecked(PocMenu, DesktopArtPreview.Enabled);
-            return true;
+            const string desk = "Used by the production Desktop (DesktopRoom). Bahb's face, visibility and the Day 5 night flash are driven by the game. No scanlines here: the game's own overlay already draws them.";
+            Look("15_Desktop_D1", "Desktop - Days 1-2", "Desktop_Bedroom", l => { l.glow = 0.12f; l.vignette = 0.15f; }, desk, ("bahb", 0, "neutral"));
+            Look("16_Desktop_D3", "Desktop - Day 3", "Desktop_Bedroom_D3", l => { l.glow = 0.12f; l.vignette = 0.15f; }, desk, ("bahb", 0, "neutral"));
+            Look("17_Desktop_D4", "Desktop - Day 4", "Desktop_Bedroom_D4", l => { l.glow = 0.12f; l.vignette = 0.15f; }, desk, ("bahb", 0, "tired"));
+            Look("18_Desktop_D5", "Desktop - Day 5", "Desktop_Bedroom_D5", l => { l.glow = 0.12f; l.vignette = 0.15f; }, desk, ("bahb", 0, "sad"));
         }
 
         // ================================================================ scene

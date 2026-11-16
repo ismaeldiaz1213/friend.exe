@@ -62,6 +62,9 @@ namespace FriendExe
             }
         }
 
+        /// <summary>Changes whenever a colour changes (cache key for derived palettes; works in builds).</summary>
+        public int ColorHash => Hash(colors);
+
         void OnValidate() => texHash = 0;
 
         public static Texture2D MakeTex(string n)

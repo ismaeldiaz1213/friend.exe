@@ -44,22 +44,13 @@ namespace FriendExe.EditorTools
 
         // Bump LayoutVersion when a code change requires specific scenes to be re-baked,
         // and list those scenes in RebakeOnUpgrade. Stored in ProjectSettings so it's shared via git.
-        const int LayoutVersion = 7;
+        const int LayoutVersion = 8;
         const string LayoutVersionFile = "ProjectSettings/FriendExeLayoutVersion.txt";
         static readonly string[] RebakeOnUpgrade =
         {
-            "Assets/Scenes/Desktop.unity",      // v2/v3: Clickable moved to its own file (was a missing script)
-            "Assets/Scenes/Game_Smell.unity",   // v2: CardDrag moved to its own file
-            // v4: Days 2-3 (new serialized fields, dinner choices, keep-playing prompt, "Biskit"); v5: title credits text; v6: 5 days (all scenes); v7: title dev button
-            "Assets/Scenes/Title.unity",
-            "Assets/Scenes/Dinner.unity",
-            "Assets/Scenes/EndOfDay.unity",
-            "Assets/Scenes/Game_Memory.unity",
-            "Assets/Scenes/Game_Sound.unity",
-            "Assets/Scenes/Game_Candy.unity",
-            "Assets/Scenes/Game_Dog.unity",
-            "Assets/Scenes/Connect.unity",
-            "Assets/Scenes/Ending.unity",
+            // v8: Desktop room + chat avatar in the pixel-art direction (DesktopRoom)
+            // (earlier: v2/v3 Clickable, CardDrag; v4 Days 2-3; v5 title credits; v6 5 days, all scenes; v7 title dev button)
+            "Assets/Scenes/Desktop.unity",
         };
 
         static FriendExeSetup()

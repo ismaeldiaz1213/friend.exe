@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 686b27310d26c40ecb90948b1b6232b5, type: 3}
+  m_Name: 16_Desktop_D3
+  m_EditorClassIdentifier: Assembly-CSharp::FriendExe.VisualProfile
+  label: Desktop - Day 3
+  scene: {fileID: 11400000, guid: db5b5f3d09bd44ff3a047aba2e00755f, type: 2}
+  look:
+    palette: {fileID: 0}
+    transitionPalette: {fileID: 0}
+    transition: 0
+    ditherTransition: 0
+    signature: 0
+    influence: 0
+    influenceStrength: 1
+    influenceScope: 0
+    geometry: 0
+    faceOverride: 0
+    faceTarget: all
+    faceState: -1
+    face:
+      expression: 
+      abstraction: 0
+      symmetry: 0
+      borrow: 0
+      blink: 0
+      contamination: 0
+      signature: 0
+      extrasAdd: []
+    framingZoom: 1
+    framingFocus: {x: 0.5, y: 0.5}
+    surveillanceHud: 0
+    camLabel: CAM 2   DINING RM
+    noise: 0
+    colorFidelity: 1
+    chromaBleed: 0
+    pixelDivisor: 1
+    scanlines: 0
+    glow: 0.12
+    distortion: 0
+    vignette: 0.15
+    flicker: 0
+    connection: 0
+    reduceEffects: 0
+  cast:
+  - id: bahb
+    state: 0
+    expression: neutral
+  notes: 'Used by the production Desktop (DesktopRoom). Bahb''s face, visibility
+    and the Day 5 night flash are driven by the game. No scanlines here: the game''s
+    own overlay already draws them.'
