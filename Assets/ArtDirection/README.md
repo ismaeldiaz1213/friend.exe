@@ -45,6 +45,25 @@ The **Look Controls** window has four pages:
 To add or change one: duplicate an asset in `Looks/` (or *Create → friend.exe → Art Direction → Visual Profile*),
 then **friend.exe → Art Direction → Open Playground** re-collects the list. Presets are sorted by file name.
 
+## Desktop proof of concept
+
+**friend.exe → Art Direction → Desktop Uses New Art (PoC)** (a checkmark; stored in EditorPrefs, so it only
+affects your editor). When on, entering the Desktop in Play Mode replaces the wallpaper and the Bahb image
+with the basement bedroom (`Looks/15_Desktop_PoC`, scene `Desktop_Bedroom`) under the unchanged Win95 desktop.
+
+* Bahb's face mirrors the production sprite: `bahb_<mood>` → rig expression, `bahb_grin` → `too_wide`;
+  hidden when production disables him. Day 5's night flash maps to the night palette.
+* `Desktop.unity`, `DesktopScene.cs` and builds are unchanged (`DesktopArtPreview` is editor-only).
+* Not ported: the day-specific wallpaper variants (`bg_bedroom_d3`…`_d5`), the chat avatar, Bahb's idle bob.
+* Biskit is left out on purpose: his story state (hurt, gone) would be contradicted on the real desktop.
+
+## Decisions so far
+
+* Pixel scale may change with perspective (Bahb's first-person dinner is 8×).
+* PlayPal's face is signature purple (`chr_playpal`); mint stays as `chr_playpal_classic`.
+* Bahb's room is in the **basement**: low ceiling, a high window at grass level, a bare bulb, stairs up.
+* Direction 1 (physical) is the first desktop proof of concept.
+
 ## How it works
 
 ```

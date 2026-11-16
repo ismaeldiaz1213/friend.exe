@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Bedroom_Physical
   m_EditorClassIdentifier: Assembly-CSharp::FriendExe.PreviewScene
   label: Bahb's bedroom - physical world
-  notes: Golden hour, seen from the computer on the desk. Organic, slightly crooked
-    shapes; warm wood and amber light.
+  notes: 'The basement: low ceiling, one high window at grass level, a bare bulb,
+    stairs up to the house. Seen from the computer on the desk. Organic, slightly
+    crooked shapes; warm paneling and lamplight.'
   labels: []
   perspective: 0
   artSize: {x: 320, y: 180}
