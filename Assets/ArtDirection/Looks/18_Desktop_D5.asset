@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 686b27310d26c40ecb90948b1b6232b5, type: 3}
-  m_Name: 15_Desktop_PoC
+  m_Name: 18_Desktop_D5
   m_EditorClassIdentifier: Assembly-CSharp::FriendExe.VisualProfile
-  label: Desktop - basement wallpaper (proof of concept)
-  scene: {fileID: 11400000, guid: 976200a95f5a449ca844008f137a59b1, type: 2}
+  label: Desktop - Day 5
+  scene: {fileID: 11400000, guid: 43ae8203a18934d81a31757f6e7534d1, type: 2}
   look:
     palette: {fileID: 0}
     transitionPalette: {fileID: 0}
@@ -54,6 +54,7 @@ MonoBehaviour:
   cast:
   - id: bahb
     state: 0
-    expression: neutral
-  notes: 'Used by the Desktop proof of concept (friend.exe > Art Direction > Desktop
-    Uses New Art). No scanlines here: the game''s own overlay already draws them.'
+    expression: sad
+  notes: 'Used by the production Desktop (DesktopRoom). Bahb''s face, visibility
+    and the Day 5 night flash are driven by the game. No scanlines here: the game''s
+    own overlay already draws them.'

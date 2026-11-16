@@ -65,8 +65,23 @@ namespace FriendExe
             Apply();
         }
 
+        /// <summary>Re-find the layers after a scene load (a baked character keeps its children, not these lists).</summary>
+        void Bind()
+        {
+            layers.Clear();
+            var b = transform.Find("Body");
+            body = b != null ? b.GetComponent<PaletteImage>() : null;
+            for (int i = 0; i < 6; i++)
+            {
+                var f = transform.Find("Face " + i);
+                var p = f != null ? f.GetComponent<PaletteImage>() : null;
+                if (p != null) layers.Add(p);
+            }
+        }
+
         void Apply()
         {
+            if (design != null && body == null) Bind();
             if (design == null || body == null) return;
             current = design.Resolve(face, closed);
             body.Set(palA, palB, transition, palC, contamination);

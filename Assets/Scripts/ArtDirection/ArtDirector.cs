@@ -273,7 +273,7 @@ namespace FriendExe
 
         Texture2D Derived(PaletteProfile p, Signature sig, float strength)
         {
-            string key = p.GetInstanceID() + "_" + sig + "_" + Mathf.RoundToInt(strength * 100) + "_" + p.Texture.imageContentsHash;
+            string key = p.GetInstanceID() + "_" + sig + "_" + Mathf.RoundToInt(strength * 100) + "_" + p.ColorHash;   // (imageContentsHash is editor-only)
             if (derived.TryGetValue(key, out var t) && t != null) return t;
             t = PaletteProfile.MakeTex(p.name + "_" + sig);
             PaletteProfile.Fill(t, PaletteProfile.Tinted(p.colors, sig, strength));
