@@ -18,7 +18,7 @@ namespace FriendExe.EditorTools
     ///   Reset Palettes From JSON         overwrites palette assets from Tools/graphics/palettes.json
     ///   Rebuild Playground Layout        re-bakes the playground (it is generated - no hand edits expected)
     /// Regenerate the pixel art first with Tools/graphics/gen_characters.py and gen_environments.py.
-    /// Production: the Desktop_* preview scenes and 15-18 Desktop looks are baked into Desktop.unity (DesktopRoom);
+    /// Production: Desktop_* / 15-18 are baked into Desktop.unity (DesktopRoom), Room_Empty* / 19-22 into the minigames (PixelStage);
     /// this setup never touches production scenes, Build Settings or LayoutVersion itself.
     /// </summary>
     public static class ArtDirectionSetup
@@ -32,7 +32,7 @@ namespace FriendExe.EditorTools
         public const string ScenePath = Root + "/ArtPlayground.unity";
         const string PaletteJson = "Tools/graphics/palettes.json";
 
-        static readonly string[] EnvPalettes = { "physical", "digital", "subconscious", "connection" };
+        static readonly string[] EnvPalettes = { "physical", "physical_night", "digital", "subconscious", "connection" };
         static readonly string[] CharIds = { "bahb", "playpal", "mom", "dad", "biskit" };
 
         // ================================================================ menu
@@ -259,6 +259,44 @@ namespace FriendExe.EditorTools
             SceneDef("Desktop_Bedroom_D5", "Desktop wallpaper - Day 5", Perspective.Computer, v320, Pal("env_physical"), Color.black,
                 "Darker; the writing is all over the walls now.",
                 new[] { L("bedroom_physical_d5") }, new[] { C("bahb", 114, 108) });
+
+            // Production minigame frame (MinigameScene): the same basement behind the "PlayPal Games" window, empty -
+            // Bahb is the face in the footer. Same day variants as the desktop.
+            var none = new PreviewScene.Cast[0];
+            SceneDef("Room_Empty", "Room behind the games window - Days 1-2", Perspective.Computer, v320, Pal("env_physical"), Color.black,
+                "Minigame backdrop: the basement without Bahb (he talks from the footer).", new[] { L("bedroom_physical") }, none);
+            SceneDef("Room_Empty_D3", "Room behind the games window - Day 3", Perspective.Computer, v320, Pal("env_physical"), Color.black,
+                "Overcast, toys on the floor, drawing peeling.", new[] { L("bedroom_physical_d3") }, none);
+            SceneDef("Room_Empty_D4", "Room behind the games window - Day 4", Perspective.Computer, v320, Pal("env_physical"), Color.black,
+                "Window covered, PlayPal drawings, SMILE.", new[] { L("bedroom_physical_d4") }, none);
+            SceneDef("Room_Empty_D5", "Room behind the games window - Day 5", Perspective.Computer, v320, Pal("env_physical"), Color.black,
+                "Darker, writing on the walls.", new[] { L("bedroom_physical_d5") }, none);
+
+            // Production title screen (TitleScene): the basement at night, lights off - only the screen is awake.
+            SceneDef("Title_Night", "Title - the basement at night", Perspective.Computer, v320, Pal("env_physical_night"), Color.black,
+                "Title backdrop: the empty basement with the bulb off (env_physical_night). PlayPal sits in front of it.", new[] { L("bedroom_physical") }, none);
+
+            // Production dinner (DinnerScene): across the table from Bahb's seat - Mom left, Dad right, his back in front.
+            // 160x90 (8x on screen) so the parents' 64-px rigs fill the frame like the old art (Sarah, 2026-11-16).
+            var v160 = new Vector2Int(160, 90);
+            // Day variants port the old bg_dining_d3/_d4/_d5 + fg_dining_table_d4 (grime; the photo's identical smiles; full plates).
+            foreach (var (suffix, label, table, notes) in new[]
+            {
+                ("", "Nights 1-2", "dining_table", "Warm lamp light, the family photo, parents' plates full (they never eat)."),
+                ("_D3", "Night 3", "dining_table", "Grimy."),
+                ("_D4", "Night 4", "dining_table_d4", "Grimier; the photo's faces all wear the same line smile; every plate is full."),
+                ("_D5", "Night 5", "dining_table_d4", "The lamp barely reaches the walls."),
+            })
+                SceneDef("Dinner_Front" + suffix, "Dinner - " + label, Perspective.FirstPerson, v160, Pal("env_physical"), Color.black, notes,
+                    new[] { L("dining_front" + suffix.ToLowerInvariant()), L(table, false, true), L("dining_bahb_back", false, true, 56, 46, Pal("chr_bahb")) },
+                    new[] { C("mom", 4, 8), C("dad", 92, 8) });
+            // Production Ending (EndingScene): the Day 5 basement at night; the parents are light and shadows on the back
+            // wall (the stair door is off-screen right). The two overlays start invisible and are faded in by the game.
+            SceneDef("Ending_Night", "Ending - the basement at night", Perspective.Computer, v320, Pal("env_physical_night"), Color.black,
+                "Night, Day 5 walls. ending_shadows = the door opens: light + the parents' shadows; ending_shadows_smile = they smile.",
+                new[] { L("bedroom_physical_d5"), L("ending_shadows"), L("ending_shadows_smile") }, new[] { C("bahb", 114, 108) });
+            SceneDef("Dinner_Hallway", "Dinner - Night 1, the hall upstairs", Perspective.FirstPerson, v160, Pal("env_physical"), Color.black,
+                "PlayPal can't come to dinner yet: the dark hall, light and voices from the end.", new[] { L("dining_hallway") }, none);
         }
 
         // ================================================================ looks (presets)
@@ -337,6 +375,21 @@ namespace FriendExe.EditorTools
             Look("16_Desktop_D3", "Desktop - Day 3", "Desktop_Bedroom_D3", l => { l.glow = 0.12f; l.vignette = 0.15f; }, desk, ("bahb", 0, "neutral"));
             Look("17_Desktop_D4", "Desktop - Day 4", "Desktop_Bedroom_D4", l => { l.glow = 0.12f; l.vignette = 0.15f; }, desk, ("bahb", 0, "tired"));
             Look("18_Desktop_D5", "Desktop - Day 5", "Desktop_Bedroom_D5", l => { l.glow = 0.12f; l.vignette = 0.15f; }, desk, ("bahb", 0, "sad"));
+            const string games = "Used by the production minigame frame (MinigameScene) behind the dimmed games window. No scanlines (the overlay draws them).";
+            Look("19_Room_D1", "Games backdrop - Days 1-2", "Room_Empty", l => { l.glow = 0.12f; l.vignette = 0.15f; }, games);
+            Look("20_Room_D3", "Games backdrop - Day 3", "Room_Empty_D3", l => { l.glow = 0.12f; l.vignette = 0.15f; }, games);
+            Look("21_Room_D4", "Games backdrop - Day 4", "Room_Empty_D4", l => { l.glow = 0.12f; l.vignette = 0.15f; }, games);
+            Look("22_Room_D5", "Games backdrop - Day 5", "Room_Empty_D5", l => { l.glow = 0.12f; l.vignette = 0.15f; }, games);
+            Look("23_Title_Night", "Title - basement at night", "Title_Night", l => { l.glow = 0.3f; l.vignette = 0.4f; },
+                "Used by the production title screen (TitleScene). Lights off; the night palette keeps PlayPal's purple as the only colour.");
+            const string dinner = "Used by the production Dinner (DinnerScene). Parents' faces come from the game (Days 4-5: the same flat face). No scanlines (the overlay draws them).";
+            Look("24_Dinner_D1", "Dinner - Nights 1-2", "Dinner_Front", l => { l.glow = 0.15f; l.vignette = 0.3f; }, dinner, ("mom", 0, "listening"), ("dad", 0, "listening"));
+            Look("25_Dinner_D3", "Dinner - Night 3", "Dinner_Front_D3", l => { l.glow = 0.15f; l.vignette = 0.3f; }, dinner, ("mom", 0, "listening"), ("dad", 0, "listening"));
+            Look("26_Dinner_D4", "Dinner - Night 4", "Dinner_Front_D4", l => { l.glow = 0.12f; l.vignette = 0.38f; }, dinner, ("mom", 0, "flat"), ("dad", 0, "flat"));
+            Look("27_Dinner_D5", "Dinner - Night 5", "Dinner_Front_D5", l => { l.glow = 0.1f; l.vignette = 0.45f; }, dinner, ("mom", 0, "flat"), ("dad", 0, "flat"));
+            Look("29_Ending_Night", "Ending - basement at night", "Ending_Night", l => { l.glow = 0.2f; l.vignette = 0.35f; },
+                "Used by the production Ending (EndingScene). Bahb's face, the shadows and the light are driven by the game.", ("bahb", 0, "cry"));
+            Look("28_Dinner_Hallway", "Dinner - Night 1 hallway", "Dinner_Hallway", l => { l.glow = 0.2f; l.vignette = 0.4f; }, dinner);
         }
 
         // ================================================================ scene

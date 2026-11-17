@@ -223,6 +223,7 @@ namespace FriendExe
             float x = Random.Range(20f, 960f - 20f - size);
             float y = Random.Range(20f, 470f - 20f - size);
             img.RT().Place(x, y, size, size);
+            PixelFit(img);
             img.transform.localRotation = Quaternion.Euler(0, 0, Random.Range(-35f, 35f));
             return img;
         }

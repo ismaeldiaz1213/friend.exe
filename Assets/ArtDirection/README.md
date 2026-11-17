@@ -66,11 +66,43 @@ scene, so builds need nothing from `Resources`.
 * Biskit is left out on purpose: his story state (hurt, gone) would be contradicted on the real desktop.
 * Edit the looks/preview scenes freely (they also appear in the playground); changing which looks a day uses
   means editing `DesktopScene.AssignRoomArt` and re-baking Desktop.
-* Not migrated yet: Connect, Title, Ending, Dinner, minigame backgrounds (still the old Resources art).
+
+## Whole game (migrated)
+
+Every production scene now uses this direction. The Win95 interface, dialogue, music, flags and timing are unchanged.
+
+**Building blocks** (`Assets/Scripts/ArtDirection/`)
+
+* `PixelStage` - a scene's illustrated layer: `PixelStage.Build<T>(owner, parent, rig, display)` in `Layout()` (edit-mode
+  safe), `AssignLooks(...)` (editor) serializes the looks; at runtime `ShowDay` / `ShowLook`, `SetFace(id, name)`,
+  `SetVisible`, `SetAlt` (palette swap), `SetLayerAlpha` / `SetAlpha` (fades), `Layer(name)`, `Character(id)`, `SetTint`, `bob`.
+  `DesktopRoom` is now a `PixelStage` subclass (`days`/`nightPalette` kept via `FormerlySerializedAs`).
+* `PixelPortrait` - a rig inside a Win95 slot at an integer scale (chat avatars, the PlayPal mascot, the minigame face, Biskit).
+* `ProductionFaces` - the old sprite names (`bahb_grin`, `playpal_d4`, `mom_d4`, ...) -> rig expression, so scene code
+  still speaks in the names it always used. Faces only: exploration states stay a designer decision.
+* `Art.Get(name)` prefers `Resources/Art/Pixel/<name>` (Tools/graphics/`gen_icons.py`): pixel replacements for UI-scale
+  sprites (hand, rug, shelf, 57 items). The originals stay in `Resources/Art`; delete a pixel file to go back.
+  `MinigameScene.PixelFit` shows them at whole multiples.
+
+| Scene | What is pixel art | Looks / art | Notes |
+| --- | --- | --- | --- |
+| Minigame frame (5 games) | room behind the window, Bahb's face in the footer | `19-22_Room_*` (`Room_Empty*`) | same day variants as the desktop, empty; Day 5 `Off()` uses `SetFace` + `SetTint` |
+| Setup / EndOfDay / Connect | PlayPal mascot (2x); Connect wallpaper | `playpal` rig; `19-22` | `playpal` -> smile, `_d3` -> smile_wide, `_d4` -> smile_tiled, `_wait` -> wait |
+| Title | night basement, PlayPal (4x) | `23_Title_Night` + palette `env_physical_night` | the logo is kept |
+| Dinner | dining room, Mom, Dad, table, Bahb's back; Night 1 hall | `24-28_Dinner_*`, 160x90 (8x) | grime N3+, the photo's identical smiles + full plates N4+, darker N5; parents breathe in sync (1 art px) |
+| Ending | night basement, Bahb, avatar, the parents, final-report PlayPal | `29_Ending_Night` | the stair door is off-screen: the parents are a lit panel with their silhouettes (`ending_shadows`, `_smile`), faded in by the game |
+| Pet Biskit | Biskit (6x), PlayPal's hand (6x) | `biskit` rig, `Pixel/hand` | 9 old sprites -> faces + bandage; dead = still face, on his side; beat timing untouched |
+| Find the Candy / Memory Flash | rug (5x), shelf (6x) | `Pixel/bg_carpet*`, `Pixel/shelf*` | |
+| Items (Memory, Sound, Candy, Smell) | 57 icons, 40 px | `Pixel/item_*` | converted from the originals (ink lines, <= 8 colours); random rotations in Candy kept |
+
+* Win95 chrome kept everywhere: windows, buttons, desktop/menu icons (`icon_*`), the token, the logo.
+* Dinner and Ending staging (160x90; parents as light and shadows) are Sarah's decisions, 2026-11-16.
+* Baked through `FriendExeSetup.BakeScene`, one approved scene group at a time (`LayoutVersion` 9-15).
+* Before/after boards: `Temp/Captures/migration/<scene>/`.
 
 ## Decisions so far
 
-* Pixel scale may change with perspective (Bahb's first-person dinner is 8×).
+* Pixel scale may change with perspective (Bahb's first-person dinner is 8×; the production Dinner is 8× too).
 * PlayPal's face is signature purple (`chr_playpal`); mint stays as `chr_playpal_classic`.
 * Bahb's room is in the **basement**: low ceiling, a high window at grass level, a bare bulb, stairs up.
 * Direction 1 (physical) is the first desktop proof of concept, now the production Desktop (Sarah, 2026-11-16: Desktop first; rebake per scene after a hand-edit check).
@@ -102,6 +134,7 @@ PreviewScene + LookSettings ► ArtDirector: art canvas (1 unit = 1 art pixel) �
 python3 -m venv .venv && .venv/bin/pip install -r Tools/graphics/requirements.txt   # once
 .venv/bin/python Tools/graphics/gen_characters.py --preview /tmp/fe_prev
 .venv/bin/python Tools/graphics/gen_environments.py --preview /tmp/fe_prev
+.venv/bin/python Tools/graphics/gen_icons.py --preview /tmp/fe_prev      # Resources/Art/Pixel (hand, rug, shelf, items)
 ```
 
 Then **friend.exe → Art Direction → Import Art**. Generators are deterministic (seeded). Faces are hand-authored
@@ -115,7 +148,8 @@ same file and are written to each `rig.json`.
 
 ## Rules kept
 
-* No production scene, prefab, script behaviour, audio or Build Settings changed. `LayoutVersion` untouched.
+* The playground itself changes no production scene. The production migration (above) re-baked scenes one approved
+  group at a time; audio, dialogue, flags, timing and Build Settings are unchanged.
 * No screen glitches (Day 5 only). Flicker and noise are slow and low-amplitude; **Reduce effects** caps them.
 * Win95 widgets come from the existing `UI` helpers; fonts are the existing `Fonts`.
 * All artwork is original and generated by code. No external assets.

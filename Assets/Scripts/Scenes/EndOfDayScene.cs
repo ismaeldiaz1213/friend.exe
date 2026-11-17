@@ -21,7 +21,7 @@ namespace FriendExe
         [SerializeField] Button shutDownButton;
         [SerializeField] GameObject safeScreen;
         [SerializeField] Text returnHint;
-        [SerializeField] Image mascot;
+        [SerializeField] PixelPortrait mascot;
 
         protected override void Layout()
         {
@@ -32,8 +32,10 @@ namespace FriendExe
             report = root.gameObject;
             var win = UI.Window(root, "PlayPal - Daily Report", out var body, Art.Get("icon_playpal"));
             win.Place(250, 40, 780, 640);
-            mascot = UI.Img(body, Art.Get("playpal"), null, "PlayPal");
-            mascot.RT().Place(12, 12, 110, 110);
+            // PlayPal in the pixel-art direction (Assets/ArtDirection/Characters/playpal), 2x
+            var slot = UI.Img(body, null, null, "PlayPal");
+            slot.RT().Place(4, 4, 128, 128);
+            mascot = PixelPortrait.Build(slot, PixelStage.Asset<CharacterDesign>("Characters/playpal.asset"), 2, 0, "playpal");
             reportTitle = UI.Label(body, "Daily Report", 24, UI.Ink, TextAnchor.UpperLeft, null, FontStyle.Bold, "Title");
             reportTitle.RT().Place(136, 12, 610, 34);
             var paper = UI.Bevel(body, UI.Sunken, "Paper");
@@ -64,7 +66,7 @@ namespace FriendExe
             GameState.DayDone = true;
             GameState.Save();
 
-            if (mascot != null) mascot.sprite = Art.Get(GameState.DayArt("playpal"));
+            if (mascot != null) mascot.SetFace(GameState.DayArt("playpal"));
             if (reportTitle != null) reportTitle.text = "Daily Report  -  Day " + GameState.Day + " of " + GameState.Days;
             reportText.text = Report(GameState.Day);
             UI.Show(this, report);

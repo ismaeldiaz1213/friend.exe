@@ -1238,6 +1238,228 @@ def dinner_shared_geo():
     return c
 
 
+# =============================================================================
+# production Dinner (DinnerScene): front view across the table, Mom left, Dad right,
+# Bahb's back in the foreground. Day variants port Tools/gen_art_days.py dining_variants():
+#   3 grimy, 4 grimier + the family photo's faces all wear the same line smile, 5 darker still.
+# =============================================================================
+
+def grime(c, mask, amount, seed):
+    """Blotchy dirt in stepped dither (old art's degrade())."""
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:c.h, 0:c.w]
+    k = c.w / 320.0
+    field = np.zeros((c.h, c.w), np.float32)
+    for _ in range(int(14 * amount) + 4):
+        cx, cy = rng.integers(0, c.w), rng.integers(0, c.h)
+        r = rng.uniform(6, 22) * k
+        field = np.maximum(field, np.clip(1 - np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2) / r, 0, 1))
+    m = mask & (field * amount > BAYER4[yy % 4, xx % 4] * 0.9 + 0.08)
+    for frm, to in ((BGL, BG), (BG, EL), (EL, EN), (EN, ED), (HI, BGL)):
+        c.recolor(m, frm, to)
+
+
+# Dinner is 160x90 (8x on screen): the parents' 64-px rigs fill the frame, as close as the old art.
+# Mom's rig sits at (4, 8), Dad's at (92, 8); their heads cover x 20-52 and 108-140.
+
+def dining_front(day=1):
+    c = Canvas(160, 90, BG)
+    yy, xx = np.mgrid[0:90, 0:160]
+    # wallpaper: pinstripes with a dot between
+    for x in range(0, 160, 6):
+        c.line([(x, 0), (x, 42)], EL)
+    c.put((((xx + 3) % 6 == 0) & (yy % 8 == 4) & (yy < 42)), BGL)
+    c.rect(0, 42, 159, 44, EL)
+    c.line([(0, 42), (159, 42)], INK)
+    c.line([(0, 44), (159, 44)], ED)
+    # wainscot behind the table
+    c.rect(0, 45, 159, 66, EN)
+    for x in range(0, 160, 16):
+        c.put(edge(c.m_rect(x + 2, 48, x + 13, 65)), ED)
+        c.line([(x + 3, 49), (x + 12, 49)], EL)
+    # family photo, between Mom and the lamp: Mom, Dad, Bahb
+    pf = c.m_rect(54, 8, 71, 21)
+    c.put(pf, EN)
+    c.put(edge(pf), INK)
+    c.rect(56, 10, 69, 19, HI)
+    for (hx, hy, body) in ((59, 13, SU), (63, 13, EN), (67, 14, BG)):
+        c.put(c.m_ellipse(hx, hy, 1.5, 1.5), BGL)
+        c.px(hx, hy - 1, ED)
+        c.rect(hx - 1, hy + 2, hx + 1, 19, body)
+        if day >= 4:                                   # everyone has the same smile now
+            c.line([(hx - 1, hy + 1), (hx + 1, hy + 1)], INK)
+    # landscape picture, between the lamp and Dad
+    lp = c.m_rect(89, 9, 106, 21)
+    c.put(lp, EN)
+    c.put(edge(lp), INK)
+    c.rect(91, 11, 104, 19, BGL)
+    c.put(c.m_poly([(91, 19), (96, 14), (99, 17), (101, 15), (104, 18), (104, 19)]), EL)
+    c.px(101, 12, HI)
+    # wall clock and the hanging lamp between the parents
+    ck = c.m_ellipse(80, 4, 3, 3)
+    c.put(ck, HI)
+    c.put(edge(ck), INK)
+    c.px(80, 3, INK); c.px(81, 4, INK)
+    c.line([(80, 8), (80, 16)], INK)
+    lamp = c.m_poly([(75, 16), (85, 16), (88, 21), (72, 21)])
+    c.put(lamp, HU)
+    c.put(edge(lamp), INK)
+    c.rect(77, 22, 83, 22, HI if day < 5 else HUL)
+    # warm light falls on the wall around the lamp (weaker as the days go)
+    pool = np.sqrt(((xx - 80) / 2.4) ** 2 + ((yy - 22.0) * 1.1) ** 2)
+    k = {1: 0.9, 2: 0.9, 3: 0.75, 4: 0.5}.get(day, 0.25)
+    dither_relight(c, np.clip(1 - pool / 22, 0, 1) * k, {BG: BGL, EL: BG, EN: EL})
+    dark = np.clip((pool - 18) / 36, 0, 1) * (0.5 if day < 5 else 0.95)
+    c.recolor(c.m_rect(0, 0, 159, 89) & ~lamp & (dark > BAYER4[yy % 4, xx % 4] + 0.05), BG, EL)
+    # the house gets dirtier
+    if day >= 3:
+        grime(c, c.m_rect(0, 0, 159, 89) & ~lamp, {3: 0.35, 4: 0.6}.get(day, 0.9), seed=4 + day)
+    if day >= 5:                                         # dark: the lamp barely reaches the walls
+        m = c.m_rect(0, 0, 159, 89) & ~lamp & ~(pf | lp)
+        c.recolor(m, BGL, BG)
+        c.recolor(m & (pool > 13 + BAYER4[yy % 4, xx % 4] * 7), BG, EL)
+        c.recolor(m & (dark > BAYER4[yy % 4, xx % 4] * 0.7), EL, EN)
+        c.recolor(m & (dark > 0.6 + BAYER4[yy % 4, xx % 4] * 0.4), EN, ED)
+    c.set_corder_radial(80, 22, noise=0.2, seed=53)
+    return c
+
+
+def small_plate(c, cx, cy, food, seed):
+    """A plate at Dinner's 8x scale: meat, mash, peas when full; a few crumbs when eaten."""
+    p = c.m_ellipse(cx, cy, 9, 3)
+    c.put(p, HI)
+    c.put(edge(p), ED)
+    if food == "full":
+        c.rect(cx - 5, cy - 1, cx - 2, cy, SD)
+        c.put(c.m_ellipse(cx + 2, cy - 1, 2, 1), BGL)
+        for (fx, fy) in ((cx + 4, cy), (cx + 5, cy + 1), (cx + 3, cy + 1)):
+            c.px(fx, fy, EL)
+    else:
+        rng = np.random.default_rng(seed)
+        for _ in range(3):
+            c.px(cx + int(rng.integers(-4, 5)), cy + int(rng.integers(-1, 2)), SU)
+    return p
+
+
+def dining_table(day=1):
+    """The table between Bahb and his parents: the cloth top seen from his seat, then the front drape.
+    Parents' plates are always full. Day 4+: Bahb's plate is full too (old fg_dining_table_d4)."""
+    c = Canvas(160, 90)
+    yy, xx = np.mgrid[0:90, 0:160]
+    top = c.m_rect(0, 66, 159, 80)
+    c.put(top, HI)
+    c.put(top & (((xx % 6) == 0) | ((yy % 4) == 0)) & (yy > 67), BGL)       # light gingham lines
+    c.line([(0, 66), (159, 66)], ED)
+    c.line([(0, 67), (159, 67)], EL)
+    drape = c.m_rect(0, 81, 159, 85)
+    c.put(drape, BGL)
+    c.put(drape & ((xx // 6) % 2 == 0), BG)
+    c.line([(0, 80), (159, 80)], EL)
+    c.line([(0, 85), (159, 85)], ED)
+    c.rect(0, 86, 159, 89, ED)
+    c.dither(c.m_rect(0, 86, 159, 89), INK, 0.5)
+    for (px_, food, sd, py) in ((36, "full", 1, 71), (80, "full" if day >= 4 else "eaten", 2, 76), (124, "full", 3, 71)):
+        small_plate(c, px_, py, food, sd)
+        g = c.m_rect(px_ + 14, py - 5, px_ + 16, py)
+        c.put(g, BGL)
+        c.put(edge(g), ED)
+        c.line([(px_ - 15, py - 2), (px_ - 14, py + 2)], ED)   # fork
+    if day >= 4:
+        grime(c, top | drape, 0.45, seed=6)
+    c.set_corder_radial(80, 66, noise=0.2, seed=53)
+    return c
+
+
+def bahb_back():
+    """Bahb from behind, sitting at the table (centre foreground). Drawn in CHARACTER roles and shown
+    with the chr_bahb palette (PreviewScene layer palette override), so his hair and stripes match the rig."""
+    from pixkit import C as CR
+    c = Canvas(48, 40)
+    yy, xx = np.mgrid[0:40, 0:48]
+    sh = c.m_ellipse(24, 46, 21, 15)
+    c.put(sh, CR["a"])
+    for y in range(33, 40, 3):
+        c.put(sh & c.m_rect(0, y, 47, y), CR["b"])
+    c.put(edge(sh), CR["ink"])
+    for ex in (11, 37):                                  # ears
+        e = c.m_ellipse(ex, 19, 2, 3)
+        c.put(e, CR["skin"])
+        c.put(edge(e), CR["ink"])
+    head = c.m_ellipse(24, 18, 12.5, 13)
+    c.put(head, CR["hair"])
+    c.put(head & (xx > 27) & ~c.m_ellipse(22, 17, 12, 13), CR["hair_dark"])
+    for (x0, y0, x1, y1) in ((18, 10, 20, 15), (26, 8, 27, 13), (20, 21, 22, 25), (29, 19, 30, 23)):
+        c.line([(x0, y0), (x1, y1)], CR["hair_dark"])
+    c.put(edge(head), CR["ink"])
+    c.line([(24, 5), (23, 2), (26, 1)], CR["ink"])         # the cowlick
+    return c
+
+
+def dinner_hallway():
+    """Night 1: PlayPal isn't at dinner yet - the dark upstairs hall, light and voices from the end."""
+    c = Canvas(160, 90, VOID)
+    yy, xx = np.mgrid[0:90, 0:160]
+    walls = c.m_poly([(0, 0), (60, 25), (60, 60), (0, 90)]) | c.m_poly([(160, 0), (100, 25), (100, 60), (160, 90)])
+    c.put(walls, INK)
+    c.dither(walls, ED, np.clip(0.55 - np.abs(xx - 80) / 160, 0.05, 0.4))
+    c.put(c.m_poly([(0, 90), (60, 60), (100, 60), (160, 90)]), VOID)
+    for d in (c.m_poly([(10, 15), (35, 23), (35, 64), (10, 76)]), c.m_poly([(125, 23), (150, 15), (150, 76), (125, 64)])):
+        c.dither(d, ED, 0.35)
+        c.put(edge(d), ED)
+    # the lit doorway at the end: dinner
+    door = c.m_rect(68, 30, 92, 60)
+    c.put(door, HU)
+    c.dither(door, HUL, np.clip(0.6 - (yy - 30) / 40, 0, 0.6))
+    c.dither(door, SD, np.clip((yy - 44) / 30, 0, 0.5))
+    c.put(edge(door), INK)
+    # light spilling down the hall floor
+    spill = c.m_poly([(68, 60), (92, 60), (110, 90), (50, 90)])
+    c.dither(spill, ED, np.clip(0.7 - (yy - 60) / 40, 0.05, 0.7))
+    c.dither(spill, EN, np.clip(0.35 - (yy - 60) / 40, 0, 0.35))
+    c.set_corder_radial(80, 45, noise=0.2, seed=57)
+    return c
+
+
+# =============================================================================
+# production Ending (EndingScene): the basement at night (bedroom_physical_d5 + env_physical_night).
+# "The door opens behind him": the stair door is off-screen right (under the chat window), so the parents
+# are only their light and their shadows on the back wall (Sarah, 2026-11-16). Overlays fade in at runtime.
+# =============================================================================
+
+def _parent_shadows(c):
+    yy, xx = np.mgrid[0:c.h, 0:c.w]
+    figs = []
+    for (cx, top, shoulder, hair) in ((70, 34, 13, False), (104, 40, 11, True)):   # Dad (taller), Mom
+        head = c.m_ellipse(cx, top + 7, 6, 7)
+        if hair:
+            head |= c.m_ellipse(cx + 1, top + 10, 8, 8) & (yy > top + 6)
+        body = c.m_poly([(cx - shoulder, top + 17), (cx + shoulder, top + 17), (cx + shoulder + 5, 118), (cx - shoulder - 3, 118)])
+        neck = c.m_rect(cx - 2, top + 12, cx + 2, top + 18)
+        figs.append((head | body | neck, cx, top))
+    return figs
+
+
+def ending_shadows(smile=False):
+    c = Canvas(320, 180)
+    yy, xx = np.mgrid[0:180, 0:320]
+    # the stair door opens (off-screen right): its light lands on the back wall as a slanted panel...
+    panel = c.m_poly([(44, 22), (142, 28), (150, 118), (34, 118)])
+    c.put(panel, HUL)
+    c.dither(panel & ~c.m_poly([(50, 26), (136, 31), (143, 114), (41, 114)]), HU, 0.5)
+    # ...and a beam across the floor toward it
+    beam = c.m_poly([(34, 118), (150, 118), (230, 179), (0, 179)])
+    c.dither(beam, HU, np.clip(0.55 - (yy - 118) / 140, 0.1, 0.55))
+    # and the two of them stand in it, on the stairs, looking at him
+    for (m, cx, top) in _parent_shadows(c):
+        c.put(m & panel, VOID)
+        if smile:                                          # the same smile on both
+            c.line([(cx - 4, top + 8), (cx - 3, top + 10), (cx + 3, top + 10), (cx + 4, top + 8)], HI)
+            c.line([(cx - 2, top + 11), (cx + 2, top + 11)], HI)
+            c.px(cx - 2, top + 5, HI); c.px(cx + 2, top + 5, HI)
+    c.set_corder_radial(300, 20, noise=0.2, seed=61)
+    return c
+
+
 ALL = {
     "bedroom_physical": (bedroom_physical, bedroom_physical_geo),
     # production desktop day variants (Desktop.unity picks _d3/_d4/_d5 like GameState.DayArt)
@@ -1256,10 +1478,23 @@ ALL = {
     "dinner_pov_fg": (dinner_pov_fg, None),
     "dinner_shared_bg": (dinner_shared_bg, dinner_shared_geo),
     "dinner_shared_fg": (dinner_shared_fg, None),
+    # production Dinner (DinnerScene)
+    "dining_front": (dining_front, None),
+    "dining_front_d3": (lambda: dining_front(3), None),
+    "dining_front_d4": (lambda: dining_front(4), None),
+    "dining_front_d5": (lambda: dining_front(5), None),
+    "dining_table": (dining_table, None),
+    "dining_table_d4": (lambda: dining_table(4), None),
+    "dining_bahb_back": (bahb_back, None),
+    "dining_hallway": (dinner_hallway, None),
+    # production Ending (EndingScene)
+    "ending_shadows": (ending_shadows, None),
+    "ending_shadows_smile": (lambda: ending_shadows(True), None),
 }
 DEFAULT_PAL = {"bedroom_physical": "physical", "bedroom_digital": "digital",
                "bedroom_subconscious": "subconscious", "bedroom_connection": "connection",
-               "dinner_cam": "physical", "dinner_pov": "physical", "dinner_shared": "connection"}
+               "dinner_cam": "physical", "dinner_pov": "physical", "dinner_shared": "connection",
+               "dining": "physical", "ending": "physical_night"}
 
 
 def main():

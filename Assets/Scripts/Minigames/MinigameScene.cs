@@ -41,8 +41,9 @@ namespace FriendExe
         [SerializeField] Button playButton, backButton;
         [SerializeField] Text resultTitle, resultScore, resultTokens;
         [SerializeField] Text tokenText, statusText, bubbleText;
-        [SerializeField] Image bubbleFace;
-        [SerializeField] Image room;
+        [SerializeField] PixelPortrait bubbleFace;
+        [Tooltip("Bahb's room behind the window, pixel art (Assets/ArtDirection Looks 19-22)")]
+        [SerializeField] PixelStage room;
         [SerializeField] Text introTitle, introText;
 
         [Header("Day 5: Bahb tries to disconnect")]
@@ -63,8 +64,11 @@ namespace FriendExe
 
         protected override void Layout()
         {
-            room = UI.Img(stage, Art.Get("bg_bedroom"), null, "Room", false);
-            room.RT().Fill();
+            // Bahb's basement room behind the window (empty: Bahb is the face in the footer), 320x180 pixel art
+            room = PixelStage.Build<PixelStage>(transform, stage, "Room Art", "Room");
+#if UNITY_EDITOR
+            room.AssignLooks("19_Room_D1", "19_Room_D1", "20_Room_D3", "21_Room_D4", "22_Room_D5");
+#endif
             UI.Panel(stage, new Color(0, 0.1f, 0.15f, 0.45f), "Dim").RT().Fill();
 
             var win = UI.Window(stage, Title + "  -  PlayPal Games", out var body, out closeButton, true, Art.Get(IconName));
@@ -111,8 +115,9 @@ namespace FriendExe
             var face = UI.Bevel(body, UI.Sunken, "BahbFace");
             face.RT().Place(0, 556, 76, 80);
             UI.Panel(face.transform, new Color32(150, 170, 220, 255), "Background").RT().Fill(4, 4, 4, 4);
-            bubbleFace = UI.Img(face.transform, Art.Get("bahb_happy"), null, "Face");
-            bubbleFace.RT().Fill(6, 4, 6, 2);
+            var faceSlot = UI.Img(face.transform, null, null, "Face");
+            faceSlot.RT().Fill(6, 4, 6, 2);
+            bubbleFace = PixelPortrait.Build(faceSlot, PixelStage.Asset<CharacterDesign>("Characters/bahb.asset"), 1, 2, "bahb_happy");
 
             var bubble = UI.Bevel(body, UI.Sunken, "SpeechBubble");
             bubble.RT().Place(84, 556, 760, 80);
@@ -161,9 +166,8 @@ namespace FriendExe
             am.SetComputerHum(true, 0.3f);
 
             // Older bakes didn't store these; find them by name.
-            if (room == null) room = stage.Find("Room")?.GetComponent<Image>();
             if (introText == null) introText = introPage.transform.Find("Instructions")?.GetComponent<Text>();
-            if (room != null) room.sprite = Art.Get(GameState.DayArt("bg_bedroom"));
+            if (room != null) room.ShowDay(Day);
             if (introText != null) introText.text = Instructions;   // per-level text (the bake has Level 1's)
             bubbleText.text = "";
 
@@ -273,7 +277,7 @@ namespace FriendExe
 
         IEnumerator OffRoutine()
         {
-            var faceWas = bubbleFace.sprite;
+            var faceWas = bubbleFace.Face;
             var page = gamePage;
             var home = page.anchoredPosition;
             yield return new WaitForSeconds(Random.Range(0.1f, 0.5f));
@@ -281,13 +285,13 @@ namespace FriendExe
             for (int i = 0; i < flickers; i++)
             {
                 AudioManager.Play("glitch", 0.45f, Random.Range(0.6f, 1.3f));
-                bubbleFace.sprite = Art.Get("bahb_grin");
+                bubbleFace.SetFace("bahb_grin");
                 page.anchoredPosition = home + new Vector2(Random.Range(-14f, 14f), Random.Range(-6f, 6f));
-                if (room != null) room.color = new Color(1f, 0.6f, 0.6f);
+                if (room != null) room.SetTint(new Color(1f, 0.6f, 0.6f));
                 yield return new WaitForSeconds(Random.Range(0.03f, 0.09f));
-                bubbleFace.sprite = faceWas;
+                bubbleFace.SetFace(faceWas);
                 page.anchoredPosition = home;
-                if (room != null) room.color = Color.white;
+                if (room != null) room.SetTint(Color.white);
                 yield return new WaitForSeconds(Random.Range(0.04f, 0.15f));
             }
         }
@@ -395,8 +399,7 @@ namespace FriendExe
         /// <summary>Bahb says something in the footer bubble.</summary>
         protected void Say(string text, string mood = null)
         {
-            var face = Art.Get("bahb_" + GameState.Face(mood ?? Mood));
-            if (face != null) bubbleFace.sprite = face;
+            if (bubbleFace != null) bubbleFace.SetFace("bahb_" + GameState.Face(mood ?? Mood));
             if (sayRoutine != null) StopCoroutine(sayRoutine);
             sayRoutine = StartCoroutine(SayRoutine(text));
         }
@@ -423,11 +426,36 @@ namespace FriendExe
             }
         }
 
+        /// <summary>
+        /// Pixel-art items (Resources/Art/Pixel, 40 px) are shown at the largest whole multiple of their size that fits
+        /// the image's current box, centred in it, so every art pixel is the same size. Call after placing it and
+        /// before <see cref="Artifact"/>. Old smooth sprites are left alone.
+        /// </summary>
+        protected static void PixelFit(Image img)
+        {
+            if (img == null || img.sprite == null || img.sprite.texture.filterMode != FilterMode.Point) return;
+            var rt = img.rectTransform;
+            var parent = rt.parent as RectTransform;
+            var r = rt.rect;
+            if (parent == null || r.width <= 0 || r.height <= 0) return;
+            float sw = img.sprite.rect.width, sh = img.sprite.rect.height;
+            int k = Mathf.Max(1, Mathf.FloorToInt(Mathf.Min(r.width / sw, r.height / sh)));
+            Vector2 c = parent.InverseTransformPoint(rt.TransformPoint(r.center));
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(sw * k, sh * k);
+            rt.anchoredPosition = c - parent.rect.center;
+        }
+
         /// <summary>Set an option button's icon, caption and reset its tint.</summary>
         protected static void SetOption(Button b, string item, string caption = null)
         {
             var icon = b.transform.Find("Icon");
-            if (icon != null) icon.GetComponent<Image>().sprite = Art.Get("item_" + item);
+            if (icon != null)
+            {
+                var img = icon.GetComponent<Image>();
+                img.sprite = Art.Get("item_" + item);
+                PixelFit(img);
+            }
             if (caption != null)
             {
                 var c = b.transform.Find("Caption");

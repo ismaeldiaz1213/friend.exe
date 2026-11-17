@@ -8,11 +8,12 @@ namespace FriendExe.EditorTools
     ///  - all PNGs import as single Sprites, no mipmaps
     ///  - Art/UI pieces are pixel-exact (point filter, uncompressed) and the bevels get
     ///    3px 9-slice borders so they stretch like Windows 95 buttons
+    ///  - Art/Pixel replacements (pixel-art direction) are point-filtered and uncompressed
     /// Bump GetVersion() after changing this to force a re-import.
     /// </summary>
     public class ArtImportSettings : AssetPostprocessor
     {
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;
 
         void OnPreprocessTexture()
         {
@@ -24,6 +25,7 @@ namespace FriendExe.EditorTools
             if (!assetPath.StartsWith("Assets/Resources/Art/")) return;
             var ti = (TextureImporter)assetImporter;
             bool ui = assetPath.Contains("/Art/UI/");
+            bool pixel = assetPath.Contains("/Art/Pixel/");
             string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);
 
             var s = new TextureImporterSettings();
@@ -43,9 +45,10 @@ namespace FriendExe.EditorTools
                 if (file.StartsWith("ui_raised") || file.StartsWith("ui_sunken")) s.spriteBorder = new Vector4(3, 3, 3, 3);
                 if (file == "ui_scanline") s.wrapMode = TextureWrapMode.Repeat;
             }
+            if (pixel) s.filterMode = FilterMode.Point;
             ti.SetTextureSettings(s);
             ti.maxTextureSize = 2048;
-            ti.textureCompression = ui ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;
+            ti.textureCompression = ui || pixel ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;
         }
 
         /// <summary>

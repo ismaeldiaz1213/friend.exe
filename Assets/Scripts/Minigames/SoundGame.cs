@@ -113,6 +113,8 @@ namespace FriendExe
 
         protected override IEnumerator Play()
         {
+            var speakerIcon = speaker.transform.Find("Icon");
+            if (speakerIcon != null) PixelFit(speakerIcon.GetComponent<Image>());
             var rounds = Rounds;
             maxScore = rounds.Length;
             int picked = -1;

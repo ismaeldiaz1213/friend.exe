@@ -72,7 +72,9 @@ namespace FriendExe
         public static Sprite Get(string name)
         {
             if (cache.TryGetValue(name, out var s) && s != null) return s;
-            s = Resources.Load<Sprite>("Art/" + name);
+            // pixel-art direction: a Resources/Art/Pixel/<name> replacement wins (Tools/graphics/gen_icons.py)
+            s = Resources.Load<Sprite>("Art/Pixel/" + name);
+            if (s == null) s = Resources.Load<Sprite>("Art/" + name);
             if (s == null) Debug.LogWarning("[friend.exe] missing sprite Resources/Art/" + name + " (is it imported as a Sprite?)");
             cache[name] = s;
             return s;

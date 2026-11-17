@@ -112,6 +112,7 @@ namespace FriendExe
                     float size = shown[i] == special ? 150 : 140;
                     var it = UI.Img(shelfItems, Art.Get("item_" + shown[i]), null, shown[i]);
                     it.RT().Place(40 + slot * i + (slot - size) / 2, 248 - size, size, size);
+                    PixelFit(it);
                     if (Level >= 2 && shown[i] != special)
                         it.transform.localRotation = Quaternion.Euler(0, 0, Random.Range(-12f, 12f) * (Level - 1));
                     StartCoroutine(UI.Pop(it.transform, 0.18f));
