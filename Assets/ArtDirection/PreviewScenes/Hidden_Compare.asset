@@ -1,0 +1,158 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8550a0b54e84d4cad9891e7e4f1a2967, type: 3}
+  m_Name: Hidden_Compare
+  m_EditorClassIdentifier: Assembly-CSharp::FriendExe.PreviewScene
+  label: 'Hidden details: visible beside nearly invisible'
+  notes: 'Left: design view, every egg at full contrast so you can find it. Right:
+    as shipped (a few percent, scaled by the day). Same room, same places. Top: the
+    wall. Bottom: the table.'
+  labels:
+  - text: 'DESIGN VIEW: FULL CONTRAST'
+    position: {x: 2, y: 2}
+    width: 150
+  - text: AS SHIPPED
+    position: {x: 162, y: 2}
+    width: 150
+  perspective: 4
+  artSize: {x: 320, y: 180}
+  palette: {fileID: 11400000, guid: 61edd738cedf34a42afce1f7945208df, type: 2}
+  backdrop: {r: 0.047058824, g: 0.03137255, b: 0.07058824, a: 1}
+  layers:
+  - name: hidden_panel_a (visible)
+    sprite: {fileID: 21300000, guid: ddb48f149f5614c89bfe401d6116b99e, type: 3}
+    geometry: {fileID: 0}
+    position: {x: 0, y: 0}
+    paletteOverride: {fileID: 0}
+    front: 0
+    style: 0
+  - name: hidden_panel_a (shipped)
+    sprite: {fileID: 21300000, guid: ddb48f149f5614c89bfe401d6116b99e, type: 3}
+    geometry: {fileID: 0}
+    position: {x: 160, y: 0}
+    paletteOverride: {fileID: 0}
+    front: 0
+    style: 0
+  - name: hidden_panel_b (visible)
+    sprite: {fileID: 21300000, guid: 0fc691d72dc484dea84f7fae9f400062, type: 3}
+    geometry: {fileID: 0}
+    position: {x: 0, y: 90}
+    paletteOverride: {fileID: 0}
+    front: 0
+    style: 0
+  - name: hidden_panel_b (shipped)
+    sprite: {fileID: 21300000, guid: 0fc691d72dc484dea84f7fae9f400062, type: 3}
+    geometry: {fileID: 0}
+    position: {x: 160, y: 90}
+    paletteOverride: {fileID: 0}
+    front: 0
+    style: 0
+  cast: []
+  hidden:
+  - detail: {fileID: 11400000, guid: 415dfb74283b34567bc0e9493905e289, type: 2}
+    anchors:
+    - {x: 9, y: 19}
+    positionByDay: []
+    strength: -1
+    viewOverride: 2
+    useViewOverride: 1
+    front: 1
+  - detail: {fileID: 11400000, guid: 278ac462bb9d443d4bd501c793edac74, type: 2}
+    anchors:
+    - {x: 100, y: 44}
+    positionByDay: []
+    strength: -1
+    viewOverride: 2
+    useViewOverride: 1
+    front: 1
+  - detail: {fileID: 11400000, guid: 278ac462bb9d443d4bd501c793edac74, type: 2}
+    anchors:
+    - {x: 28, y: 0}
+    positionByDay: []
+    strength: -1
+    viewOverride: 2
+    useViewOverride: 1
+    front: 1
+  - detail: {fileID: 11400000, guid: 667e566f6892045b1ac90a15c424d1ca, type: 2}
+    anchors:
+    - {x: 56, y: 104}
+    positionByDay: []
+    strength: -1
+    viewOverride: 2
+    useViewOverride: 1
+    front: 1
+  - detail: {fileID: 11400000, guid: 18abad57185bf4f8abca35be66edc77e, type: 2}
+    anchors:
+    - {x: 38, y: 153}
+    positionByDay: []
+    strength: -1
+    viewOverride: 2
+    useViewOverride: 1
+    front: 1
+  - detail: {fileID: 11400000, guid: 8d11462f9b3d44973b4974b7311b658b, type: 2}
+    anchors:
+    - {x: 116, y: 132}
+    positionByDay: []
+    strength: -1
+    viewOverride: 2
+    useViewOverride: 1
+    front: 1
+  - detail: {fileID: 11400000, guid: 415dfb74283b34567bc0e9493905e289, type: 2}
+    anchors:
+    - {x: 169, y: 19}
+    positionByDay: []
+    strength: -1
+    viewOverride: 1
+    useViewOverride: 1
+    front: 1
+  - detail: {fileID: 11400000, guid: 278ac462bb9d443d4bd501c793edac74, type: 2}
+    anchors:
+    - {x: 260, y: 44}
+    positionByDay: []
+    strength: -1
+    viewOverride: 1
+    useViewOverride: 1
+    front: 1
+  - detail: {fileID: 11400000, guid: 278ac462bb9d443d4bd501c793edac74, type: 2}
+    anchors:
+    - {x: 188, y: 0}
+    positionByDay: []
+    strength: -1
+    viewOverride: 1
+    useViewOverride: 1
+    front: 1
+  - detail: {fileID: 11400000, guid: 667e566f6892045b1ac90a15c424d1ca, type: 2}
+    anchors:
+    - {x: 216, y: 104}
+    positionByDay: []
+    strength: -1
+    viewOverride: 1
+    useViewOverride: 1
+    front: 1
+  - detail: {fileID: 11400000, guid: 18abad57185bf4f8abca35be66edc77e, type: 2}
+    anchors:
+    - {x: 198, y: 153}
+    positionByDay: []
+    strength: -1
+    viewOverride: 1
+    useViewOverride: 1
+    front: 1
+  - detail: {fileID: 11400000, guid: 8d11462f9b3d44973b4974b7311b658b, type: 2}
+    anchors:
+    - {x: 276, y: 132}
+    positionByDay: []
+    strength: -1
+    viewOverride: 1
+    useViewOverride: 1
+    front: 1
+  captions: 0
+  lockFaces: 0

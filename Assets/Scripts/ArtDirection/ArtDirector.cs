@@ -41,8 +41,9 @@ namespace FriendExe
         PreviewScene built;
         int builtDivisor;
         bool dirty = true;
-        readonly List<(PaletteImage img, PreviewScene.Layer layer, bool geo)> env = new List<(PaletteImage, PreviewScene.Layer, bool)>();
-        readonly List<(PixelCharacter pc, PreviewScene.Cast cast)> chars = new List<(PixelCharacter, PreviewScene.Cast)>();
+        internal readonly List<(PaletteImage img, PreviewScene.Layer layer, bool geo)> env = new List<(PaletteImage, PreviewScene.Layer, bool)>();
+        internal readonly List<(PixelCharacter pc, PreviewScene.Cast cast)> chars = new List<(PixelCharacter, PreviewScene.Cast)>();
+        OutlineRig rig;
         readonly Dictionary<string, Texture2D> derived = new Dictionary<string, Texture2D>();
 
         public VisualProfile CurrentPreset => presets.Count > 0 ? presets[Mathf.Clamp(presetIndex, 0, presets.Count - 1)] : null;
@@ -87,6 +88,8 @@ namespace FriendExe
 
         void LateUpdate()
         {
+            // stepped time for Day-5 fragmentation (re-rolled at most 2.5x a second; frozen in Edit Mode)
+            Shader.SetGlobalFloat("_FxStep", Application.isPlaying ? Mathf.Floor(Time.unscaledTime * 2.5f) : 0f);
             if (dirty) Refresh();
             if (Application.isPlaying && hud != null && hud.activeSelf)
             {
@@ -104,6 +107,8 @@ namespace FriendExe
             UI.Clear(content);
             env.Clear();
             chars.Clear();
+            if (rig == null) rig = new OutlineRig(this);
+            rig.Forget();
             var size = scene.artSize;
             content.anchorMin = content.anchorMax = new Vector2(0, 1);
             content.pivot = new Vector2(0, 1);
@@ -118,7 +123,7 @@ namespace FriendExe
             built = scene;
         }
 
-        static void Hide(GameObject go)
+        internal static void Hide(GameObject go)
         {
             go.hideFlags = HideFlags.DontSave;
             foreach (Transform t in go.transform) Hide(t.gameObject);
@@ -216,6 +221,10 @@ namespace FriendExe
             if (hudCam != null) hudCam.text = look.camLabel;
             if (artCamera != null) artCamera.backgroundColor = scene.backdrop;
             if (captions != null) captions.gameObject.SetActive(scene.labels.Count > 0 && z == 1);
+
+            // ---- outline horror / hidden details (no-ops for looks that leave them off; sets the outline backdrop)
+            if (rig == null) rig = new OutlineRig(this);
+            rig.Apply();
 
             if (!Application.isPlaying)
             {

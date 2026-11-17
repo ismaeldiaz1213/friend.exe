@@ -1,6 +1,7 @@
 // friend.exe - display pass for the low-resolution art render texture (uGUI RawImage material).
 // Every effect is optional and restrained by default. Flicker/noise are slow and low-amplitude
-// (no rapid flashing). Screen glitches stay out of this shader: they are Day 5 only (CLAUDE.md).
+// (no rapid flashing). Screen glitches (_Glitch) are Day 5 only (CLAUDE.md): ScreenEffect only passes a value on Day 5.
+// The glitch is slices of rows tearing sideways with a chroma split, re-rolled at most 2.5 times a second; no large luminance flips.
 //
 //  _ArtSize      render-texture size in art pixels (xy)
 //  _Barrel       wide-angle / CRT curvature           _Scan       scanline darkness per art pixel row
@@ -24,6 +25,7 @@ Shader "FriendExe/ScreenFX"
         _Fidelity ("Colour fidelity", Range(0,1)) = 1
         _Bleed ("Chroma bleed", Range(0,1)) = 0
         _Connection ("Connection", Range(0,1)) = 0
+        _Glitch ("Screen glitch (Day 5 only)", Range(0,1)) = 0
         _PalColor ("PlayPal colour", Color) = (0.588,0.224,0.831,1)
         _HumanColor ("Human colour", Color) = (0.933,0.345,0.122,1)
         _FxTime ("Time", Float) = 0
@@ -69,7 +71,7 @@ Shader "FriendExe/ScreenFX"
             sampler2D _MainTex;
             fixed4 _Color, _PalColor, _HumanColor;
             float4 _ArtSize;
-            float _Barrel, _Scan, _Glow, _Vignette, _Flicker, _Noise, _Fidelity, _Bleed, _Connection, _FxTime;
+            float _Barrel, _Scan, _Glow, _Vignette, _Flicker, _Noise, _Fidelity, _Bleed, _Connection, _FxTime, _Glitch;
 
             v2f vert(appdata_t v)
             {
@@ -106,7 +108,24 @@ Shader "FriendExe/ScreenFX"
                 float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
 
                 float2 texel = 1.0 / _ArtSize.xy;
+
+                // Day 5: slices of the picture tear sideways and split into colour fringes (stepped, <= 2.5 Hz)
+                float gtear = 0;
+                if (_Glitch > 0.001)
+                {
+                    float gstep = floor(_FxTime * 2.5);
+                    float band = floor(uv.y * _ArtSize.y / 7.0);
+                    float h = Hash(float2(band, gstep));
+                    gtear = step(h, _Glitch * 0.07);          // a few thin slices, not the whole picture
+                    float d = (Hash(float2(band + 3.0, gstep)) - 0.5) * 2.0 * (2.0 + 6.0 * _Glitch);
+                    uv.x += gtear * d * texel.x;
+                }
                 float3 col = Art(uv);
+                if (gtear > 0.5)
+                {
+                    float sp = texel.x * 0.75;                    // a faint fringe, not RGB interference
+                    col = float3(Art(uv + float2(sp, 0)).r, col.g, Art(uv - float2(sp, 0)).b);
+                }
 
                 // chroma bleed: smear red/blue sideways by up to ~1.5 art pixels
                 if (_Bleed > 0.001)

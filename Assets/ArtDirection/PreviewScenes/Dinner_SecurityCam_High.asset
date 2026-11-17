@@ -1,0 +1,148 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8550a0b54e84d4cad9891e7e4f1a2967, type: 3}
+  m_Name: Dinner_SecurityCam_High
+  m_EditorClassIdentifier: Assembly-CSharp::FriendExe.PreviewScene
+  label: Dinner - security camera, higher and wider
+  notes: 'Refinement experiment for non-connected dinners: the camera sits higher
+    in the corner (427x240 at 3x): more table and floor, less wall, everyone still
+    at full rig size so faces stay readable. Same room and props as Dinner_SecurityCam.'
+  labels: []
+  perspective: 1
+  artSize: {x: 427, y: 240}
+  palette: {fileID: 11400000, guid: 61edd738cedf34a42afce1f7945208df, type: 2}
+  backdrop: {r: 0, g: 0, b: 0, a: 1}
+  layers:
+  - name: dinner_high_bg
+    sprite: {fileID: 21300000, guid: b6b16f07eb2dc44619fa476fa230a792, type: 3}
+    geometry: {fileID: 0}
+    position: {x: 0, y: 0}
+    paletteOverride: {fileID: 0}
+    front: 0
+    style: 1
+  - name: dinner_high_fg
+    sprite: {fileID: 21300000, guid: 022603e815fc942bda8cc8bbd52947b7, type: 3}
+    geometry: {fileID: 0}
+    position: {x: 0, y: 0}
+    paletteOverride: {fileID: 0}
+    front: 1
+    style: 1
+  - name: outline_dinner_high_bg
+    sprite: {fileID: 21300000, guid: 4d83e787062ef4eefa8918d3367b9606, type: 3}
+    geometry: {fileID: 0}
+    position: {x: 0, y: 0}
+    paletteOverride: {fileID: 0}
+    front: 0
+    style: 2
+  - name: outline_dinner_high_fg
+    sprite: {fileID: 21300000, guid: 22d98c0ab93e742509059b6c63d1773d, type: 3}
+    geometry: {fileID: 0}
+    position: {x: 0, y: 0}
+    paletteOverride: {fileID: 0}
+    front: 1
+    style: 2
+  cast:
+  - character: {fileID: 11400000, guid: 76ce5a5cb82484a3db9e5fec95957b4c, type: 2}
+    position: {x: 86, y: 36}
+    state: 0
+    expression: 
+    front: 0
+    caption: 
+    style: 0
+    reflection: 0
+  - character: {fileID: 11400000, guid: dcb864db0981d46a9a805aaf9cbdf725, type: 2}
+    position: {x: 276, y: 36}
+    state: 0
+    expression: 
+    front: 0
+    caption: 
+    style: 0
+    reflection: 0
+  - character: {fileID: 11400000, guid: 1bce057d8254445d1b547eae304c302a, type: 2}
+    position: {x: 181, y: 42}
+    state: 0
+    expression: 
+    front: 0
+    caption: 
+    style: 0
+    reflection: 0
+  - character: {fileID: 11400000, guid: 17965ca1c54ee4abcb5a70543d8517a2, type: 2}
+    position: {x: 346, y: 168}
+    state: 0
+    expression: 
+    front: 1
+    caption: 
+    style: 0
+    reflection: 0
+  hidden:
+  - detail: {fileID: 11400000, guid: 415dfb74283b34567bc0e9493905e289, type: 2}
+    anchors:
+    - {x: 128, y: 15}
+    positionByDay: []
+    strength: -1
+    viewOverride: 0
+    useViewOverride: 0
+    front: 1
+  - detail: {fileID: 11400000, guid: 278ac462bb9d443d4bd501c793edac74, type: 2}
+    anchors:
+    - {x: 250, y: 38}
+    - {x: 380, y: 30}
+    positionByDay: []
+    strength: -1
+    viewOverride: 0
+    useViewOverride: 0
+    front: 1
+  - detail: {fileID: 11400000, guid: 278ac462bb9d443d4bd501c793edac74, type: 2}
+    anchors:
+    - {x: 72, y: 32}
+    - {x: 160, y: 44}
+    positionByDay: []
+    strength: -1
+    viewOverride: 0
+    useViewOverride: 0
+    front: 1
+  - detail: {fileID: 11400000, guid: 4ca3d6127e8b24d68bdd4664d8da1e01, type: 2}
+    anchors:
+    - {x: 310, y: 14}
+    positionByDay: []
+    strength: -1
+    viewOverride: 0
+    useViewOverride: 0
+    front: 1
+  - detail: {fileID: 11400000, guid: 8d11462f9b3d44973b4974b7311b658b, type: 2}
+    anchors:
+    - {x: 252, y: 146}
+    - {x: 120, y: 150}
+    positionByDay: []
+    strength: -1
+    viewOverride: 0
+    useViewOverride: 0
+    front: 1
+  - detail: {fileID: 11400000, guid: 667e566f6892045b1ac90a15c424d1ca, type: 2}
+    anchors:
+    - {x: 174, y: 104}
+    positionByDay: []
+    strength: -1
+    viewOverride: 0
+    useViewOverride: 0
+    front: 1
+  - detail: {fileID: 11400000, guid: 18abad57185bf4f8abca35be66edc77e, type: 2}
+    anchors:
+    - {x: 150, y: 179}
+    - {x: 386, y: 82}
+    positionByDay: []
+    strength: -1
+    viewOverride: 0
+    useViewOverride: 0
+    front: 1
+  captions: 0
+  lockFaces: 0

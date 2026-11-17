@@ -14,7 +14,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FriendExe.PreviewScene
   label: Dinner - home security camera
   notes: 'PlayPal outside the family: a fixed, elevated wide-angle camera. Everyone
-    visible, nobody close.'
+    visible, nobody close.
+
+    Outline Horror: the same room as silhouettes (OutlineOnly
+    layers) and a set of hidden details (Hidden page).
+
+    Outline Horror: the same
+    room as silhouettes (OutlineOnly layers) and a set of hidden details (Hidden
+    page).
+
+    Outline Horror: the same room as silhouettes (OutlineOnly layers)
+    and a set of hidden details (Hidden page).
+
+    Outline Horror: the same room
+    as silhouettes (OutlineOnly layers) and a set of hidden details (Hidden page).
+
+    Outline
+    Horror: the same room as silhouettes (OutlineOnly layers) and a set of hidden
+    details (Hidden page).'
   labels: []
   perspective: 1
   artSize: {x: 320, y: 180}
@@ -27,12 +44,28 @@ MonoBehaviour:
     position: {x: 0, y: 0}
     paletteOverride: {fileID: 0}
     front: 0
+    style: 1
   - name: table
     sprite: {fileID: 21300000, guid: 6de3ef0894a514b59ad951b758176aac, type: 3}
     geometry: {fileID: 21300000, guid: d0738eb0c4a7b481e8cb66a77fcda229, type: 3}
     position: {x: 0, y: 0}
     paletteOverride: {fileID: 0}
     front: 1
+    style: 1
+  - name: outline_dinner_cam_bg
+    sprite: {fileID: 21300000, guid: 79308eef7e5b042508105ceb40206439, type: 3}
+    geometry: {fileID: 0}
+    position: {x: 0, y: 0}
+    paletteOverride: {fileID: 0}
+    front: 0
+    style: 2
+  - name: outline_dinner_cam_fg
+    sprite: {fileID: 21300000, guid: 3d378f0a385564ea09f3829650ef237f, type: 3}
+    geometry: {fileID: 0}
+    position: {x: 0, y: 0}
+    paletteOverride: {fileID: 0}
+    front: 1
+    style: 2
   cast:
   - character: {fileID: 11400000, guid: 76ce5a5cb82484a3db9e5fec95957b4c, type: 2}
     position: {x: 44, y: 38}
@@ -40,23 +73,93 @@ MonoBehaviour:
     expression: 
     front: 0
     caption: 
+    style: 0
+    reflection: 0
   - character: {fileID: 11400000, guid: dcb864db0981d46a9a805aaf9cbdf725, type: 2}
     position: {x: 212, y: 38}
     state: 0
     expression: 
     front: 0
     caption: 
+    style: 0
+    reflection: 0
   - character: {fileID: 11400000, guid: 1bce057d8254445d1b547eae304c302a, type: 2}
     position: {x: 128, y: 50}
     state: 0
     expression: 
     front: 0
     caption: 
+    style: 0
+    reflection: 0
   - character: {fileID: 11400000, guid: 17965ca1c54ee4abcb5a70543d8517a2, type: 2}
     position: {x: 234, y: 114}
     state: 0
     expression: 
     front: 1
     caption: 
+    style: 0
+    reflection: 0
+  hidden:
+  - detail: {fileID: 11400000, guid: 415dfb74283b34567bc0e9493905e289, type: 2}
+    anchors:
+    - {x: 99, y: 23}
+    positionByDay: []
+    strength: -1
+    viewOverride: 0
+    useViewOverride: 0
+    front: 1
+  - detail: {fileID: 11400000, guid: 278ac462bb9d443d4bd501c793edac74, type: 2}
+    anchors:
+    - {x: 190, y: 48}
+    - {x: 298, y: 30}
+    positionByDay: []
+    strength: -1
+    viewOverride: 0
+    useViewOverride: 0
+    front: 1
+  - detail: {fileID: 11400000, guid: 278ac462bb9d443d4bd501c793edac74, type: 2}
+    anchors:
+    - {x: 72, y: 40}
+    - {x: 118, y: 4}
+    positionByDay: []
+    strength: -1
+    viewOverride: 0
+    useViewOverride: 0
+    front: 1
+  - detail: {fileID: 11400000, guid: 4ca3d6127e8b24d68bdd4664d8da1e01, type: 2}
+    anchors:
+    - {x: 240, y: 20}
+    positionByDay: []
+    strength: -1
+    viewOverride: 0
+    useViewOverride: 0
+    front: 1
+  - detail: {fileID: 11400000, guid: 8d11462f9b3d44973b4974b7311b658b, type: 2}
+    anchors:
+    - {x: 196, y: 132}
+    - {x: 110, y: 132}
+    - {x: 236, y: 134}
+    positionByDay: []
+    strength: -1
+    viewOverride: 0
+    useViewOverride: 0
+    front: 1
+  - detail: {fileID: 11400000, guid: 667e566f6892045b1ac90a15c424d1ca, type: 2}
+    anchors:
+    - {x: 136, y: 104}
+    positionByDay: []
+    strength: -1
+    viewOverride: 0
+    useViewOverride: 0
+    front: 1
+  - detail: {fileID: 11400000, guid: 18abad57185bf4f8abca35be66edc77e, type: 2}
+    anchors:
+    - {x: 118, y: 153}
+    - {x: 281, y: 88}
+    positionByDay: []
+    strength: -1
+    viewOverride: 0
+    useViewOverride: 0
+    front: 1
   captions: 0
   lockFaces: 0

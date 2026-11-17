@@ -13,7 +13,7 @@ namespace FriendExe
     {
         public Shader shader;
         public Vector2 artSize = new Vector2(320, 180);
-        [Range(0, 1)] public float scanlines, glow, distortion, vignette, flicker, noise, chromaBleed, connection;
+        [Range(0, 1)] public float scanlines, glow, distortion, vignette, flicker, noise, chromaBleed, connection, glitch;
         [Range(0, 1)] public float colorFidelity = 1f;
         public Color palColor = new Color32(0x96, 0x39, 0xD4, 255);
         public Color humanColor = new Color32(0xEE, 0x58, 0x1F, 255);
@@ -34,6 +34,20 @@ namespace FriendExe
             chromaBleed = l.chromaBleed;
             colorFidelity = l.colorFidelity;
             connection = l.connection * (l.reduceEffects ? 0.5f : 1f);
+
+            // Outline style: a subtle CRT texture. Screen glitch: the overt effect, which OutlineSettings.Strength allows on Day 5 only.
+            var o = l.outline;
+            if (o != null)
+            {
+                if (o.IsOutline)
+                {
+                    scanlines = Mathf.Max(scanlines, o.crt * 0.25f);
+                    noise = Mathf.Max(noise, o.crt * 0.05f * (l.reduceEffects ? 0.4f : 1f));
+                    glow = Mathf.Max(glow, o.crt * 0.12f);
+                }
+                glitch = o.Strength(Anomaly.ScreenGlitch) * (l.reduceEffects ? 0.35f : 1f);
+            }
+            else glitch = 0f;
             Dirty();
         }
 
@@ -58,6 +72,7 @@ namespace FriendExe
             mat.SetFloat("_Fidelity", colorFidelity);
             mat.SetFloat("_Bleed", chromaBleed);
             mat.SetFloat("_Connection", connection);
+            mat.SetFloat("_Glitch", glitch);
             mat.SetColor("_PalColor", palColor);
             mat.SetColor("_HumanColor", humanColor);
             return mat;
