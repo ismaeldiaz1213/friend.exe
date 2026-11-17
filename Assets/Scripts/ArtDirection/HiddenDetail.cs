@@ -24,6 +24,8 @@ namespace FriendExe
     public class HiddenDetail : ScriptableObject
     {
         public string id;
+        [Tooltip("Master switch for this egg everywhere it is placed")]
+        public bool enabled = true;
         [TextArea(2, 5)]
         [Tooltip("Designer note: what it means. Never shown to the player.")]
         public string meaning;
@@ -54,6 +56,8 @@ namespace FriendExe
     public class HiddenPlacement
     {
         public HiddenDetail detail;
+        [Tooltip("Switch this placement off without removing it")]
+        public bool enabled = true;
         [Tooltip("Candidate positions (art pixels, top-left of the sprite). The seed picks one.")]
         public Vector2Int[] anchors = new Vector2Int[0];
         [Tooltip("If set (one per day), the egg is at this position on that day instead - an object that moves between days.")]

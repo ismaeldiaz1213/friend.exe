@@ -16,6 +16,10 @@ namespace FriendExe
     ///   Night 5  PlayPal says terrible things about his parents, and about him.
     ///
     /// Each night is a list of <see cref="Line"/>s at the top of this file.
+    ///
+    /// Where PlayPal is decides the camera (<see cref="GameState.PalInsideBahb"/>, not the day):
+    ///   outside (not connected)  a fixed, high security camera; outline style ("Camera Art", looks 48-52)
+    ///   inside Bahb (connected)  across the table through his eyes; expressive ("Room Art", looks 44-47)
     /// </summary>
     public class DinnerScene : SceneBase
     {
@@ -194,6 +198,10 @@ namespace FriendExe
         [Header("Dinner")]
         [Tooltip("Dining room, parents, table and Bahb's back - pixel art (Looks 24-28)")]
         [SerializeField] PixelStage room;
+        [Tooltip("The security-camera view, used while PlayPal is not inside Bahb (looks 48-52)")]
+        [SerializeField] PixelStage camRoom;
+        [SerializeField] GameObject camHud;
+        [SerializeField] Text camClock;
         [SerializeField] Image box;
         [SerializeField] Text speaker, text, more;
         [SerializeField] Text nightLabel;
@@ -207,10 +215,15 @@ namespace FriendExe
 
         protected override void Layout()
         {
-            // Mom, Dad, the table and Bahb's back are one 320x180 pixel-art picture (Looks 24-27, Night 1 = 28)
+            // Connected: Mom, Dad, the table and Bahb's back, through his eyes (160x90, Looks 44-47; 24-27 are the pre-outline originals).
             room = PixelStage.Build<PixelStage>(transform, stage, "Room Art", "DiningRoom");
 #if UNITY_EDITOR
-            room.AssignLooks("24_Dinner_D1", "24_Dinner_D1", "25_Dinner_D3", "26_Dinner_D4", "27_Dinner_D5", "28_Dinner_Hallway");
+            room.AssignLooks("44_Dinner_POV_D1", "44_Dinner_POV_D1", "45_Dinner_POV_D3", "46_Dinner_POV_D4", "47_Dinner_POV_D5", "28_Dinner_Hallway");
+#endif
+            // Not connected: the family from a fixed, high security camera, in outline style (427x240, Looks 48-52).
+            camRoom = PixelStage.Build<PixelStage>(transform, stage, "Camera Art", "SecurityCamera", 1);
+#if UNITY_EDITOR
+            camRoom.AssignLooks("48_Dinner_Cam_D1", "49_Dinner_Cam_D2", "50_Dinner_Cam_D3", "51_Dinner_Cam_D4", "52_Dinner_Cam_D5");
 #endif
 
             box = UI.Panel(stage, new Color(0.96f, 0.95f, 0.92f, 0.95f), "DialogueBox");
@@ -225,6 +238,15 @@ namespace FriendExe
 
             nightLabel = UI.Label(stage, "Night 1", 20, new Color(1, 1, 1, 0.8f), TextAnchor.UpperLeft, null, FontStyle.Bold, "NightLabel");
             nightLabel.RT().Place(20, 16, 200, 30);
+
+            // the camera's own character generator: small, dim, believable for a 90s home camera
+            var hud = UI.Node(stage, "CameraHUD");
+            hud.Fill();
+            camHud = hud.gameObject;
+            var camLabel = UI.Label(hud, "CAM 2   DINING RM", 16, new Color(1, 1, 1, 0.7f), TextAnchor.LowerLeft, Fonts.Mono, FontStyle.Normal, "CamLabel");
+            camLabel.RT().Place(28, 670, 320, 24);
+            camClock = UI.Label(hud, "\u25CF REC  18:42:07", 16, new Color(1f, 0.82f, 0.8f, 0.7f), TextAnchor.LowerRight, Fonts.Mono, FontStyle.Normal, "CamClock");
+            camClock.RT().Place(932, 670, 320, 24);
 
             // Bahb's options, shown as his thought bubble in the middle of the table
             var cp = UI.Node(stage, "ChoicePanel");
@@ -261,20 +283,47 @@ namespace FriendExe
 
             if (nightLabel == null) nightLabel = stage.Find("NightLabel")?.GetComponent<Text>();
             if (nightLabel != null) nightLabel.text = "Night " + Night;
-            room.ShowDay(Night);
-            room.SetFace("mom", GameState.DayArt("mom"));
-            room.SetFace("dad", GameState.DayArt("dad"));
+
+            // Where is PlayPal? Inside Bahb: his eyes. Not yet: the house's camera, from outside.
+            bool inside = GameState.PalInsideBahb || camRoom == null;   // (a scene baked before the camera existed)
+            ShowStage(room, inside);
+            ShowStage(camRoom, !inside);
+            if (camHud != null) camHud.SetActive(!inside);
+            var art = inside ? room : camRoom;
+            art.ShowDay(Night);
+            art.SetFace("mom", GameState.DayArt("mom"));
+            art.SetFace("dad", GameState.DayArt("dad"));
+            if (!inside) StartCoroutine(CameraClock());
 
             if (Night == 1)
             {
-                // PlayPal can't see dinner yet. Just the dark hall upstairs, and voices.
-                room.ShowLook(5);
+                // PlayPal can't come to dinner yet: it watches from the house's camera and only half hears it.
                 if (nightLabel != null) nightLabel.text = "Night 1  -  PlayPal is still running";
                 am.SetMuffled(true, 500f, 0.22f);
             }
 
             StartCoroutine(Breathe());
             StartCoroutine(Run());
+        }
+
+        static void ShowStage(PixelStage s, bool on)
+        {
+            if (s == null) return;
+            if (s.Display != null) s.Display.gameObject.SetActive(on);
+            s.gameObject.SetActive(on);
+        }
+
+        /// <summary>The camera's time stamp, counting up from the same 18:42 every night.</summary>
+        IEnumerator CameraClock()
+        {
+            int t0 = 18 * 3600 + 42 * 60 + 7;
+            float start = Time.time;
+            while (true)
+            {
+                int s = t0 + (int)(Time.time - start);
+                if (camClock != null) camClock.text = string.Format("\u25CF REC  {0:00}:{1:00}:{2:00}", (s / 3600) % 24, (s / 60) % 60, s % 60);
+                yield return new WaitForSeconds(0.25f);
+            }
         }
 
         IEnumerator Run()

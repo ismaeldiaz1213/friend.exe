@@ -117,6 +117,22 @@ calendar, a figure outside the window (zoomed in only), a vase that moves along 
 (create-if-missing); **Reset Outline Horror Examples** rebuilds just presets 30-38, their scenes and the eggs.
 Review boards: `Temp/Captures/outline_horror/` (refinement before/after: `refine/`) (`OutlineHorrorCapture.Shot` can pin the preview clock, so lag is capturable in Edit Mode).
 
+## Production Dinner: camera follows the Connection (integrated 2026-11-17)
+
+`DinnerScene` picks its view from `GameState.PalInsideBahb` (not from the day):
+
+| PlayPal | View | Style | Looks / rig |
+| --- | --- | --- | --- |
+| outside (not connected) | fixed, high security camera + a small CAM / REC overlay | outline | `48-52_Dinner_Cam_D1-5` on `Dinner_SecurityCam_High` (`Camera Art`) |
+| inside Bahb (connected) | across the table, his back in front | expressive | `44-47_Dinner_POV_*` on `Dinner_Front*` (`Room Art`) |
+
+* `PalInsideBahb`: a story flag wins (`pal_inside` / `pal_outside`, for the Connection mechanics when they exist); otherwise
+  it follows the dinner script: Night 1 PlayPal can't come yet (camera, dialogue still overheard "(downstairs)"), Nights 2-5 inside.
+* Anomalies follow each look's day profile; dinner Easter eggs are placed only in the dinner scenes. Switch one off with
+  `HiddenDetail.enabled` (everywhere) or `HiddenPlacement.enabled` (one scene); all of them with the look's `outline.eggs`.
+* Reversible: looks `24-28` are untouched; `Assets/Scenes/Backups/Dinner_before_outline.unity` is the pre-integration bake
+  (LayoutVersion 16 rebakes Dinner only).
+
 ## Production Desktop (migrated)
 
 `Desktop.unity` now draws Bahb's room in this direction (the old `DesktopArtPreview` PoC toggle is retired).

@@ -44,16 +44,15 @@ namespace FriendExe.EditorTools
 
         // Bump LayoutVersion when a code change requires specific scenes to be re-baked,
         // and list those scenes in RebakeOnUpgrade. Stored in ProjectSettings so it's shared via git.
-        const int LayoutVersion = 15;
+        const int LayoutVersion = 16;
         const string LayoutVersionFile = "ProjectSettings/FriendExeLayoutVersion.txt";
         static readonly string[] RebakeOnUpgrade =
         {
-            // v15: pixel-art item icons baked into Sound (speaker, options) and Smell (card, zones)
-            // (earlier: v2/v3 Clickable, CardDrag; v4 Days 2-3; v5 title credits; v6 5 days, all scenes; v7 title dev button;
+            // v16: Dinner - security-camera view (outline) when PlayPal is outside, Bahb's eyes when connected; camera HUD
+            // (earlier: v15 pixel-art item icons in Sound and Smell; v2/v3 Clickable, CardDrag; v4 Days 2-3; v5 title credits; v6 5 days, all scenes; v7 title dev button;
             //  v8 Desktop room + chat avatar; v9 minigame frame - Game_* scenes; v10 PlayPal on EndOfDay/Setup/Connect; v11 Title;
             //  v12 Dinner; v13 Ending; v14 Pet Biskit, Find the Candy rug, Memory Flash shelf)
-            "Assets/Scenes/Game_Sound.unity",
-            "Assets/Scenes/Game_Smell.unity",
+            "Assets/Scenes/Dinner.unity",
         };
 
         static FriendExeSetup()

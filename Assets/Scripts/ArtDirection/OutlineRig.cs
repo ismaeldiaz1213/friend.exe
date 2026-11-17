@@ -163,7 +163,7 @@ namespace FriendExe
             float sync = o.Strength(Anomaly.Repetition), ctl = o.Strength(Anomaly.Control);
             bool parent = id == "mom" || id == "dad";
             m.active = o.motion;
-            m.amplitude = (id == "biskit" ? 1f : 2.5f) * (d.look.reduceEffects ? 0.5f : 1f);
+            m.amplitude = (id == "biskit" ? Mathf.Min(1f, o.sway) : o.sway) * (d.look.reduceEffects ? 0.5f : 1f);
             float seed = SeedFor(id);
             m.period = 3.7f + (seed % 1.6f);
             m.phase = (seed * 0.37f) % 1f;
@@ -324,7 +324,7 @@ namespace FriendExe
             {
                 var p = list[i];
                 var hd = p.detail;
-                if (hd == null) continue;
+                if (hd == null || !hd.enabled || !p.enabled) continue;   // per-egg and per-placement switches
                 var view = p.useViewOverride ? p.viewOverride : o.eggs;
                 if (view == EggView.Off || !hd.ActiveOn(o.day)) continue;
                 if (hd.condition == EggCondition.ZoomedIn && d.look.framingZoom < 2) continue;
