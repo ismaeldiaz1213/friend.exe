@@ -274,7 +274,7 @@ def egg_vase():
 # =============================================================================
 # refinement: a slightly higher, wider security camera (427x240, shown at 3x).
 # Same room, same props as dinner_cam_*; the camera sits higher in the corner, so more table and floor,
-# less wall, the people a little smaller in frame. 64-px rigs: Dad (86,36), Bahb (181,42), Mom (276,36).
+# less wall, the people a little smaller in frame. 64-px rigs: Dad (86,36), Bahb (181,46), Mom (276,36).
 # =============================================================================
 HW, HH = 427, 240
 CX = 213                     # the lamp, the table's centre line

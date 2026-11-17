@@ -38,6 +38,14 @@ namespace FriendExe
         public static int TokensToday;
         /// <summary>Today's connection has been made (paid / forced). False = show the Connect scene first.</summary>
         public static bool Connected;
+        /// <summary>
+        /// The Connection (narrative): is PlayPal inside Bahb right now, or still only in the computer? Not the same as
+        /// <see cref="Connected"/> (today's paid network link). The mechanics are still being designed, so this is a seam:
+        /// a story flag wins ("pal_inside" / "pal_outside"); otherwise it follows the dinner script's own beats - Night 1
+        /// PlayPal can't come yet, from Night 2 it sees through Bahb's eyes. Dinner uses it to pick its camera.
+        /// </summary>
+        public static bool PalInsideBahb => Flag("pal_outside") ? false : Flag("pal_inside") ? true : Day >= 2;
+
         /// <summary>The player forced the connection against Bahb's will (Day 3).</summary>
         public static bool Forced;
         public static bool IntroChatDone;

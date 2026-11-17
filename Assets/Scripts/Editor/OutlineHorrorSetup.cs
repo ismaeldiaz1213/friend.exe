@@ -45,6 +45,7 @@ namespace FriendExe.EditorTools
             MakeStudy(force);
             MakeHiddenCompare(eggs, force);
             MakeHighCam(eggs, force);
+            ProductionDinner(eggs, force);
             MakeLooks(force);
             AssetDatabase.SaveAssets();
             Debug.Log("[friend.exe] Outline Horror / Hidden Details examples ready (presets 30-43).");
@@ -136,7 +137,7 @@ namespace FriendExe.EditorTools
             s.layers.Add(new PreviewScene.Layer { name = "outline_dinner_high_fg", sprite = Env("outline_dinner_high_fg"), style = LayerStyle.OutlineOnly, front = true });
             s.cast.Add(C("dad", 86, 36));
             s.cast.Add(C("mom", 276, 36));
-            s.cast.Add(C("bahb", 181, 42));
+            s.cast.Add(C("bahb", 181, 46));   // hair tips clear of the dialogue box
             var bis = C("biskit", 346, 168);
             bis.front = true;
             s.cast.Add(bis);
@@ -151,6 +152,74 @@ namespace FriendExe.EditorTools
                 P(e["digits"], V(150, 179), V(386, 82)),
             };
             EditorUtility.SetDirty(s);
+        }
+
+        // ================================================================ production Dinner (approved 2026-11-17)
+        //
+        // DinnerScene picks its camera from GameState.PalInsideBahb:
+        //   PlayPal outside (not connected)  security camera, outline style  - looks 48-52 (Dinner_SecurityCam_High)
+        //   PlayPal inside Bahb (connected)  across the table, expressive      - looks 44-47 (Dinner_Front*, copies of 24-27)
+        // 24-27 stay untouched, so the integration can be reverted by pointing DinnerScene back at them.
+
+        static void ProductionDinner(System.Collections.Generic.Dictionary<string, HiddenDetail> e, bool force)
+        {
+            // dinner eggs across the table (160x90): only what fits the theme; Bahb's back covers the middle of the table
+            foreach (var n in new[] { "Dinner_Front", "Dinner_Front_D3", "Dinner_Front_D4", "Dinner_Front_D5" })
+            {
+                var sc = Scene(n);
+                if (sc == null || (sc.hidden.Count > 0 && !force)) continue;
+                sc.hidden = new System.Collections.Generic.List<HiddenPlacement>
+                {
+                    P(e["smile"], V(73, 30), V(82, 34)),          // the lit wall under the lamp
+                    P(e["glass"], V(104, 67)),                    // a fourth glass
+                    P(e["napkin"], V(5, 70)),                     // notes.txt, by Mom's fork
+                    P(e["digits"], V(110, 81), V(8, 81)),         // 78920819 on the tablecloth hem
+                };
+                EditorUtility.SetDirty(sc);
+            }
+
+            // connected: Bahb's eyes, expressive. Start from the production looks so designer tweaks carry over.
+            void Pov(string file, string from, int day, float influence)
+            {
+                string path = LookDir + "/" + file + ".asset";
+                if (AssetDatabase.LoadAssetAtPath<VisualProfile>(path) != null && !force) return;
+                var src = AssetDatabase.LoadAssetAtPath<VisualProfile>(LookDir + "/" + from + ".asset");
+                if (src == null) return;
+                Look(file, src.label + " (connected: Bahb's eyes)", src.scene != null ? src.scene.name : "Dinner_Front", l =>
+                {
+                    var keep = src.look.Clone();
+                    JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(keep), l);
+                    l.outline = new OutlineSettings();
+                    var o = l.outline;
+                    DayProfile.Defaults(o, day);
+                    o.shadows = true;
+                    o.eggs = EggView.Subtle;
+                    o.screenGlitch = day >= 5;
+                    // very restrained PlayPal colour: a few pixels around the lamp turn purple
+                    l.influence = influence; l.signature = Signature.PlayPal; l.influenceScope = InfluenceScope.EnvironmentOnly;
+                }, src.notes + "\nConnected dinner (Outline Horror integration): shadows, day anomalies, dinner Easter eggs.", true,
+                   src.cast.Select(c => (c.id, c.state, c.expression)).ToArray());
+            }
+            Pov("44_Dinner_POV_D1", "24_Dinner_D1", 1, 0f);
+            Pov("45_Dinner_POV_D3", "25_Dinner_D3", 3, 0f);
+            Pov("46_Dinner_POV_D4", "26_Dinner_D4", 4, 0.05f);
+            Pov("47_Dinner_POV_D5", "27_Dinner_D5", 5, 0.1f);
+
+            // not connected: the security camera, outline style. Atmospheric on its own; anomalies only from the day profile.
+            for (int day = 1; day <= 5; day++)
+            {
+                int dd = day;
+                Look((47 + day) + "_Dinner_Cam_D" + day, "Dinner - security camera, Night " + day + " (PlayPal outside)", "Dinner_SecurityCam_High", l =>
+                {
+                    l.noise = 0.03f; l.colorFidelity = 1f; l.chromaBleed = 0.06f; l.distortion = 0.22f; l.vignette = 0.3f; l.glow = 0.1f;
+                    l.scanlines = 0f;                                   // the game's overlay already draws scanlines
+                    var o = l.outline;
+                    DayProfile.Defaults(o, dd);
+                    o.style = RenderStyle.Outline; o.crt = 0f; o.shadows = true; o.motion = true; o.sway = dd <= 2 ? 1f : 2f;
+                    o.eggs = EggView.Subtle;
+                }, "Used by the production Dinner when PlayPal is not inside Bahb (GameState.PalInsideBahb). The HUD is DinnerScene's own.", force,
+                   ("dad", 0, dd >= 4 ? "flat" : "listening"), ("mom", 0, dd >= 4 ? "flat" : "listening"), ("bahb", 0, dd >= 4 ? "tired" : "neutral"), ("biskit", 0, null));
+            }
         }
 
         // ================================================================ board scenes

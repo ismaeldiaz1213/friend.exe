@@ -62,6 +62,8 @@ namespace FriendExe
         [Range(0, 1)] public float crt = 0.4f;
         [Tooltip("Idle sway so lag, synchronisation and reflections are visible in a still frame sequence (preview only)")]
         public bool motion;
+        [Tooltip("Idle sway amplitude in art pixels")]
+        [Range(0, 4)] public float sway = 2.5f;
 
         // ---- anomalies
         [Header("Anomalies (subtle, in-world)")]
