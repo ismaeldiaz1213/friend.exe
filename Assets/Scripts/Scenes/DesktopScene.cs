@@ -125,19 +125,8 @@ namespace FriendExe
         void AssignRoomArt()
         {
             // Day 1-2 share a look (production Day 2 looks like Day 1); 3-5 are the ported day variants.
-            var d1 = RoomArt<VisualProfile>("Looks/15_Desktop_D1.asset");
-            room.days = new List<VisualProfile>
-            {
-                d1, d1,
-                RoomArt<VisualProfile>("Looks/16_Desktop_D3.asset"),
-                RoomArt<VisualProfile>("Looks/17_Desktop_D4.asset"),
-                RoomArt<VisualProfile>("Looks/18_Desktop_D5.asset"),
-            };
-            room.nightPalette = RoomArt<PaletteProfile>("Palettes/env_subconscious.asset");
-            room.director.presets = new List<VisualProfile>();
-            foreach (var p in room.days)
-                if (p != null && !room.director.presets.Contains(p)) room.director.presets.Add(p);
-            if (room.director.presets.Count > 0) room.director.LoadPreset(0);
+            room.AssignLooks("15_Desktop_D1", "15_Desktop_D1", "16_Desktop_D3", "17_Desktop_D4", "18_Desktop_D5");
+            room.altPalette = PixelStage.Asset<PaletteProfile>("Palettes/env_subconscious.asset");
         }
 #endif
 

@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8550a0b54e84d4cad9891e7e4f1a2967, type: 3}
+  m_Name: Dinner_Front
+  m_EditorClassIdentifier: Assembly-CSharp::FriendExe.PreviewScene
+  label: Dinner - Nights 1-2
+  notes: Warm lamp light, the family photo, parents' plates full (they never eat).
+  labels: []
+  perspective: 2
+  artSize: {x: 160, y: 90}
+  palette: {fileID: 11400000, guid: 61edd738cedf34a42afce1f7945208df, type: 2}
+  backdrop: {r: 0, g: 0, b: 0, a: 1}
+  layers:
+  - name: dining_front
+    sprite: {fileID: 21300000, guid: c79ceda121b93410aa65f4a0d258ee90, type: 3}
+    geometry: {fileID: 0}
+    position: {x: 0, y: 0}
+    paletteOverride: {fileID: 0}
+    front: 0
+  - name: dining_table
+    sprite: {fileID: 21300000, guid: 7d451c2dc6a90475aa9a95178f9590ba, type: 3}
+    geometry: {fileID: 0}
+    position: {x: 0, y: 0}
+    paletteOverride: {fileID: 0}
+    front: 1
+  - name: dining_bahb_back
+    sprite: {fileID: 21300000, guid: d1bc084cbf67945d8bc48e46f28b0f73, type: 3}
+    geometry: {fileID: 0}
+    position: {x: 56, y: 46}
+    paletteOverride: {fileID: 11400000, guid: 9ebdaee5af0c4482592f3506b8cfb7b7, type: 2}
+    front: 1
+  cast:
+  - character: {fileID: 11400000, guid: dcb864db0981d46a9a805aaf9cbdf725, type: 2}
+    position: {x: 4, y: 8}
+    state: 0
+    expression: 
+    front: 0
+    caption: 
+  - character: {fileID: 11400000, guid: 76ce5a5cb82484a3db9e5fec95957b4c, type: 2}
+    position: {x: 92, y: 8}
+    state: 0
+    expression: 
+    front: 0
+    caption: 
+  captions: 0
+  lockFaces: 0

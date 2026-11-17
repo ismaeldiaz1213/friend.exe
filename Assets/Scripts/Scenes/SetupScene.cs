@@ -48,7 +48,9 @@ namespace FriendExe
 
             var side = UI.Panel(body, new Color32(0, 96, 112, 255), "SideBanner");
             side.RT().Place(0, 0, 190, 352);
-            UI.Img(side.transform, Art.Get("playpal"), null, "PlayPal").RT().Place(15, 90, 160, 160);
+            var mascotSlot = UI.Img(side.transform, null, null, "PlayPal");
+            mascotSlot.RT().Place(15, 90, 160, 160);
+            PixelPortrait.Build(mascotSlot, PixelStage.Asset<CharacterDesign>("Characters/playpal.asset"), 2, 16, "playpal");   // pixel-art PlayPal, 2x
 
             heading = UI.Label(body, "Welcome to PlayPal!", 22, UI.Ink, TextAnchor.UpperLeft, null, FontStyle.Bold, "Heading");
             heading.RT().Place(210, 6, 440, 40);

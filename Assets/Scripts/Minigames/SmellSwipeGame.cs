@@ -162,6 +162,11 @@ namespace FriendExe
 
         protected override IEnumerator Play()
         {
+            foreach (var zone in new[] { "BadZone/Icon", "GoodZone/Icon" })
+            {
+                var zi = gamePage.Find(zone);
+                if (zi != null) PixelFit(zi.GetComponent<Image>());
+            }
             var deck = Deck;
             maxScore = deck.Length;
             cardHome = card.anchoredPosition;
@@ -175,6 +180,7 @@ namespace FriendExe
                 var c = deck[i];
                 counter.text = "Card " + (i + 1) + " / " + deck.Length;
                 cardIcon.sprite = Art.Get("item_" + c.Item);
+                PixelFit(cardIcon);
                 cardName.text = Mangle(c.Name);
                 card.anchoredPosition = cardHome;
                 card.localRotation = Quaternion.identity;

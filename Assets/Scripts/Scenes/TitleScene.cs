@@ -11,7 +11,9 @@ namespace FriendExe
 
         [Header("Title")]
         [SerializeField] RectTransform logo;
-        [SerializeField] Image mascot;
+        [SerializeField] PixelPortrait mascot;
+        [Tooltip("The basement at night, pixel art (Looks/23_Title_Night)")]
+        [SerializeField] PixelStage background;
         [SerializeField] Button newGameButton, continueButton, settingsButton, creditsButton, quitButton;
         [SerializeField] GameObject creditsPanel;
         [SerializeField] Button creditsOk, creditsClose;
@@ -23,14 +25,18 @@ namespace FriendExe
 
         protected override void Layout()
         {
-            UI.Img(stage, Art.Get("bg_bedroom_night"), null, "Background", false).RT().Fill();
+            background = PixelStage.Build<PixelStage>(transform, stage, "Room Art", "Background");
+#if UNITY_EDITOR
+            background.AssignLooks("23_Title_Night");
+#endif
             UI.Panel(stage, new Color(0.02f, 0.02f, 0.08f, 0.35f), "Dim").RT().Fill();
 
             logo = UI.Img(stage, Art.Get("logo"), null, "Logo").RT();
             logo.Place(190, 18, 900, 260);
 
-            mascot = UI.Img(stage, Art.Get("playpal"), null, "PlayPal");
-            mascot.RT().Place(110, 330, 290, 290);
+            var mascotSlot = UI.Img(stage, null, null, "PlayPal");
+            mascotSlot.RT().Place(110, 330, 290, 290);
+            mascot = PixelPortrait.Build(mascotSlot, PixelStage.Asset<CharacterDesign>("Characters/playpal.asset"), 4, 17, "playpal", false);   // pixel-art PlayPal, 4x
 
             var win = UI.Window(stage, "PlayPal  v1.0", out var body, Art.Get("icon_playpal"));
             win.name = "Window - Main Menu";
@@ -94,6 +100,7 @@ namespace FriendExe
 
         protected override void Begin()
         {
+            if (background != null) background.ShowLook(0);
             var am = AudioManager.I;
             am.SetMuffled(false);
             am.StopAmbience();
@@ -144,14 +151,14 @@ namespace FriendExe
         {
             // every so often the smile isn't there for a moment
             // after an ending, PlayPal isn't quite the same
-            if (PlayerPrefs.GetString("fe_ending", "") == "normalized") mascot.sprite = Art.Get("playpal_d4");
-            var smile = mascot.sprite;
+            if (PlayerPrefs.GetString("fe_ending", "") == "normalized") mascot.SetFace("playpal_d4");
+            var smile = mascot.Face;
             while (true)
             {
                 yield return new WaitForSeconds(Random.Range(9f, 20f));
-                mascot.sprite = Art.Get("playpal_wait");
+                mascot.SetFace("playpal_wait");
                 yield return new WaitForSeconds(0.12f);
-                mascot.sprite = smile;
+                mascot.SetFace(smile);
             }
         }
 

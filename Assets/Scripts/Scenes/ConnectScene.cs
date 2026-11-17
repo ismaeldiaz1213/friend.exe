@@ -21,7 +21,9 @@ namespace FriendExe
         [SerializeField] Text bootText;
 
         [Header("Connect window")]
-        [SerializeField] Image wallpaper, mascot;
+        [Tooltip("Bahb's room, pixel art (Looks 19-22, same as behind the games)")]
+        [SerializeField] PixelStage wallpaper;
+        [SerializeField] PixelPortrait mascot;
         [SerializeField] GameObject window;
         [SerializeField] Text heading, message, tokenText, status;
         [SerializeField] GameObject progress;
@@ -37,8 +39,10 @@ namespace FriendExe
 
         protected override void Layout()
         {
-            wallpaper = UI.Img(stage, Art.Get("bg_bedroom"), null, "Wallpaper", false);
-            wallpaper.RT().Fill();
+            wallpaper = PixelStage.Build<PixelStage>(transform, stage, "Room Art", "Wallpaper");
+#if UNITY_EDITOR
+            wallpaper.AssignLooks("19_Room_D1", "19_Room_D1", "20_Room_D3", "21_Room_D4", "22_Room_D5");
+#endif
             UI.Panel(stage, new Color(0, 0.08f, 0.12f, 0.55f), "Dim").RT().Fill();
             dayLabel = UI.Label(stage, "Day 2", 22, new Color(1, 1, 1, 0.85f), TextAnchor.UpperLeft, null, FontStyle.Bold, "DayLabel");
             dayLabel.RT().Place(20, 16, 300, 30);
@@ -50,8 +54,9 @@ namespace FriendExe
             win.Place(290, 160, 700, 400);
             var side = UI.Panel(body, new Color32(0, 128, 128, 255), "Side");
             side.RT().Place(0, 0, 200, 352);
-            mascot = UI.Img(side.transform, Art.Get("playpal"), null, "PlayPal");
-            mascot.RT().Place(20, 90, 160, 160);
+            var mascotSlot = UI.Img(side.transform, null, null, "PlayPal");
+            mascotSlot.RT().Place(20, 90, 160, 160);
+            mascot = PixelPortrait.Build(mascotSlot, PixelStage.Asset<CharacterDesign>("Characters/playpal.asset"), 2, 16, "playpal");
             heading = UI.Label(body, "Good morning!", 22, UI.Ink, TextAnchor.UpperLeft, null, FontStyle.Bold, "Heading");
             heading.RT().Place(216, 8, 460, 34);
             message = UI.Label(body, "", 16, UI.Ink, TextAnchor.UpperLeft, null, FontStyle.Normal, "Message");
@@ -110,8 +115,8 @@ namespace FriendExe
 
             int day = GameState.Day;
             dayLabel.text = "Day " + day;
-            wallpaper.sprite = Art.Get(GameState.DayArt("bg_bedroom"));
-            mascot.sprite = Art.Get(GameState.DayArt("playpal"));
+            wallpaper.ShowDay(day);
+            mascot.SetFace(GameState.DayArt("playpal"));
             UI.On(buttonA, () => choice = 1);
             UI.On(buttonB, () => choice = 2);
             StartCoroutine(day >= 5 ? Day5() : Reconnect());

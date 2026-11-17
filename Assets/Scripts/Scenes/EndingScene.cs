@@ -10,7 +10,8 @@ namespace FriendExe
     ///   Let him go   (chosen from a Day 5 game or instead of the last dinner)
     ///                "i never want to play with you again." He turns the computer off.
     ///   After dinner Bahb comes back upstairs crying and tells PlayPal to get out. Mom and Dad
-    ///                appear in the doorway, stare, smile, and drag him out. Then Bahb comes
+    ///                open the stair door (their light and shadows fall on the wall), stare, smile,
+    ///                and drag him out. Then Bahb comes
     ///                back, smiling. Final report: "Family 78920819 have been normalized." Credits.
     /// Both end on the title screen. The music is still playing.
     /// </summary>
@@ -19,11 +20,13 @@ namespace FriendExe
         public override bool AllowPause => false;
 
         [Header("Room")]
-        [SerializeField] Image wallpaper, bahb, doorway, doorClosed, flash;
+        [Tooltip("Bahb's basement at night with Bahb, the light and the parents' shadows - pixel art (Looks/29_Ending_Night)")]
+        [SerializeField] PixelStage room;
+        [SerializeField] Image flash;
         [SerializeField] RectTransform shaker;
 
         [Header("Chat")]
-        [SerializeField] Image avatar;
+        [SerializeField] PixelPortrait avatar;
         [SerializeField] RectTransform log, options;
         [SerializeField] Text typing, chatStatus;
         [SerializeField] Image chatStatusDot;
@@ -47,18 +50,14 @@ namespace FriendExe
             // everything in the room sits under one node so the jump can shake it
             shaker = UI.Node(stage, "Room (shakes)");
             shaker.Fill();
-            wallpaper = UI.Img(shaker, Art.Get("bg_bedroom_night"), null, "Wallpaper (Bahb's room, night)", false);
-            wallpaper.RT().Fill();
-            doorway = UI.Img(shaker, Art.Get("fg_doorway"), null, "Doorway", false);
-            doorway.RT().Fill();
-            doorway.color = new Color(1, 1, 1, 0);
-            doorClosed = UI.Img(shaker, Art.Get("fg_door_closed"), null, "DoorClosed", false);
-            doorClosed.RT().Fill();
-            doorClosed.color = new Color(1, 1, 1, 0);
-            bahb = UI.Img(shaker, Art.Get("bahb_cry"), null, "Bahb");
-            bahb.RT().Place(390, 214, 390, 468);
+            // the room, Bahb, the light and the parents' shadows: one 320x180 pixel-art picture
+            room = PixelStage.Build<PixelStage>(transform, shaker, "Room Art", "Wallpaper (Bahb's room, night)");
+#if UNITY_EDITOR
+            room.AssignLooks("29_Ending_Night");
+#endif
 
-            ChatView.Layout(shaker, "PlayPal Chat", out avatar, out log, out options, out typing, out chatStatus, out chatStatusDot);
+            ChatView.Layout(shaker, "PlayPal Chat", out var avatarSlot, out log, out options, out typing, out chatStatus, out chatStatusDot);
+            avatar = PixelPortrait.Build(avatarSlot, PixelStage.Asset<CharacterDesign>("Characters/bahb.asset"), 1, 0, "bahb_cry");
 
             flash = UI.Panel(stage, new Color(1, 1, 1, 0), "Flash");
             flash.RT().Fill(-400, -200, -400, -200);
@@ -70,7 +69,9 @@ namespace FriendExe
             UI.Panel(fr, UI.Teal, "Desktop").RT().Fill(-400, -200, -400, -200);
             var win = UI.Window(fr, "PlayPal - Final Report", out var body, Art.Get("icon_playpal"));
             win.Place(290, 210, 700, 280);
-            UI.Img(body, Art.Get("playpal_d4"), null, "PlayPal").RT().Place(12, 12, 120, 120);
+            var palSlot = UI.Img(body, null, null, "PlayPal");
+            palSlot.RT().Place(8, 8, 128, 128);
+            PixelPortrait.Build(palSlot, PixelStage.Asset<CharacterDesign>("Characters/playpal.asset"), 2, 0, "playpal_d4");
             finalText = UI.Label(body, "", 20, UI.Ink, TextAnchor.UpperLeft, Fonts.Mono, FontStyle.Normal, "Report");
             finalText.RT().Place(150, 16, 520, 200);
             finalReport.SetActive(false);
@@ -124,8 +125,11 @@ namespace FriendExe
             am.StopMusic(0.5f);   // after the last dinner, the music is gone
             am.SetComputerHum(true, 0.5f);
 
-            wallpaper.sprite = Art.Get(GameState.DayArt("bg_bedroom_night", GameState.Days));
-            chat = new ChatView(this, log, options, typing, avatar, bahb, chatStatus, chatStatusDot, record: false);
+            room.ShowLook(0);
+            room.SetLayerAlpha(Shadows, 0f);
+            room.SetLayerAlpha(Smiles, 0f);
+            chat = new ChatView(this, log, options, typing, null, null, chatStatus, chatStatusDot, record: false);
+            chat.FaceChanged = Face;
             chat.Clear();
             bool letGo = GameState.Flag("let_go");
             chat.SetMood(letGo ? "sad" : "cry");
@@ -133,6 +137,15 @@ namespace FriendExe
         }
 
         IEnumerator B(string text, string mood = "cry") => chat.Bahb(text, mood, 0.4f);
+
+        const string Shadows = "ending_shadows", Smiles = "ending_shadows_smile";
+
+        /// <summary>Bahb's face, in the room and in the chat (production face names: cry, grin ...).</summary>
+        void Face(string face)
+        {
+            room.SetFace("bahb", face);
+            if (avatar != null) avatar.SetFace("bahb_" + face);
+        }
         IEnumerator Wait(float s) { yield return new WaitForSeconds(s); }
 
         // ------------------------------------------------------------ let him go
@@ -183,7 +196,7 @@ namespace FriendExe
 
             // the door opens behind him. The crying stops.
             AudioManager.Play("snd_door", 0.3f, 0.7f);
-            yield return UI.Tween(2.2f, k => doorway.color = new Color(1, 1, 1, k));
+            yield return UI.Tween(2.2f, k => room.SetLayerAlpha(Shadows, k));   // their light, their shadows
             am.StopAmbience();
             am.SetMuffled(true, 900f, 0.25f);
             chat.SetMood("scared");
@@ -192,7 +205,7 @@ namespace FriendExe
             yield return Wait(2.6f);
 
             // ...and smile
-            doorway.sprite = Art.Get("fg_doorway_smile");
+            room.SetLayerAlpha(Smiles, 1f);
             AudioManager.Play("glitch", 0.7f, 0.6f);
             yield return Wait(1.4f);
 
@@ -202,17 +215,19 @@ namespace FriendExe
             AudioManager.Play("snd_door", 1f, 0.9f);
             StartCoroutine(Shake(0.6f, 26f));
             flash.color = new Color(1, 1, 1, 0.9f);
-            var brt = bahb.RT();
+            // pulled out of his chair, toward the stairs and the light (art pixels; the chat window hides the stairs)
+            var brt = (RectTransform)room.Character("bahb").transform;
             var from = brt.anchoredPosition;
+            var to = new Vector2(296, -36);
             yield return UI.Tween(0.22f, k =>
             {
-                brt.SetCenter(Mathf.Lerp(from.x, 580, k * k), Mathf.Lerp(-from.y, 330, k * k));
+                brt.anchoredPosition = Vector2.Lerp(from, to, k * k);
                 brt.localScale = Vector3.one * Mathf.Lerp(1f, 0.35f, k);
                 flash.color = new Color(1, 1, 1, 0.9f * (1 - k));
             });
-            bahb.enabled = false;
-            doorway.color = new Color(1, 1, 1, 0);
-            doorClosed.color = Color.white;
+            room.SetVisible("bahb", false);
+            room.SetLayerAlpha(Shadows, 0f);   // the door shuts: the light and the shadows are gone
+            room.SetLayerAlpha(Smiles, 0f);
             AudioManager.Play("snd_door", 1f, 0.75f);
             chat.SetStatus("away", new Color32(200, 170, 30, 255));
             yield return Wait(0.15f);
@@ -228,14 +243,12 @@ namespace FriendExe
             am.SetMuffled(false);
 
             // he comes back
-            doorClosed.color = new Color(1, 1, 1, 0);
             brt.localScale = Vector3.one;
-            brt.SetCenter(from.x, -from.y);
-            bahb.sprite = Art.Get("bahb_grin");
-            avatar.sprite = Art.Get("bahb_grin");
-            bahb.enabled = true;
-            bahb.color = new Color(1, 1, 1, 0);
-            yield return UI.Tween(1.5f, k => bahb.color = new Color(1, 1, 1, k));
+            brt.anchoredPosition = from;
+            Face("grin");
+            room.SetVisible("bahb", true);
+            room.SetAlpha("bahb", 0f);
+            yield return UI.Tween(1.5f, k => room.SetAlpha("bahb", k));
             chat.SetStatus("online", new Color32(26, 170, 42, 255));
             yield return Wait(1.5f);
             yield return Flat("Hi PlayPal.");
@@ -269,8 +282,7 @@ namespace FriendExe
         IEnumerator Flat(string text)
         {
             yield return chat.Bahb(text, "grin");
-            avatar.sprite = Art.Get("bahb_grin");
-            bahb.sprite = Art.Get("bahb_grin");
+            Face("grin");
         }
 
         // ------------------------------------------------------------ shared

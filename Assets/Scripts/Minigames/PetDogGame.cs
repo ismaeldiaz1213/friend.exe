@@ -43,7 +43,8 @@ namespace FriendExe
         };
 
         [Header("Pet Biskit")]
-        [SerializeField] Image dog;
+        [Tooltip("Biskit in the pixel-art direction (Assets/ArtDirection/Characters/biskit), 6x")]
+        [SerializeField] PixelPortrait dog;
         [SerializeField] Image hand;
         [SerializeField] RectTransform lane;
         [SerializeField] Text judge, combo;
@@ -59,17 +60,22 @@ namespace FriendExe
         int hits, streak;
         float petUntil;
         bool dead;
-        string idleSprite = "dog_idle", petSprite = "dog_pet";
+        string idleSprite = "dog_idle", petSprite = "dog_pet", shownDog;
+        Vector2 dogBase;
+        bool dogBaseSet;
 
         protected override void LayoutGame(RectTransform page)
         {
-            dog = UI.Img(page, Art.Get("dog_idle"), null, "Biskit");
-            dog.RT().Place(470, 70, 460, 394);
+            var dogSlot = UI.Img(page, null, null, "Biskit");
+            dogSlot.RT().Place(470, 70, 460, 394);
+            dog = PixelPortrait.Build(dogSlot, PixelStage.Asset<CharacterDesign>("Characters/biskit.asset"), 6, 5, "dog_idle", false);
 
             // PlayPal's hand (the big pointer), flipped to point down at Biskit's head
             hand = UI.Img(page, Art.Get("hand"), null, "PlayPalHand");
             var hrt = hand.RT();
-            hrt.Place(0, 0, 130, 156);
+            hrt.Place(0, 0, 96, 120);   // Art/Pixel/hand (16x20) at 6x
+            handUp = new Vector2(600, -64);   // the pixel hand has no padding: keep its cuff inside the page
+            handDown = new Vector2(600, -114);
             hrt.anchoredPosition = handUp;
             hrt.localRotation = Quaternion.Euler(0, 0, 180);
 
@@ -86,13 +92,44 @@ namespace FriendExe
             combo.RT().Place(30, 20, 400, 60);
         }
 
+        /// <summary>
+        /// The old sprite names -> Biskit's rig (same calls, same timing as before): faces, the bandage from Day 4,
+        /// and "dog_dead" = his still face, tipped over on his side.
+        /// </summary>
+        void ShowDog(string sprite)
+        {
+            if (dog == null || sprite == shownDog) return;   // called every frame by the beat loop
+            shownDog = sprite;
+            string expr = "happy";
+            bool bandage = false, down = false;
+            switch (sprite)
+            {
+                case "dog_wag": case "dog_pet": expr = "joy"; break;
+                case "dog_sad": expr = "sad"; break;
+                case "dog_flinch": expr = "flinch"; break;
+                case "dog_hurt": expr = "sad"; bandage = true; break;
+                case "dog_hurt_flinch": expr = "flinch"; bandage = true; break;
+                case "dog_dead": expr = "still"; bandage = true; down = true; break;
+            }
+            var rt = (RectTransform)dog.character.transform;
+            if (!dogBaseSet) { dogBase = rt.anchoredPosition; dogBaseSet = true; }
+            rt.localRotation = Quaternion.Euler(0, 0, down ? 90 : 0);
+            rt.anchoredPosition = dogBase + (down ? new Vector2(0, -48) : Vector2.zero);   // on his side, on the floor
+            dog.SetFace(new FaceParams
+            {
+                expression = expr,
+                blink = down ? BlinkMode.Never : BlinkMode.Natural,
+                extrasAdd = bandage ? new[] { "bandage" } : new string[0],
+            });
+        }
+
         protected override IEnumerator Play()
         {
             maxScore = Chart.Length;
             var hrt = hand.RT();
             if (Day == 3) { idleSprite = "dog_sad"; petSprite = "dog_flinch"; }
             else if (Day >= 4) { idleSprite = "dog_hurt"; petSprite = "dog_hurt_flinch"; }
-            dog.sprite = Art.Get(idleSprite);
+            ShowDog(idleSprite);
 
             var notes = new List<Note>();
             foreach (var b in Chart)
@@ -152,7 +189,7 @@ namespace FriendExe
                 {
                     lastWagBeat = wholeBeat;
                     if (Time.time > petUntil && !dead)
-                        dog.sprite = Art.Get(Level == 1 && streak >= 3 && wholeBeat % 2 == 0 ? "dog_wag" : idleSprite);
+                        ShowDog(Level == 1 && streak >= 3 && wholeBeat % 2 == 0 ? "dog_wag" : idleSprite);
                 }
 
                 var to = Time.time < petUntil ? handDown : handUp;
@@ -182,12 +219,12 @@ namespace FriendExe
             bool good = hits >= Chart.Length * 0.6f;
             if (Level == 1)
             {
-                dog.sprite = Art.Get("dog_idle");
+                ShowDog("dog_idle");
                 Say(good ? "good boy biskit" : "u gotta go with the music", good ? "happy" : "neutral");
             }
             else if (Level == 2)
             {
-                dog.sprite = Art.Get(idleSprite);
+                ShowDog(idleSprite);
                 if (good || Day == 4) GameState.SetFlag("biskit_hurt");
                 if (Day == 4) Say(hits > 10 ? "hes limping" : "its ok biskit", "sad");
                 else Say(good ? "ok thats enough" : "its ok biskit", "sad");
@@ -200,7 +237,7 @@ namespace FriendExe
             else
             {
                 GameState.SetFlag("biskit_spared");
-                dog.sprite = Art.Get(idleSprite);
+                ShowDog(idleSprite);
                 Say("u stopped", "sad");
             }
             yield return new WaitForSeconds(Level >= 3 ? 3.0f : 2.0f);
@@ -219,7 +256,7 @@ namespace FriendExe
             }
             else
             {
-                dog.sprite = Art.Get(petSprite);
+                ShowDog(petSprite);
                 if (Day >= 4) AudioManager.Play("pet_hard", 0.9f, Random.Range(0.85f, 1.0f));   // too hard
                 else AudioManager.Play("pet", 0.8f, perfect ? 1.05f : 0.95f);
                 if (Day == 4 && hits % 2 == 0) AudioManager.Play("snd_dog_sad", 0.45f, 1.35f);
@@ -228,7 +265,7 @@ namespace FriendExe
                 if (Level >= 3 && hits >= DeathHits)
                 {
                     dead = true;
-                    dog.sprite = Art.Get("dog_dead");
+                    ShowDog("dog_dead");
                     AudioManager.Play("snd_dog_sad", 0.6f, 0.7f);
                     Say("biskit?", "scared");
                 }

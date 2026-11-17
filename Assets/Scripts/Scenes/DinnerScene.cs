@@ -192,8 +192,8 @@ namespace FriendExe
         }
 
         [Header("Dinner")]
-        [SerializeField] Image room, table;
-        [SerializeField] RectTransform mom, dad, bahb;
+        [Tooltip("Dining room, parents, table and Bahb's back - pixel art (Looks 24-28)")]
+        [SerializeField] PixelStage room;
         [SerializeField] Image box;
         [SerializeField] Text speaker, text, more;
         [SerializeField] Text nightLabel;
@@ -207,16 +207,11 @@ namespace FriendExe
 
         protected override void Layout()
         {
-            room = UI.Img(stage, Art.Get("bg_dining"), null, "DiningRoom", false);
-            room.RT().Fill();
-            mom = UI.Img(stage, Art.Get("mom"), null, "Mom").RT();
-            mom.Place(120, 196, 360, 446);
-            dad = UI.Img(stage, Art.Get("dad"), null, "Dad").RT();
-            dad.Place(800, 196, 360, 446);
-            table = UI.Img(stage, Art.Get("fg_dining_table"), null, "Table", false);
-            table.RT().Place(0, 420, 1280, 300);
-            bahb = UI.Img(stage, Art.Get("bahb_back"), null, "Bahb (from behind)").RT();
-            bahb.Place(500, 430, 280, 332);
+            // Mom, Dad, the table and Bahb's back are one 320x180 pixel-art picture (Looks 24-27, Night 1 = 28)
+            room = PixelStage.Build<PixelStage>(transform, stage, "Room Art", "DiningRoom");
+#if UNITY_EDITOR
+            room.AssignLooks("24_Dinner_D1", "24_Dinner_D1", "25_Dinner_D3", "26_Dinner_D4", "27_Dinner_D5", "28_Dinner_Hallway");
+#endif
 
             box = UI.Panel(stage, new Color(0.96f, 0.95f, 0.92f, 0.95f), "DialogueBox");
             box.RT().Place(240, 24, 800, 120);
@@ -265,22 +260,15 @@ namespace FriendExe
             am.PlayAmbience("amb_clock");
 
             if (nightLabel == null) nightLabel = stage.Find("NightLabel")?.GetComponent<Text>();
-            if (room == null) room = stage.Find("DiningRoom")?.GetComponent<Image>();
-            if (table == null) table = stage.Find("Table")?.GetComponent<Image>();
             if (nightLabel != null) nightLabel.text = "Night " + Night;
-            if (room != null) room.sprite = Art.Get(GameState.DayArt("bg_dining"));
-            if (table != null) table.sprite = Art.Get(GameState.DayArt("fg_dining_table"));
-            mom.GetComponent<Image>().sprite = Art.Get(GameState.DayArt("mom"));
-            dad.GetComponent<Image>().sprite = Art.Get(GameState.DayArt("dad"));
+            room.ShowDay(Night);
+            room.SetFace("mom", GameState.DayArt("mom"));
+            room.SetFace("dad", GameState.DayArt("dad"));
 
             if (Night == 1)
             {
                 // PlayPal can't see dinner yet. Just the dark hall upstairs, and voices.
-                if (room != null) room.sprite = Art.Get("bg_hallway");
-                mom.gameObject.SetActive(false);
-                dad.gameObject.SetActive(false);
-                bahb.gameObject.SetActive(false);
-                if (table != null) table.gameObject.SetActive(false);
+                room.ShowLook(5);
                 if (nightLabel != null) nightLabel.text = "Night 1  -  PlayPal is still running";
                 am.SetMuffled(true, 500f, 0.22f);
             }
@@ -410,16 +398,22 @@ namespace FriendExe
             }
         }
 
-        /// <summary>Mom and Dad breathe exactly in sync. Bahb doesn't.</summary>
+        /// <summary>Mom and Dad breathe exactly in sync. Bahb doesn't. (Whole art pixels: 1 art px = 4 stage px.)</summary>
         IEnumerator Breathe()
         {
-            var bp = bahb.anchoredPosition;
+            RectTransform mom = null, dad = null, bahb = null;
+            Vector2 mp = default, dp = default, bp = default;
             while (true)
             {
-                float s = 1f + Mathf.Sin(Time.time * 1.2f) * 0.008f;
-                mom.localScale = dad.localScale = new Vector3(1f, s, 1f);
-                float shake = Night >= 4 ? 1.2f : 2.5f;
-                bahb.anchoredPosition = bp + new Vector2(0, Mathf.Sin(Time.time * 2.1f + 1.3f) * shake);
+                // the art rig builds its characters/layers on its first refresh
+                if (mom == null && room.Character("mom") != null) { mom = (RectTransform)room.Character("mom").transform; mp = mom.anchoredPosition; }
+                if (dad == null && room.Character("dad") != null) { dad = (RectTransform)room.Character("dad").transform; dp = dad.anchoredPosition; }
+                if (bahb == null && room.Layer("dining_bahb_back") != null) { bahb = room.Layer("dining_bahb_back"); bp = bahb.anchoredPosition; }
+                float s = Mathf.Round(Mathf.Sin(Time.time * 1.2f) * 0.9f);
+                if (mom != null) mom.anchoredPosition = mp + new Vector2(0, s);
+                if (dad != null) dad.anchoredPosition = dp + new Vector2(0, s);
+                float shake = Night >= 4 ? 0.55f : 0.75f;   // was 1.2 / 2.5 stage px
+                if (bahb != null) bahb.anchoredPosition = bp + new Vector2(0, Mathf.Round(Mathf.Sin(Time.time * 2.1f + 1.3f) * shake));
                 yield return null;
             }
         }

@@ -7,6 +7,12 @@
                  "#7E2F1E", "#C24A2C", "#E9774A", "#EE581F", "#F7A25A",
                  "#9639D4", "#C98BEA", "#FFF2DA", "#2E1D18", "#C51C31"]
     },
+    "physical_night": {
+      "label": "Physical world - lights off (title, ending)",
+      "colors": ["#07060A", "#2A2230", "#3A3040", "#120E14", "#1E1820", "#2C2430",
+                 "#2A1418", "#43201F", "#5C3027", "#6B3A26", "#8A5A3A",
+                 "#9639D4", "#C98BEA", "#8C8496", "#050407", "#6E1420"]
+    },
     "digital": {
       "label": "Computer - Windows 95",
       "colors": ["#003C3C", "#008080", "#1C9C9C", "#808080", "#C0C0C0", "#DFDFDF",
