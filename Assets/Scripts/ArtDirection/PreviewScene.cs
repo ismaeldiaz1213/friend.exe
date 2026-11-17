@@ -38,6 +38,8 @@ namespace FriendExe
             public PaletteProfile paletteOverride;
             [Tooltip("Drawn in front of characters")]
             public bool front;
+            [Tooltip("Outline Horror: which rendering style shows this layer. Auto = the same art in both (the outline shader finds its edges).")]
+            public LayerStyle style;
         }
 
         [Serializable]
@@ -51,6 +53,10 @@ namespace FriendExe
             public string expression;
             public bool front;
             public string caption;
+            [Tooltip("Outline Horror: pin this character to a style (boards that show both side by side). Auto = follow the look.")]
+            public StyleOverride style;
+            [Tooltip("Outline Horror: draw a flipped reflection below (a floor-line mirror)")]
+            public bool reflection;
         }
 
         [Serializable]
@@ -72,6 +78,8 @@ namespace FriendExe
         public Color backdrop = Color.black;
         public List<Layer> layers = new List<Layer>();
         public List<Cast> cast = new List<Cast>();
+        [Tooltip("Outline Horror / Hidden Details: environmental Easter eggs and where they may sit")]
+        public List<HiddenPlacement> hidden = new List<HiddenPlacement>();
         [Tooltip("Show captions under cast members (galleries)")]
         public bool captions;
         [Tooltip("Ignore the live face controls and always show each cast member's own state (galleries)")]

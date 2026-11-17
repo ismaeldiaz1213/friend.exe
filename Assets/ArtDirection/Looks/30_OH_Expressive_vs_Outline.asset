@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 686b27310d26c40ecb90948b1b6232b5, type: 3}
+  m_Name: 30_OH_Expressive_vs_Outline
+  m_EditorClassIdentifier: Assembly-CSharp::FriendExe.VisualProfile
+  label: Outline horror - expressive beside outline
+  scene: {fileID: 11400000, guid: f09fa0264781143bcbb91037bed325ad, type: 2}
+  look:
+    palette: {fileID: 0}
+    transitionPalette: {fileID: 0}
+    transition: 0
+    ditherTransition: 0
+    signature: 0
+    influence: 0
+    influenceStrength: 1
+    influenceScope: 0
+    geometry: 0
+    faceOverride: 0
+    faceTarget: all
+    faceState: -1
+    face:
+      expression: 
+      abstraction: 0
+      symmetry: 0
+      borrow: 0
+      blink: 0
+      contamination: 0
+      signature: 0
+      extrasAdd: []
+    framingZoom: 1
+    framingFocus: {x: 0.5, y: 0.5}
+    surveillanceHud: 0
+    camLabel: CAM 2   DINING RM
+    noise: 0
+    colorFidelity: 1
+    chromaBleed: 0
+    pixelDivisor: 1
+    scanlines: 0.1
+    glow: 0.1
+    distortion: 0
+    vignette: 0
+    flicker: 0
+    connection: 0
+    reduceEffects: 0
+    outline:
+      style: 0
+      scope: 0
+      silhouetteOnly: 0
+      thickness: 1
+      perCharacterColors: 1
+      singleColor: {r: 0.8862745, g: 0.6784314, b: 0.44313726, a: 1}
+      innerDetail: 0.6
+      faceKeep: 0
+      crt: 0.3
+      motion: 0
+      day: 1
+      followDay: 1
+      intensity: 1
+      reconstruction: 0
+      repetition: 0
+      identity: 0
+      control: 0
+      shadowMismatch: 0
+      fragmentation: 0
+      shadows: 0
+      screenGlitch: 0
+      eggs: 0
+      eggVisibility: -1
+      eggSeed: 7892
+      secondPlaythrough: 0
+  cast: []
+  notes: 'A normal expressive character beside an outline-only version. Same silhouette,
+    no face: mysterious and distant, not monstrous. Outline page: thickness, silhouette
+    only, interior lines, one colour vs own colour, keep face.'

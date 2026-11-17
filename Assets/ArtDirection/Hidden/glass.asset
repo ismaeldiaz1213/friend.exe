@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e246e4be721648beba181a9f85442de, type: 3}
+  m_Name: glass
+  m_EditorClassIdentifier: Assembly-CSharp::FriendExe.HiddenDetail
+  id: glass
+  meaning: A fourth glass on a table laid for three.
+  sprite: {fileID: 21300000, guid: 81668d492361642a8a5c9c71a98a381d, type: 3}
+  dayArt:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  lighten: 1
+  contrast: 0.16
+  condition: 0
+  firstDay: 1
+  lastDay: 5
+  ordinary: 0

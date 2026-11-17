@@ -16,7 +16,7 @@ Connection dial are artistic experiments, not story beats or day assignments.
 | `Tab` | hide/show the panels (clean screenshots) |
 | `Esc` | the normal pause menu |
 
-The **Look Controls** window has four pages:
+The **Look Controls** window has seven pages (the last three are the Outline Horror / Hidden Details section, key `O` jumps to its presets):
 
 | Page | Pillar | Controls |
 | --- | --- | --- |
@@ -24,6 +24,9 @@ The **Look Controls** window has four pages:
 | Faces | *How much individuality remains?* | Character (all, bahb, playpal, mom, dad, parents, biskit), Override faces, State 1–5 or Custom, Expression, Abstraction, Symmetry, Borrow PlayPal face, Blinking (natural / never / metronome — everyone on metronome blinks together) |
 | Space | *Geometry + Perspective* | Geometry (human → artificial), Framing (integer zoom), Focus X/Y, Surveillance HUD, Video noise, Colour fidelity, Chroma bleed |
 | Screen | Rendering | Pixel resolution (native, ½, ¼), Scanlines, Glow, Lens distortion, Vignette, Flicker (slow), Connection (preview), Reduce effects |
+| Outline | *How much of a person is left?* | Character style (Expressive / Outline), Outline applies to (everything / environment / characters / Bahb / parents), Silhouette only, Edge thickness 1-3, Own colour each, Interior lines, Keep face, Outline CRT texture, Wall shadows, Idle sway (preview) |
+| Anomaly | *What has the copy got slightly wrong?* | Day profile (1-5), Scale by day, Anomaly intensity, then independent toggles: Imperfect copy, Repetition / sync, Identity bleed, Loss of control, Wrong shadows, Fragmentation, Screen glitch (**Day 5 only**) |
+| Hidden | *What can a player miss?* | Easter eggs (Off / Subtle / Visible / Locator), Strength (0 = from the day), Placement seed, Second playthrough |
 
 **Without Play Mode:** select *Scene Controller* in the Hierarchy and edit the **ArtDirector** inspector
 (`scene`, `look`, `cast`). The Game view updates live.
@@ -41,9 +44,78 @@ The **Look Controls** window has four pages:
 | 10 | Characters: exploration states | 5 characters × 5 states, side by side |
 | 11 | Bedroom: four interpretations side by side | |
 | 12–14 | Examples | cheerful colour + uneasy faces; natural faces + artificial room; all channels together |
+| 30–43 | **Outline Horror / Hidden Details** | see the section below (key `O`) |
 
 To add or change one: duplicate an asset in `Looks/` (or *Create → friend.exe → Art Direction → Visual Profile*),
 then **friend.exe → Art Direction → Open Playground** re-collects the list. Presets are sorted by file name.
+
+## Outline Horror / Hidden Details (experimental, playground only)
+
+A second rendering mode beside the cute expressive characters, plus anomalies and hidden details. Nothing here is canon or
+gameplay; production scenes, dialogue, endings and logic are untouched (every new feature is a no-op unless a look opts in).
+The idea: *an intelligence gradually learning to reproduce and control a human world, sometimes showing that its understanding
+is imperfect* - never a computer randomly malfunctioning.
+
+| # | Preset | Shows |
+| --- | --- | --- |
+| 30 | Expressive beside outline | the five characters twice: same silhouettes, no faces, thin coloured edge |
+| 31 | The dinner, Day 1 | the established camera view: normal shadows, hidden details at a few percent |
+| 32 | The dinner, subtly wrong (Day 3) | expressive faces untouched; parents share one shadow shape, sway in step, faint echoes |
+| 33 / 34 | Outline dinner, Day 2 / Day 4 | the room as silhouettes; Day 4: lag, held pose, PlayPal's purple in Bahb's edge, Dad briefly Bahb |
+| 35 | Day 5, corrupted outlines | localized: slipped and missing slices, displaced copies, colour bleeding; a thin screen-glitch accent |
+| 36 | The motifs | floor line, reflections (an earlier pose), shadows; toggle each anomaly alone |
+| 37 | Hidden: design view beside as shipped | every egg at full contrast vs a few percent |
+| 38 | Hidden: where they are | every egg boxed (design view only) |
+| 39-43 | Higher, wider camera | refinement experiment for non-connected dinners (427x240 at 3x): Day 1 / 3 expressive, Day 1 / 4 / 5 outline |
+
+**Rendering.** Outline style is a mode of `PaletteMap.shader` (`_Outline`): solid = any opaque pixel, the 1-3 px inner edge takes the
+outline colour, the inside is near-black, role-*ink* pixels survive as interior lines. Characters keep one colour each (Bahb amber,
+PlayPal purple, parents the same sand - their sameness is the point). Faces are removed in outline style only (`Keep face` brings back
+eyes at 0.34, mouth at 0.67); expressive characters never lose theirs. Environment silhouettes are separate art
+(`outline_dinner_cam_*`, `Tools/graphics/gen_outline.py`), drawn only by layers marked *OutlineOnly*; the expressive art is *ExpressiveOnly*.
+
+**Anomalies** (`OutlineSettings`, `OutlineRig`, `GhostLayer`, `CharacterMotion`). Each is a toggle x Intensity x what the day allows
+(`DayProfile`):
+
+| Channel | What it does |
+| --- | --- |
+| Imperfect copy | rows of a silhouette shift by up to 1-2 art px (almost-right anatomy, slightly wrong object outlines) |
+| Repetition / sync | parents sway in step; near-identical dithered echoes behind them |
+| Identity bleed | PlayPal's colour migrates into Bahb's edge from the head down; Bahb's silhouette briefly becomes the monitor; Dad briefly Bahb |
+| Loss of control | Bahb's outline lags, a copy holds a pose, one moves before he does; movement turns mechanical; reflections show an earlier pose |
+| Wrong shadows | warped shadows; the parents cast the same shape (Mom's) despite different bodies |
+| Fragmentation | Day 5: stepped row corruption + scattered duplicates in PlayPal purple and red |
+| Screen glitch | Day 5 only: `OutlineSettings.Strength` returns 0 on any other day, whatever the toggle says |
+
+| Day | Recon | Repeat | Identity | Control | Shadows | Frag | Glitch | Egg strength |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | - | - | - | - | - | - | - | 0.45 |
+| 2 | .35 | .22 | - | - | .35 | - | - | 0.50 |
+| 3 | .45 | .45 | .30 | .25 | .70 | - | - | 0.60 |
+| 4 | .55 | .35 | .85 | .80 | .80 | - | - | 0.75 |
+| 5 | 1 | 1 | 1 | 1 | 1 | 1 | on | 0.90 |
+
+Day 4 is about identity and control: a purple outline moves before Bahb and he follows, his own outline lags and holds a pose,
+purple creeps down from his hair, his silhouette becomes the monitor for a moment, Dad briefly has Bahb's outline.
+Day 5 is localized: slices of each person's outline slip or go missing, a displaced copy jumps between held positions, someone
+else's colour bleeds out of one side, the parents move as one. The room is never corrupted; the screen glitch is a thin accent.
+
+All motion is whole art pixels; pulses step 4 times and take seconds; glitch bands re-roll at most 2.5 x a second; **Reduce effects** halves
+motion/fragmentation and caps glitch/noise. Idle sway is a preview device (`CharacterMotion`) so lag and sync can be seen; it is not a game mechanic.
+
+**Hidden details** (`HiddenDetail` assets in `Hidden/`, placements in each `PreviewScene.hidden`). A white sprite whose alpha is its tone, tinted
+black or white at ~10-22% x the day's strength (x 0.07 in outline scenes, where a tint on near-black reads far louder in linear colour space).
+No pop-ups, no text, no achievements. Placement is deterministic: the seed picks one of an egg's anchors (FNV hash of seed + id).
+`Subtle` is what a player would get; `Visible` / `Locator` are design views only. Placed set (only meaningful ones, so the rest
+of the room stays ordinary): a fourth person in the family photo, the smile motif twice in the wallpaper (expressive only), the night
+window's reflection with a monitor where Bahb's head should be, a napkin shaped like notes.txt, a fourth glass at a table for three,
+`78920819` (hem / sideboard). Alternates kept in `Hidden/`, not placed: Bahb's drawing (wobbly, tidy, ruled by day), a *FAMILY D:*
+calendar, a figure outside the window (zoomed in only), a vase that moves along the sideboard each day. To add one: a sprite in `Tools/graphics/gen_outline.py`, an asset via
+*Create > friend.exe > Art Direction > Hidden Detail*, a `HiddenPlacement` in a scene.
+
+**Regenerate / reset.** `.venv/bin/python Tools/graphics/gen_outline.py [--preview DIR]`, then **friend.exe > Art Direction > Import Art**
+(create-if-missing); **Reset Outline Horror Examples** rebuilds just presets 30-38, their scenes and the eggs.
+Review boards: `Temp/Captures/outline_horror/` (refinement before/after: `refine/`) (`OutlineHorrorCapture.Shot` can pin the preview clock, so lag is capturable in Edit Mode).
 
 ## Production Desktop (migrated)
 

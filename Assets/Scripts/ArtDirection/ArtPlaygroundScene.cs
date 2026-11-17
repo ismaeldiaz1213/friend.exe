@@ -26,7 +26,7 @@ namespace FriendExe
             public Spec(int p, string k, string l, Kind kd) { page = p; key = k; label = l; kind = kd; }
         }
 
-        static readonly string[] PageNames = { "Colour", "Faces", "Space", "Screen" };
+        static readonly string[] PageNames = { "Colour", "Faces", "Space", "Screen", "Outline", "Anomaly", "Hidden" };
 
         static readonly Spec[] Specs =
         {
@@ -66,6 +66,34 @@ namespace FriendExe
             new Spec(3, "flicker", "Flicker (slow)", Kind.Slider),
             new Spec(3, "connection", "Connection (preview)", Kind.Slider),
             new Spec(3, "reduce", "Reduce effects", Kind.Toggle),
+
+            // ---- Outline Horror / Hidden Details (experimental; nothing here is canon)
+            new Spec(4, "ostyle", "Character style", Kind.Cycle),
+            new Spec(4, "oscope", "Outline applies to", Kind.Cycle),
+            new Spec(4, "silhouette", "Silhouette only", Kind.Toggle),
+            new Spec(4, "thick", "Edge thickness", Kind.Cycle),
+            new Spec(4, "ocolors", "Own colour each", Kind.Toggle),
+            new Spec(4, "inner", "Interior lines", Kind.Slider),
+            new Spec(4, "faceKeep", "Keep face (0 none)", Kind.Slider),
+            new Spec(4, "crt", "Outline CRT texture", Kind.Slider),
+            new Spec(4, "shadows", "Wall shadows", Kind.Toggle),
+            new Spec(4, "motion", "Idle sway (preview)", Kind.Toggle),
+
+            new Spec(5, "day", "Day profile", Kind.Cycle),
+            new Spec(5, "follow", "Scale by day", Kind.Toggle),
+            new Spec(5, "intensity", "Anomaly intensity", Kind.Slider),
+            new Spec(5, "recon", "Imperfect copy", Kind.Toggle),
+            new Spec(5, "repeat", "Repetition / sync", Kind.Toggle),
+            new Spec(5, "ident", "Identity bleed", Kind.Toggle),
+            new Spec(5, "control", "Loss of control", Kind.Toggle),
+            new Spec(5, "shmis", "Wrong shadows", Kind.Toggle),
+            new Spec(5, "frag", "Fragmentation", Kind.Toggle),
+            new Spec(5, "glitch", "Screen glitch (Day 5)", Kind.Toggle),
+
+            new Spec(6, "eggs", "Easter eggs", Kind.Cycle),
+            new Spec(6, "eggVis", "Strength (0 = day)", Kind.Slider),
+            new Spec(6, "seed", "Placement seed", Kind.Cycle),
+            new Spec(6, "second", "Second playthrough", Kind.Toggle),
         };
 
         static readonly string[] Targets = { "all", "bahb", "playpal", "mom", "dad", "parents", "biskit" };
@@ -126,7 +154,7 @@ namespace FriendExe
             var camT = HudText(hud, "CAM 2   DINING RM", 36, 26, TextAnchor.UpperLeft, "Camera");
             var timeT = HudText(hud, "18:42:07", 36, 640, TextAnchor.UpperLeft, "Time");
             var recT = HudText(hud, "● REC", 1100, 26, TextAnchor.UpperRight, "Rec");
-            recT.color = new Color(1f, 0.25f, 0.25f, 0.95f);
+            recT.color = new Color(1f, 0.3f, 0.3f, 0.75f);
             HudText(hud, "SP  ▶", 1100, 640, TextAnchor.UpperRight, "Tape");
             var caps = UI.Node(stage, "Captions");
             caps.Fill();
@@ -142,16 +170,16 @@ namespace FriendExe
 
             // ---- control panel
             var win = UI.Window(stage, "Look Controls", out var body, Art.Get("icon_computer"));
-            win.Place(900, 278, 368, 430);
+            win.Place(900, 176, 368, 536);
             panel = win.gameObject;
             tabs = new Button[PageNames.Length];
             pages = new GameObject[PageNames.Length];
             for (int p = 0; p < PageNames.Length; p++)
             {
                 tabs[p] = UI.Button(body, PageNames[p], null, 13, FontStyle.Normal, "Tab " + PageNames[p]);
-                tabs[p].RT().Place(4 + p * 86, 2, 82, 24);
+                tabs[p].RT().Place(4 + (p % 4) * 86, 2 + (p / 4) * 26, 82, 24);
                 var pg = UI.Node(body, "Page " + PageNames[p]);
-                pg.Place(0, 30, 352, 306);
+                pg.Place(0, 58, 352, 350);
                 pages[p] = pg.gameObject;
             }
             keys.Clear(); sliders.Clear(); values.Clear(); lefts.Clear(); rights.Clear(); toggles.Clear();
@@ -192,10 +220,10 @@ namespace FriendExe
                 sliders.Add(sl); values.Add(val); lefts.Add(l); rights.Add(r); toggles.Add(tg);
             }
             resetButton = UI.Button(body, "Reset look", null, 13, FontStyle.Normal, "Reset");
-            resetButton.RT().Place(4, 346, 110, 28);
+            resetButton.RT().Place(4, 412, 110, 28);
             hideButton = UI.Button(body, "Hide  [Tab]", null, 13, FontStyle.Normal, "Hide");
-            hideButton.RT().Place(118, 346, 110, 28);
-            hint = UI.Label(stage, "Tab: panels   ← →: presets", 12, new Color(1, 1, 1, 0.6f), TextAnchor.LowerRight, null, FontStyle.Normal, "Hint");
+            hideButton.RT().Place(118, 412, 110, 28);
+            hint = UI.Label(stage, "Tab: panels   ← →: presets   O: outline horror", 12, new Color(1, 1, 1, 0.6f), TextAnchor.LowerRight, null, FontStyle.Normal, "Hint");
             hint.RT().Place(900, 700, 368, 18);
             for (int p = 1; p < pages.Length; p++) pages[p].SetActive(false);
 
@@ -219,7 +247,8 @@ namespace FriendExe
 
         static Text HudText(Transform parent, string s, float x, float y, TextAnchor a, string n)
         {
-            var t = UI.Label(parent, s, 22, new Color(1, 1, 1, 0.88f), a, Fonts.Mono, FontStyle.Normal, n);
+            // restrained, like a 90s home camera's character generator: small, dim, out of the way
+            var t = UI.Label(parent, s, 18, new Color(1, 1, 1, 0.72f), a, Fonts.Mono, FontStyle.Normal, n);
             t.RT().Place(a == TextAnchor.UpperRight ? x - 300 : x, y, 300, 30);
             var sh = t.gameObject.AddComponent<Shadow>();
             sh.effectColor = new Color(0, 0, 0, 0.85f);
@@ -271,6 +300,11 @@ namespace FriendExe
             for (int i = 0; i < 10; i++)
                 if (Inp.Pressed(Key.Digit1 + i))   // Digit1..Digit9, then Digit0
                     director.LoadPreset(i);
+            if (Inp.Pressed(Key.O))                // jump to the Outline Horror / Hidden Details section
+            {
+                int k = director.presets.FindIndex(p => p != null && p.name.StartsWith("30_"));
+                if (k >= 0) director.LoadPreset(k);
+            }
         }
 
         public void SetPanels(bool on)
@@ -280,7 +314,7 @@ namespace FriendExe
             hint.enabled = on;
         }
 
-        void ShowPage(int p)
+        public void ShowPage(int p)
         {
             for (int i = 0; i < pages.Length; i++)
             {
@@ -314,6 +348,11 @@ namespace FriendExe
                 case "vignette": return L.vignette;
                 case "flicker": return L.flicker;
                 case "connection": return L.connection;
+                case "inner": return L.outline.innerDetail;
+                case "faceKeep": return L.outline.faceKeep;
+                case "crt": return L.outline.crt;
+                case "intensity": return L.outline.intensity;
+                case "eggVis": return Mathf.Max(0f, L.outline.eggVisibility);
             }
             return 0;
         }
@@ -339,6 +378,11 @@ namespace FriendExe
                 case "vignette": L.vignette = v; break;
                 case "flicker": L.flicker = v; break;
                 case "connection": L.connection = v; break;
+                case "inner": L.outline.innerDetail = v; break;
+                case "faceKeep": L.outline.faceKeep = v; break;
+                case "crt": L.outline.crt = v; break;
+                case "intensity": L.outline.intensity = v; break;
+                case "eggVis": L.outline.eggVisibility = v < 0.01f ? -1f : v; break;
             }
             director.MarkDirty();
         }
@@ -391,6 +435,19 @@ namespace FriendExe
                 case "symmetry": return L.face.symmetry && L.faceOverride && L.faceState < 0;
                 case "hud": return L.surveillanceHud;
                 case "reduce": return L.reduceEffects;
+                case "silhouette": return L.outline.silhouetteOnly;
+                case "ocolors": return L.outline.perCharacterColors;
+                case "shadows": return L.outline.shadows;
+                case "motion": return L.outline.motion;
+                case "follow": return L.outline.followDay;
+                case "recon": return L.outline.reconstruction;
+                case "repeat": return L.outline.repetition;
+                case "ident": return L.outline.identity;
+                case "control": return L.outline.control;
+                case "shmis": return L.outline.shadowMismatch;
+                case "frag": return L.outline.fragmentation;
+                case "glitch": return L.outline.screenGlitch;
+                case "second": return L.outline.secondPlaythrough;
             }
             return false;
         }
@@ -404,6 +461,19 @@ namespace FriendExe
                 case "symmetry": FaceEdit(f => f.symmetry = v); break;
                 case "hud": L.surveillanceHud = v; break;
                 case "reduce": L.reduceEffects = v; break;
+                case "silhouette": L.outline.silhouetteOnly = v; break;
+                case "ocolors": L.outline.perCharacterColors = v; break;
+                case "shadows": L.outline.shadows = v; break;
+                case "motion": L.outline.motion = v; break;
+                case "follow": L.outline.followDay = v; break;
+                case "recon": L.outline.reconstruction = v; break;
+                case "repeat": L.outline.repetition = v; break;
+                case "ident": L.outline.identity = v; break;
+                case "control": L.outline.control = v; break;
+                case "shmis": L.outline.shadowMismatch = v; break;
+                case "frag": L.outline.fragmentation = v; break;
+                case "glitch": L.outline.screenGlitch = v; break;
+                case "second": L.outline.secondPlaythrough = v; break;
             }
             director.MarkDirty();
         }
@@ -468,6 +538,15 @@ namespace FriendExe
                     break;
                 }
                 case "zoom": L.framingZoom = (L.framingZoom - 1 + dir + 4) % 4 + 1; break;
+                case "ostyle": L.outline.style = L.outline.style == RenderStyle.Expressive ? RenderStyle.Outline : RenderStyle.Expressive; break;
+                case "oscope": L.outline.scope = (InfluenceScope)(((int)L.outline.scope + dir + 5) % 5); break;
+                case "thick": L.outline.thickness = (L.outline.thickness - 1 + dir + 3) % 3 + 1; break;
+                case "day":
+                    L.outline.day = (L.outline.day - 1 + dir + 5) % 5 + 1;
+                    DayProfile.Defaults(L.outline, L.outline.day);   // each day starts from what it normally allows; toggle freely after
+                    break;
+                case "eggs": L.outline.eggs = (EggView)(((int)L.outline.eggs + dir + 4) % 4); break;
+                case "seed": L.outline.eggSeed += dir; break;
                 case "res":
                 {
                     int[] opts = { 1, 2, 4 };
@@ -499,6 +578,12 @@ namespace FriendExe
                 case "blink": return CurrentFace().blink.ToString();
                 case "zoom": return L.framingZoom + "x" + (L.framingZoom == 1 ? " (wide)" : L.framingZoom == 2 ? " (medium)" : " (close)");
                 case "res": return L.pixelDivisor == 1 ? "Native" : L.pixelDivisor == 2 ? "1/2" : "1/4";
+                case "ostyle": return L.outline.style.ToString();
+                case "oscope": return L.outline.scope.ToString();
+                case "thick": return L.outline.thickness + " px";
+                case "day": return "Day " + L.outline.day + (L.outline.followDay ? "" : " (full)");
+                case "eggs": return L.outline.eggs.ToString();
+                case "seed": return L.outline.eggSeed.ToString();
             }
             return "";
         }

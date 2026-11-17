@@ -26,6 +26,8 @@ namespace FriendExe
         bool closed;
         float nextBlink = -1f, blinkEnd;
         List<string> current = new List<string>();
+        OutlineParams outlineP = OutlineParams.Off;
+        float faceKeep;
 
         public string Id => design != null ? design.id : "";
 
@@ -58,6 +60,19 @@ namespace FriendExe
             Apply();
         }
 
+        /// <summary>
+        /// Outline style: a dark silhouette with a thin coloured edge. Faces vanish unless `keep` allows them
+        /// (0.34 = eyes as edge-coloured marks, 0.67 = mouth too). Pass OutlineParams.Off to return to the expressive character.
+        /// </summary>
+        public void SetOutline(OutlineParams p, float keep)
+        {
+            outlineP = p;
+            faceKeep = keep;
+            Apply();
+        }
+
+        public bool IsOutline => outlineP.mode > 0;
+
         public void SetFace(FaceParams f)
         {
             face = f;
@@ -85,13 +100,22 @@ namespace FriendExe
             if (design == null || body == null) return;
             current = design.Resolve(face, closed);
             body.Set(palA, palB, transition, palC, contamination);
+            body.SetOutline(outlineP);
             for (int i = 0; i < layers.Count; i++)
             {
                 var img = (Image)layers[i].Graphic;
                 bool on = i < current.Count;
+                if (on && outlineP.mode > 0)
+                {
+                    string n = current[i];
+                    on = (n.StartsWith("eyes_") && faceKeep >= 0.34f) || (n.StartsWith("mouth_") && faceKeep >= 0.67f);
+                }
                 img.enabled = on;
                 if (!on) continue;
                 img.sprite = design.Get(current[i]);
+                var fp = outlineP;
+                if (fp.mode > 0) fp.mode = 2;
+                layers[i].SetOutline(fp);
                 bool mirror = face.symmetry && !current[i].StartsWith("extra_");
                 layers[i].Set(palA, palB, transition, palC, contamination, 1f, mirror);
             }

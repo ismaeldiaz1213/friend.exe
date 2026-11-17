@@ -72,7 +72,15 @@ namespace FriendExe
         [Tooltip("Accessibility: caps noise, flicker, distortion and the Connection ghost")]
         public bool reduceEffects;
 
-        public LookSettings Clone() => (LookSettings)MemberwiseClone();
+        [Header("Outline Horror / Hidden Details")]
+        public OutlineSettings outline = new OutlineSettings();
+
+        public LookSettings Clone()
+        {
+            var c = (LookSettings)MemberwiseClone();
+            c.outline = outline != null ? outline.Clone() : new OutlineSettings();
+            return c;
+        }
     }
 
     /// <summary>A saved look for a preview scene - the presets the playground cycles through.</summary>

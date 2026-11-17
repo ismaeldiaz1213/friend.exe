@@ -103,6 +103,7 @@ namespace FriendExe.EditorTools
             CreateSceneDefs();
             CreateLooks();
             AssetDatabase.SaveAssets();
+            OutlineHorrorSetup.Create();     // Outline Horror / Hidden Details section (presets 30-38); create-if-missing
             Debug.Log("[friend.exe] Art direction assets imported.");
         }
 
