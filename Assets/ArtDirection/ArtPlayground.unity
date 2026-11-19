@@ -1379,7 +1379,7 @@ RectTransform:
   m_Father: {fileID: 37812579}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -4334,7 +4334,7 @@ RectTransform:
   m_Father: {fileID: 194270706}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -4929,7 +4929,7 @@ RectTransform:
   m_Father: {fileID: 429648836}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -9715,17 +9715,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FriendExe.ScreenEffect
   shader: {fileID: 4800000, guid: 75885a4f1ed1f4fce9727cabb654394f, type: 3}
-  artSize: {x: 320, y: 180}
-  scanlines: 0
+  artSize: {x: 427, y: 240}
+  scanlines: 0.4
   glow: 0
-  distortion: 0
-  vignette: 0
+  distortion: 0.22
+  vignette: 0.3
   flicker: 0
-  noise: 0
-  chromaBleed: 0
+  noise: 0.3
+  chromaBleed: 0.25
   connection: 0
   glitch: 0
-  colorFidelity: 1
+  colorFidelity: 0.6
   palColor: {r: 0.5882353, g: 0.22352941, b: 0.83137256, a: 1}
   humanColor: {r: 0.93333334, g: 0.34509805, b: 0.12156863, a: 1}
 --- !u!114 &562500417
@@ -10115,11 +10115,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 932123555}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_SizeDelta: {x: 427, y: 240}
+  m_Pivot: {x: 0, y: 1}
 --- !u!1 &609068158
 GameObject:
   m_ObjectHideFlags: 0
@@ -13921,7 +13921,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &836687711
 RectTransform:
   m_ObjectHideFlags: 0
@@ -14154,7 +14154,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &844527047
 RectTransform:
   m_ObjectHideFlags: 0
@@ -27673,14 +27673,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: cb9cb05593e9f49fb9c2ca7297c696d0, type: 2}
   - {fileID: 11400000, guid: 8cfe6cb457d674d018696ec2f8281351, type: 2}
   - {fileID: 11400000, guid: 8d3f0880080174bb8bfb2873729e4e25, type: 2}
-  presetIndex: 30
+  presetIndex: 38
   environmentPalettes:
   - {fileID: 11400000, guid: 61edd738cedf34a42afce1f7945208df, type: 2}
   - {fileID: 11400000, guid: 7f833f8fac0d44a39bc7a1ea2ab07eab, type: 2}
   - {fileID: 11400000, guid: 5e788957904a24d9886a12c29952de4f, type: 2}
   - {fileID: 11400000, guid: 1c4cb079ed16c466c92fbf00dfc88275, type: 2}
   - {fileID: 11400000, guid: e0df812e964014d3ba1873c78b0d923f, type: 2}
-  scene: {fileID: 11400000, guid: 8f618ffcd7e834392a731aeac7745753, type: 2}
+  scene: {fileID: 11400000, guid: f8b880ea7af7d422ca3b3a9379f1acc1, type: 2}
   look:
     palette: {fileID: 0}
     transitionPalette: {fileID: 0}
@@ -27713,7 +27713,7 @@ MonoBehaviour:
     pixelDivisor: 1
     scanlines: 0.4
     glow: 0
-    distortion: 0.3
+    distortion: 0.22
     vignette: 0.3
     flicker: 0
     connection: 0
@@ -27729,6 +27729,7 @@ MonoBehaviour:
       faceKeep: 0
       crt: 0.4
       motion: 0
+      sway: 2.5
       day: 1
       followDay: 1
       intensity: 1
@@ -27740,7 +27741,7 @@ MonoBehaviour:
       fragmentation: 0
       shadows: 1
       screenGlitch: 0
-      eggs: 2
+      eggs: 3
       eggVisibility: -1
       eggSeed: 7892
       secondPlaythrough: 0
@@ -28643,7 +28644,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1816278139}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
@@ -32900,7 +32901,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2090049395
 RectTransform:
   m_ObjectHideFlags: 0

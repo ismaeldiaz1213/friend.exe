@@ -123,7 +123,7 @@ namespace FriendExe
         {
             NewGame();
             Day = Mathf.Clamp(day, 1, Days);
-            Tokens = 99;
+            Tokens = 0;
             Connected = true;
             Forced = Day >= Days;
             if (allGamesDone)
