@@ -252,3 +252,20 @@ These are artistic possibilities, not finalized narrative events. Keep facial va
 ## 10. Platforms
 
 Keep runtime code platform-neutral: no hardcoded Windows paths or OS fonts. Windows is the documented development environment; Linux must remain playable. Linux builds require the **Linux Build Support (Mono)** module. See README → “Playing on Linux”.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues in ismaeldiaz1213/friend.exe.
+See docs/agents/issue-tracker.md.
+
+### Triage labels
+
+Use the five default triage labels.
+See docs/agents/triage-labels.md.
+
+### Domain docs
+
+Single-context glossary and ADRs.
+See docs/agents/domain.md.
