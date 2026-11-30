@@ -211,7 +211,7 @@ namespace FriendExe
                 card.gameObject.SetActive(false);
 
                 bool correct = c.Good < 0 || (c.Good == 1) == (d > 0);
-                if (correct) { score++; Award(1); AudioManager.Play("correct", 0.6f); }
+                if (correct) { score++; AudioManager.Play("correct", 0.6f); }
                 else AudioManager.Play("wrong", 0.6f);
 
                 Off();

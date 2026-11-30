@@ -36,6 +36,16 @@ namespace FriendExe
             set { PlayerPrefs.SetInt("set_scanlines", value ? 1 : 0); Apply(); }
         }
 
+        /// <summary>
+        /// Calmer screen effects: no flicker or shaking. The meaning stays (a corrupted label is shown, steadily,
+        /// instead of flickering), so nothing the player needs to understand is lost.
+        /// </summary>
+        public static bool ReducedEffects
+        {
+            get => PlayerPrefs.GetInt("set_reduced_fx", 0) == 1;
+            set { PlayerPrefs.SetInt("set_reduced_fx", value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+
         public static bool Fullscreen
         {
             get => Screen.fullScreen;

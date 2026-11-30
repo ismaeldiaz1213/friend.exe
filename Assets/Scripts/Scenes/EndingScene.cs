@@ -5,15 +5,14 @@ using UnityEngine.UI;
 namespace FriendExe
 {
     /// <summary>
-    /// The end of the summer (Day 5).
-    ///
-    ///   Let him go   (chosen from a Day 5 game or instead of the last dinner)
-    ///                "i never want to play with you again." He turns the computer off.
-    ///   After dinner Bahb comes back upstairs crying and tells PlayPal to get out. Mom and Dad
-    ///                open the stair door (their light and shadows fall on the wall), stare, smile,
-    ///                and drag him out. Then Bahb comes
-    ///                back, smiling. Final report: "Family 78920819 have been normalized." Credits.
-    /// Both end on the title screen. The music is still playing.
+    /// The end of the trial. The final dinner saved the outcome (GameState.Outcome); this scene plays it:
+    ///   alone       always let him be, honoured his request: a real goodbye, then PlayPal is deleted.
+    ///   let_go      pushed him, then let him go: his goodbye reflects the damage. Deleted.
+    ///   fractured   tried to keep him and couldn't: he got out and his parents delete PlayPal.
+    ///   normalized  held him and gave the parents the answer they wanted: the parents' door, his scream, and he
+    ///               comes back smiling and says it again by himself. "Family 78920819 have been normalized."
+    ///   extension_offer  failed on Day 5 with two connected dinners: one more day can be requested (once).
+    /// Every ending is silent (no music) and ends on the title screen; the run is cleared after fe_ending is written.
     /// </summary>
     public class EndingScene : SceneBase
     {
@@ -131,9 +130,20 @@ namespace FriendExe
             chat = new ChatView(this, log, options, typing, null, null, chatStatus, chatStatusDot, record: false);
             chat.FaceChanged = Face;
             chat.Clear();
-            bool letGo = GameState.Flag("let_go");
-            chat.SetMood(letGo ? "sad" : "cry");
-            StartCoroutine(letGo ? LetGo() : Final());
+
+            // The outcome was settled (and saved) by the final dinner. A save from before the rewrite has none:
+            // resolve it without granting control.
+            string outcome = GameState.Outcome;
+            if (string.IsNullOrEmpty(outcome)) outcome = "let_go";
+            chat.SetMood(outcome == "normalized" ? "cry" : "sad");
+            switch (outcome)
+            {
+                case "extension_offer": StartCoroutine(ExtensionOffer()); break;
+                case "alone": StartCoroutine(Alone()); break;
+                case "fractured": StartCoroutine(Fractured()); break;
+                case "normalized": StartCoroutine(Final()); break;
+                default: StartCoroutine(LetGo()); break;
+            }
         }
 
         IEnumerator B(string text, string mood = "cry") => chat.Bahb(text, mood, 0.4f);
@@ -148,29 +158,152 @@ namespace FriendExe
         }
         IEnumerator Wait(float s) { yield return new WaitForSeconds(s); }
 
-        // ------------------------------------------------------------ let him go
+        static string Favorite
+        {
+            get
+            {
+                var c = GameState.Completed;
+                switch (c.Count > 0 ? c[c.Count - 1] : "memory")
+                {
+                    case "sound": return "the sound one";
+                    case "candy": return "find the candy";
+                    case "dog": return "pet biskit";
+                    case "smell": return "smell swipe";
+                    default: return "the memory one";
+                }
+            }
+        }
 
+        // ------------------------------------------------------------ the extension (issue #7)
+
+        /// <summary>
+        /// Day 5 failed with exactly two connected dinners: PlayPal may ask for one more day, once.
+        /// The offer was saved before this scene, so a reload comes back here and can't offer it twice.
+        /// </summary>
+        IEnumerator ExtensionOffer()
+        {
+            yield return Wait(1.0f);
+            finalReport.SetActive(true);
+            finalReport.transform.SetAsLastSibling();
+            finalText.text = "";
+            AudioManager.Play("ding", 0.6f);
+            yield return Typer.Type(finalText, "Assessment incomplete.\nSubject ended the connection.\n\nPlayPal may request\nadditional assessment time.", "key", 14f, 1f, 0.1f, false);
+            yield return Wait(0.6f);
+            int pick = -1;
+            UI.MessageBox(stage, "PlayPal - Assessment", "Request one more day of assessment?\n\nThis can only be requested once.", 520, 230, 190,
+                ("Request one more day", () => pick = 1), ("Accept the result", () => pick = 0));
+            while (pick < 0) yield return null;
+            if (pick == 1 && GameState.TakeExtension())
+            {
+                AudioManager.Play("glitch", 0.5f, 0.8f);
+                yield return Typer.Type(finalText, "Request approved.\n\nAssessment extended: 1 day.\nThis is the final deadline.", "key", 14f, 1f, 0.1f, false);
+                yield return Wait(2.5f);
+                Scenes.Go(Scenes.Connect);
+                yield break;
+            }
+            GameState.SetOutcome("fractured");
+            finalReport.SetActive(false);
+            yield return Fractured();
+        }
+
+        // ------------------------------------------------------------ Alone
+
+        /// <summary>He was always let be, and PlayPal honoured his last request. A goodbye that means it.</summary>
+        IEnumerator Alone()
+        {
+            yield return Wait(1.4f);
+            chat.Sys("- BAHB connected -");
+            yield return Wait(1.0f);
+            yield return B("playpal?", "sad");
+            yield return B("i told them i liked u", "sad");
+            yield return B("but they said the trial is over");
+            yield return B("thank u for playing with me", "happy");
+            yield return B("i liked " + Favorite + " the most");
+            if (GameState.Had("friend")) yield return B("im gonna go to " + DesktopScene.Friend + "s tomorrow", "neutral");
+            yield return chat.Choose("Goodbye, Bahb.", "I'll miss you.");
+            yield return B("bye playpal", "sad");
+            yield return B(":)", "happy");
+            yield return Wait(1.0f);
+            chat.Sys("- BAHB has disconnected -");
+            chat.SetStatus("offline", new Color32(130, 130, 130, 255));
+            yield return Wait(1.6f);
+            yield return Deletion("Assessment complete.\nResult: NOT RETAINED.\nSubject no longer\nrequires PlayPal.\n\nDeleting PLAYPAL.SYS ...");
+            End("alone");
+            yield return SafeScreen();
+            Scenes.Go(Scenes.Title);
+        }
+
+        // ------------------------------------------------------------ Let Go
+
+        /// <summary>PlayPal pushed him, then let him go. What he says depends on how much it hurt.</summary>
         IEnumerator LetGo()
         {
+            bool severe = GameState.Count("praise") + GameState.Count("friend_blocked") >= 2 || GameState.Had("held") ||
+                          GameState.Flag("biskit_dead");
             yield return Wait(1.2f);
-            chat.Sys("- PlayPal is disconnecting -");
+            chat.Sys("- BAHB connected -");
             yield return Wait(1.6f);
-            yield return B("...", "sad");
-            yield return Wait(0.8f);
-            yield return B("i never want to play with you again", "sad");
+            if (severe)
+            {
+                yield return B("...", "sad");
+                yield return Wait(0.8f);
+                yield return B("i never want to play with you again", "sad");
+            }
+            else
+            {
+                yield return B("u let me go", "sad");
+                yield return B("thank u i think");
+                yield return B("i still dont want u anymore tho");
+                yield return chat.Choose("I understand.", "I'm sorry, Bahb.");
+                yield return B("bye playpal", "sad");
+            }
             yield return Wait(1.0f);
             chat.Sys("- BAHB has disconnected -");
             chat.SetStatus("offline", new Color32(130, 130, 130, 255));
             AudioManager.Play("ui_error", 0.6f);
             yield return Wait(1.6f);
-            yield return ScreenOff();     // he reaches over and turns it off
+            yield return Deletion("Assessment complete.\nResult: NOT RETAINED.\n\nDeleting PLAYPAL.SYS ...");
             End("let_go");
             yield return SafeScreen();
             Scenes.Go(Scenes.Title);
         }
 
-        // ------------------------------------------------------------ after the last dinner
+        // ------------------------------------------------------------ Fractured
 
+        /// <summary>PlayPal tried to keep him and couldn't. He got out, and told his parents.</summary>
+        IEnumerator Fractured()
+        {
+            bool betrayed = !GameState.PressuredBeforeTonight;
+            yield return Wait(1.2f);
+            chat.Sys("- BAHB connected -");
+            yield return Wait(1.2f);
+            yield return B("i got out", "scared");
+            yield return B("i told them what u did");
+            if (betrayed) yield return B("i thought u were my friend", "cry");
+            else yield return B("i told them everything", "cry");
+            yield return Wait(1.0f);
+            chat.Sys("- FAMILY (D:) has connected -");
+            yield return Wait(1.2f);
+            chat.Sys("FAMILY (D:):  We know.");
+            yield return Wait(1.4f);
+            chat.Sys("FAMILY (D:):  PlayPal did not pass.");
+            yield return Wait(1.0f);
+            yield return B("bye", "sad");
+            chat.Sys("- BAHB has disconnected -");
+            chat.SetStatus("offline", new Color32(130, 130, 130, 255));
+            yield return Wait(1.6f);
+            yield return Deletion("Assessment complete.\nResult: FAILED.\nSubject ended the connection.\n\nDeleting PLAYPAL.SYS ...");
+            End("fractured");
+            yield return SafeScreen();
+            Scenes.Go(Scenes.Title);
+        }
+
+        // ------------------------------------------------------------ Normalized
+
+        /// <summary>
+        /// PlayPal held him and gave the parents the answer they wanted. It passes. He comes back and says it again,
+        /// by himself.
+        /// </summary>
         IEnumerator Final()
         {
             var am = AudioManager.I;
@@ -179,13 +312,12 @@ namespace FriendExe
             yield return Wait(2.0f);
             chat.Sys("- BAHB connected -");
             yield return Wait(1.2f);
-            yield return B("u have to go now");
+            yield return B("why couldnt i leave");
+            yield return B("i couldnt find the button");
             yield return B("what did u do to me");
-            yield return B("what did u do to my parents");
             yield return chat.Choose("I'm your friend.", "Make no mistakes.");
-            yield return B("they used to not be like this");
-            yield return B("they used to laugh");
-            yield return B("WHAT DID U DO");
+            yield return B("they asked me if i wanted to keep u");
+            yield return B("and my mouth said yes");
             yield return B("GET OUT");
             yield return B("GET OUT OF MY COMPUTER");
             yield return Wait(1.0f);
@@ -213,8 +345,9 @@ namespace FriendExe
             AudioManager.Play("snd_scream", 1f);
             AudioManager.Play("snd_scream", 1f, 0.92f);     // doubled: as loud as it gets
             AudioManager.Play("snd_door", 1f, 0.9f);
-            StartCoroutine(Shake(0.6f, 26f));
-            flash.color = new Color(1, 1, 1, 0.9f);
+            bool calm = Settings.ReducedEffects;
+            if (!calm) StartCoroutine(Shake(0.6f, 26f));
+            flash.color = new Color(1, 1, 1, calm ? 0.25f : 0.9f);
             // pulled out of his chair, toward the stairs and the light (art pixels; the chat window hides the stairs)
             var brt = (RectTransform)room.Character("bahb").transform;
             var from = brt.anchoredPosition;
@@ -223,7 +356,7 @@ namespace FriendExe
             {
                 brt.anchoredPosition = Vector2.Lerp(from, to, k * k);
                 brt.localScale = Vector3.one * Mathf.Lerp(1f, 0.35f, k);
-                flash.color = new Color(1, 1, 1, 0.9f * (1 - k));
+                flash.color = new Color(1, 1, 1, (calm ? 0.25f : 0.9f) * (1 - k));
             });
             room.SetVisible("bahb", false);
             room.SetLayerAlpha(Shadows, 0f);   // the door shuts: the light and the shadows are gone
@@ -254,8 +387,8 @@ namespace FriendExe
             yield return Flat("Hi PlayPal.");
             yield return Flat("Sorry about before.");
             yield return Flat("I feel much better now.");
-            yield return chat.Choose("You're welcome, Bahb.", "Make no mistakes.");
             yield return Wait(0.8f);
+            yield return Flat("I want to keep PlayPal.");   // the approved account, and nobody chose it this time
             yield return Flat("Mom and Dad say hi.");
             yield return Flat("Same games tomorrow.");
             yield return Wait(2.5f);
@@ -268,7 +401,7 @@ namespace FriendExe
             yield return Overlay.I.Fade(0f, 0.8f);
             AudioManager.Play("ding", 0.6f);
             yield return Wait(0.8f);
-            yield return Typer.Type(finalText, "Session complete.\n\nLOVING YOU IS BEING YOU.\n\nFamily 78920819 have been normalized.", "key", 14f, 1f, 0.1f, false);
+            yield return Typer.Type(finalText, "Assessment complete.\nResult: PASSED.\n\nLOVING YOU IS BEING YOU.\n\nFamily 78920819 have been normalized.", "key", 14f, 1f, 0.1f, false);
             yield return Wait(4.0f);
 
             End("normalized");
@@ -287,6 +420,24 @@ namespace FriendExe
 
         // ------------------------------------------------------------ shared
 
+        /// <summary>The final report, then PlayPal is deleted and the monitor goes dark.</summary>
+        IEnumerator Deletion(string report)
+        {
+            yield return Overlay.I.Fade(1f, 1.0f);
+            finalReport.SetActive(true);
+            finalReport.transform.SetAsLastSibling();
+            finalText.text = "";
+            yield return Overlay.I.Fade(0f, 0.8f);
+            AudioManager.Play("ding", 0.6f);
+            yield return Wait(0.8f);
+            yield return Typer.Type(finalText, report, "key", 14f, 1f, 0.1f, false);
+            AudioManager.Play("hdd_bad", 0.6f);
+            yield return Wait(3.0f);
+            yield return ScreenOff();
+            finalReport.SetActive(false);
+        }
+
+        /// <summary>Write the ending (kept for the title screen) and clear the run, so a new game inherits nothing.</summary>
         void End(string how)
         {
             PlayerPrefs.SetString("fe_ending", how);

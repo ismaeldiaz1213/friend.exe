@@ -30,6 +30,8 @@ namespace FriendExe
         [SerializeField] Slider masterSlider, musicSlider, sfxSlider;
         [SerializeField] Button[] speedButtons = new Button[3];
         [SerializeField] Toggle fullscreenToggle, scanlineToggle;
+        [Tooltip("Created at runtime if the prefab was baked before it existed")]
+        [SerializeField] Toggle reducedToggle;
         [SerializeField] Button settingsOk, settingsClose;
 
         bool busy;
@@ -107,6 +109,8 @@ namespace FriendExe
             y += 40;
             scanlineToggle = UI.Checkbox(sb, "CRT scanlines", true);
             scanlineToggle.RT().Place(16, y, 300, 30);
+            y += 40;
+            reducedToggle = ReducedToggle(sb, y);
             settingsOk = UI.Button(sb, "OK", null, 16, FontStyle.Normal, "OkButton");
             settingsOk.RT().Place(360, 376, 110, 36);
 
@@ -116,6 +120,13 @@ namespace FriendExe
 
             pausePanel.SetActive(false);
             settingsPanel.SetActive(false);
+        }
+
+        static Toggle ReducedToggle(Transform body, float y)
+        {
+            var t = UI.Checkbox(body, "Reduced effects (no flicker or shake)", false);
+            t.RT().Place(16, y, 420, 30);
+            return t;
         }
 
         Slider Row(Transform body, string label, ref float y)
@@ -147,6 +158,9 @@ namespace FriendExe
             }
             fullscreenToggle.onValueChanged.AddListener(v => Settings.Fullscreen = v);
             scanlineToggle.onValueChanged.AddListener(v => Settings.Scanlines = v);
+            // The Persistent prefab may predate this option: add it under the scanline checkbox (runtime-only object).
+            if (reducedToggle == null) reducedToggle = ReducedToggle(scanlineToggle.transform.parent, 292);
+            reducedToggle.onValueChanged.AddListener(v => Settings.ReducedEffects = v);
             UI.On(settingsOk, CloseSettings);
             UI.On(settingsClose, CloseSettings);
         }
@@ -238,6 +252,7 @@ namespace FriendExe
             sfxSlider.SetValueWithoutNotify(Settings.Sfx);
             fullscreenToggle.SetIsOnWithoutNotify(Settings.Fullscreen);
             scanlineToggle.SetIsOnWithoutNotify(Settings.Scanlines);
+            if (reducedToggle != null) reducedToggle.SetIsOnWithoutNotify(Settings.ReducedEffects);
             RefreshSpeed();
             UI.Show(this, settingsPanel);
         }

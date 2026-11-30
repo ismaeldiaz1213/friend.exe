@@ -10,13 +10,14 @@ namespace FriendExe
     ///   IntroPage   - icon, title, instructions, Play button
     ///   GamePage    - built by each game's LayoutGame()
     ///   ResultsPage - score, tokens, Back to Desktop
+    /// A finished round pays a fixed reward (GameState.CompleteGame: win 2, finished loss 1); quitting pays nothing.
     /// Bahb comments from the footer speech bubble via <see cref="Say"/>.
     ///
     /// Every game has three versions (<see cref="Level"/> 1-3, see GameState.Level) plus
     /// per-day touches (<see cref="Day"/>). The games get more "AI-made" every day
     /// (<see cref="Artifact"/>, <see cref="Mangle"/>): ghost doubles, mirrored or stretched things,
-    /// confident typos. On Day 5 the screen itself glitches (<see cref="Off"/>) and Bahb tries to
-    /// disconnect at the start of every game.
+    /// confident typos. On Day 5 the screen itself glitches (<see cref="Off"/>).
+    /// After dinner was called, a round only starts because PlayPal insisted; Bahb says so in the footer.
     /// The window, buttons and results page never change; only the content gets worse.
     /// </summary>
     public abstract class MinigameScene : SceneBase
@@ -46,13 +47,15 @@ namespace FriendExe
         [SerializeField] PixelStage room;
         [SerializeField] Text introTitle, introText;
 
-        [Header("Day 5: Bahb tries to disconnect")]
+        [Header("Unused since the afternoon cap replaced it (kept so baked scenes stay valid)")]
         [SerializeField] GameObject holdPrompt;
         [SerializeField] Text holdText;
         [SerializeField] Image holdFill;
         [SerializeField] Button holdButton, letGoButton;
 
-        protected int score, maxScore, earned;
+        protected int score, maxScore;
+        /// <summary>This round's reward has been paid. Guards against paying twice and makes the close button safe.</summary>
+        bool completed;
         Coroutine sayRoutine;
         bool pauseable = true;
 
@@ -184,22 +187,9 @@ namespace FriendExe
             resultsPage.SetActive(false);
             bool go = false;
             UI.On(playButton, () => go = true);
-            Say(IntroLine, Mood);
+            if (GameState.ExtraPending) Say(InsistLine, Day >= 4 ? "sad" : "unsure");   // he should be at dinner
+            else Say(IntroLine, Mood);
             while (!go) yield return null;
-
-            // Day 5: he tries to leave every time
-            if (Day >= 5 && holdPrompt != null)
-            {
-                bool keep = false;
-                yield return HoldOn(k => keep = k);
-                if (!keep)
-                {
-                    GameState.SetFlag("let_go");
-                    GameState.Save();
-                    Scenes.Go(Scenes.Ending);
-                    yield break;
-                }
-            }
 
             // game
             introPage.SetActive(false);
@@ -208,61 +198,40 @@ namespace FriendExe
             yield return null;
             yield return Play();
 
-            // results
+            // results: pay once, now, so neither the Back button nor the close button can skip or repeat it
+            if (completed) yield break;
+            completed = true;
+            bool great = GameState.IsWin(score, maxScore);
+            int reward = GameState.CompleteGame(GameId, score, maxScore);
+            UpdateTokens(great ? "+" + reward + " for winning" : "+" + reward + " for finishing");
+
             gamePage.gameObject.SetActive(false);
             resultsPage.SetActive(true);
-            bool great = maxScore == 0 || score >= maxScore * 0.75f;
             resultTitle.text = great ? "Great job!" : "Nice try!";
             resultScore.text = "Score:  " + score + " / " + maxScore;
             if (Day == 4) resultTitle.text = great ? "Great job! Great job!" : "Nice try! Great job!";
             if (Day >= 5) { resultTitle.text = "Great job, Bahb."; resultScore.text = "Score:  " + score + " / " + maxScore + " / " + maxScore; }
-            resultTokens.text = (earned >= 0 ? "+" : "") + earned + " tokens";
+            resultTokens.text = "+" + reward + (reward == 1 ? " token" : " tokens");
             StartCoroutine(UI.Pop(resultTitle.transform));
+            StartCoroutine(UI.Pop(tokenText.transform));
             AudioManager.Play("correct", 0.7f);
+            AudioManager.Play("token", 0.6f);
 
             bool back = false;
             UI.On(backButton, () => back = true);
             while (!back) yield return null;
-            GameState.CompleteGame(GameId, score, maxScore, earned);
             Scenes.Go(Scenes.Desktop);
         }
 
-        /// <summary>Bahb tries to disconnect. Keeping him here costs tokens (no one covers it today).</summary>
-        IEnumerator HoldOn(System.Action<bool> done)
+        /// <summary>Bahb's footer line when PlayPal kept him past the dinner call (1st, 2nd... extra round).</summary>
+        static string InsistLine
         {
-            holdPrompt.SetActive(true);
-            holdPrompt.transform.SetAsLastSibling();
-            holdButton.gameObject.SetActive(false);
-            letGoButton.gameObject.SetActive(false);
-            holdText.text = "BAHB is disconnecting...";
-            AudioManager.Play("ui_error", 0.7f);
-            Say("im leaving", "cry");
-            for (float t = 0; t < 2.2f; t += Time.deltaTime)
+            get
             {
-                holdFill.RT().Place(4, 4, 468 * Mathf.Min(1, t / 2.6f), 18);
-                yield return null;
+                int n = GameState.ExtraRounds;
+                if (Day >= 5) return n <= 1 ? "please this is the last one" : "i cant be late again";
+                return n <= 1 ? "ok but just one" : "mom is gonna be mad";
             }
-            bool afford = Wallet >= GameState.KeepCost;
-            holdText.text = "BAHB is trying to end the connection.\n\nKeep the connection open?  " + GameState.KeepCost + " tokens." +
-                            (afford ? "" : "\nYou don't have enough tokens.");
-            holdButton.gameObject.SetActive(true);
-            letGoButton.gameObject.SetActive(true);
-            holdButton.interactable = afford;
-            int pick = 0;
-            holdButton.onClick.RemoveAllListeners();
-            letGoButton.onClick.RemoveAllListeners();
-            UI.On(holdButton, () => pick = 1);
-            UI.On(letGoButton, () => pick = 2);
-            AudioManager.Play("ding", 0.6f);
-            while (pick == 0) yield return null;
-            holdPrompt.SetActive(false);
-            if (pick == 1)
-            {
-                Charge(GameState.KeepCost);
-                AudioManager.Play("glitch", 0.6f);
-                Say("no", "cry");
-            }
-            done(pick == 1);
         }
 
         /// <summary>
@@ -271,7 +240,7 @@ namespace FriendExe
         /// </summary>
         protected void Off()
         {
-            if (Day < 5) return;
+            if (Day < 5 || Settings.ReducedEffects) return;
             StartCoroutine(OffRoutine());
         }
 
@@ -360,40 +329,23 @@ namespace FriendExe
             return "Bahb";                                                       // Day 5
         }
 
-        /// <summary>The actual game. Update score/maxScore and call Award().</summary>
+        /// <summary>The actual game. Update score/maxScore; the frame turns them into the round's outcome and reward.</summary>
         protected abstract IEnumerator Play();
 
         void Quit()
         {
+            if (completed) { Scenes.Go(Scenes.Desktop); return; }   // results showing: already paid
             UI.MessageBox(stage, "PlayPal Games", "Stop playing?\n\nYou won't earn any tokens for this game.",
                 ("Stop", () => Scenes.Go(Scenes.Desktop)), ("Keep playing", null));
         }
 
         // ================================================================ helpers for games
 
-        protected void Award(int n)
+        /// <summary>Footer counter: the saved balance (rewards land in it only when a round finishes).</summary>
+        void UpdateTokens(string status = "")
         {
-            if (n <= 0) return;
-            earned += n;
-            UpdateTokens();
-            AudioManager.Play("token", 0.6f);
-        }
-
-        /// <summary>Tokens the player has right now (saved + earned this game).</summary>
-        protected int Wallet => GameState.Tokens + earned;
-
-        /// <summary>Spend tokens during a game (e.g. to keep playing past Bahb's limit).</summary>
-        protected void Charge(int n)
-        {
-            earned -= n;
-            UpdateTokens();
-            AudioManager.Play("ui_close", 0.6f, 0.8f);
-        }
-
-        void UpdateTokens()
-        {
-            tokenText.text = "x " + (GameState.Tokens + earned);
-            statusText.text = earned != 0 ? (earned > 0 ? "+" : "") + earned + " this game" : "";
+            tokenText.text = "x " + GameState.Tokens;
+            statusText.text = status;
         }
 
         /// <summary>Bahb says something in the footer bubble.</summary>

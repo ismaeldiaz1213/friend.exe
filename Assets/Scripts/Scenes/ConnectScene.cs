@@ -5,12 +5,10 @@ using UnityEngine.UI;
 namespace FriendExe
 {
     /// <summary>
-    /// The next morning (Days 2 and 3). The computer boots, and PlayPal has to reconnect to Bahb.
-    ///   Days 2-4: reconnecting costs <see cref="GameState.ReconnectCost"/> tokens. Bahb picks up.
-    ///   Day 5: Bahb declines. The only way on is to force the connection
-    ///          (<see cref="GameState.ForceCost"/> tokens), which makes every game its worst version.
-    ///          Or you can leave him alone, which ends the summer there.
-    /// If the player can't afford it, FAMILY (D:) offers to approve the difference.
+    /// The next morning. The computer boots and PlayPal opens the day's network session with Bahb.
+    /// The session is free: it only lets PlayPal play at the computer. Coming to dinner is bought separately in the
+    /// evening (GameState.ConnectionCost, see DesktopScene). Day 5 announces the final assessment; Day 6 is the one
+    /// extension, if it was granted.
     /// </summary>
     public class ConnectScene : SceneBase
     {
@@ -105,7 +103,7 @@ namespace FriendExe
         protected override void Begin()
         {
             // Quit at the end-of-day screen and came back with Continue: it's the next morning now.
-            if (GameState.DayDone && GameState.Day < GameState.Days) GameState.NextDay();
+            if (GameState.DayDone && GameState.Day < GameState.FinalDay) GameState.NextDay();
 
             var am = AudioManager.I;
             am.SetMuffled(false);
@@ -119,7 +117,7 @@ namespace FriendExe
             mascot.SetFace(GameState.DayArt("playpal"));
             UI.On(buttonA, () => choice = 1);
             UI.On(buttonB, () => choice = 2);
-            StartCoroutine(day >= 5 ? Day5() : Reconnect());
+            StartCoroutine(Reconnect());
         }
 
         // ------------------------------------------------------------ boot
@@ -177,35 +175,6 @@ namespace FriendExe
 
         void RefreshTokens() => tokenText.text = "x " + GameState.Tokens;
 
-        /// <summary>Pay a cost. If the player is short, FAMILY (D:) offers to cover it.</summary>
-        IEnumerator Pay(int cost, string what)
-        {
-            RefreshTokens();
-            if (GameState.Tokens >= cost)
-            {
-                GameState.Spend(cost);
-                AudioManager.Play("token", 0.7f, 0.8f);
-                RefreshTokens();
-                yield break;
-            }
-            heading.text = "Not enough tokens";
-            message.text = what + " costs " + cost + " tokens.\nYou have " + GameState.Tokens + ".\n\nFAMILY (D:) can approve the difference.";
-            SetButtons("Ask FAMILY (D:)", null);
-            AudioManager.Play("ui_error", 0.6f);
-            yield return WaitChoice();
-            buttonA.interactable = false;
-            status.text = "Waiting for FAMILY (D:)...";
-            yield return new WaitForSeconds(2.2f);
-            status.text = "";
-            AudioManager.Play("ding", 0.6f);
-            heading.text = "Approved";
-            message.text = "FAMILY (D:) approved the connection.\n\n\"We want him to have a friend.\"";
-            GameState.Spend(cost);
-            RefreshTokens();
-            SetButtons("OK", null);
-            yield return WaitChoice();
-        }
-
         /// <summary>The dial-up. Statuses are spaced over the clip; the bar crawls.</summary>
         IEnumerator Dial(string clip, (float at, string text, float bar)[] steps, float duration)
         {
@@ -226,7 +195,7 @@ namespace FriendExe
             }
         }
 
-        // ------------------------------------------------------------ Day 2
+        // ------------------------------------------------------------ every morning
 
         IEnumerator Reconnect()
         {
@@ -234,110 +203,48 @@ namespace FriendExe
             RefreshTokens();
             progress.SetActive(false);
             status.text = "";
-            heading.text = "Good morning!";
-            message.text = "Bahb is waiting for you.\n\nReconnect to BAHB?\nConnecting costs " + GameState.ReconnectCost + " tokens.";
-            SetButtons("Connect (" + GameState.ReconnectCost + " tokens)", null);
-            yield return WaitChoice();
-            yield return Pay(GameState.ReconnectCost, "Connecting");
-
-            heading.text = "Connecting...";
-            message.text = "PlayPal is connecting to BAHB.";
-            yield return Dial("dialup", new[]
+            int day = GameState.Day;
+            string dinner = "\n\nSavings: " + GameState.Tokens + " tokens\nDinner connection: " + GameState.ConnectionCost + " tokens";
+            if (day == GameState.ExtensionDay)
             {
-                (0.0f, "Dialing...", 0.15f),
-                (2.5f, "Ringing...", 0.4f),
-                (7.0f, "Verifying...", 0.7f),
-                (8.0f, "Connected to: BAHB", 1f),
-            }, 9.5f);
-            Connected(false);
-        }
-
-        // ------------------------------------------------------------ Day 3
-
-        IEnumerator Day5()
-        {
-            yield return Boot();
-            RefreshTokens();
-            progress.SetActive(false);
-            status.text = "";
-            heading.text = "Good morning!";
-            message.text = "Reconnect to BAHB?\nConnecting costs " + GameState.ReconnectCost + " tokens.";
-            SetButtons("Connect (" + GameState.ReconnectCost + " tokens)", null);
-            yield return WaitChoice();
-
-            heading.text = "Connecting...";
-            message.text = "PlayPal is connecting to BAHB.";
-            yield return Dial("dialup", new[]
-            {
-                (0.0f, "Dialing...", 0.15f),
-                (2.5f, "Ringing...", 0.4f),
-                (5.0f, "Ringing...", 0.45f),
-                (7.5f, "Ringing...", 0.5f),
-            }, 9.0f);
-
-            // he doesn't pick up
-            AudioManager.Play("ui_error", 0.7f);
-            progress.SetActive(false);
-            status.text = "";
-            heading.text = "Connection declined";
-            message.text = "BAHB has declined the connection.\nNo tokens were charged.\n\n" +
-                           "PlayPal can open the connection anyway.\nForcing a connection costs " + GameState.ForceCost + " tokens.";
-            SetButtons("Force connection", "Leave him alone");
-            yield return WaitChoice();
-
-            if (choice == 2)
-            {
-                yield return LeaveHimAlone();
-                yield break;
+                heading.text = "Additional assessment";
+                message.text = "Assessment extended: 1 day.\nThis is the final deadline." + dinner;
             }
-
-            yield return Pay(GameState.ForceCost, "Forcing the connection");
-            heading.text = "Forcing connection...";
-            message.text = "PlayPal is opening the connection to BAHB.";
-            yield return Dial("dialup_force", new[]
+            else if (day >= GameState.Days)
             {
-                (0.0f, "Opening line...", 0.3f),
-                (2.0f, "Overriding BAHB...", 0.6f),
-                (4.5f, "Overriding BAHB...", 0.9f),
-                (7.5f, "Connected to: BAHB", 1f),
-            }, 9.0f);
-            GameState.Forced = true;
-            Connected(true);
-        }
+                heading.text = "Final assessment";
+                message.text = "Today is the last day of PlayPal's trial." + dinner;
+            }
+            else
+            {
+                heading.text = "Good morning!";
+                message.text = "Bahb is waiting for you.\nTrial: day " + day + " of " + GameState.Days + "." + dinner;
+            }
+            SetButtons("Connect", null);
+            yield return WaitChoice();
 
-        void Connected(bool forced)
-        {
+            heading.text = "Connecting...";
+            message.text = "PlayPal is connecting to BAHB.";
+            bool slow = day >= GameState.Days;   // he takes a long time to pick up now
+            yield return Dial("dialup", slow
+                ? new[]
+                {
+                    (0.0f, "Dialing...", 0.15f),
+                    (2.5f, "Ringing...", 0.35f),
+                    (5.0f, "Ringing...", 0.45f),
+                    (8.0f, "Connected to: BAHB", 1f),
+                }
+                : new[]
+                {
+                    (0.0f, "Dialing...", 0.15f),
+                    (2.5f, "Ringing...", 0.4f),
+                    (7.0f, "Verifying...", 0.7f),
+                    (8.0f, "Connected to: BAHB", 1f),
+                }, slow ? 10.0f : 9.5f);
             GameState.Connected = true;
-            GameState.Forced = forced;
             GameState.IntroChatDone = false;
             GameState.Save();
             Scenes.Go(Scenes.Desktop);   // the desktop starts the music again
-        }
-
-        /// <summary>The player lets him go. The summer ends here, quietly.</summary>
-        IEnumerator LeaveHimAlone()
-        {
-            SetButtons(null, null);
-            heading.text = "PlayPal";
-            message.text = "PlayPal will not connect today.";
-            yield return new WaitForSeconds(2.4f);
-            AudioManager.Play("shutdown");
-            yield return Overlay.I.Fade(1f, 0.6f);
-            AudioManager.I.SetComputerHum(false);
-            window.SetActive(false);
-            safeScreen.SetActive(true);
-            safeHint.enabled = false;
-            AudioManager.I.SetMuffled(true, 380f, 0.18f);   // ...the music is still going, somewhere
-            yield return Overlay.I.Fade(0f, 0.6f);
-
-            PlayerPrefs.SetString("fe_ending", "alone");
-            PlayerPrefs.DeleteKey("fe_day");                 // the save is over
-            PlayerPrefs.Save();
-
-            yield return new WaitForSeconds(3.5f);
-            safeHint.enabled = true;
-            while (!Inp.Confirm) yield return null;
-            Scenes.Go(Scenes.Title);
         }
     }
 }

@@ -6,10 +6,10 @@ using UnityEngine.UI;
 namespace FriendExe
 {
     /// <summary>
-    /// End of Days 1-4: PlayPal's daily report, written FOR THE PARENTS (an automatic,
-    /// cheerful, slightly-wrong AI summary of what it observed in Bahb), then the classic
-    /// "safe to turn off" screen. The music never actually stops. Clicking starts the next
-    /// morning (ConnectScene). Night 5 skips this and goes straight to the final act.
+    /// End of Days 1-4: PlayPal's daily assessment report, written FOR THE PARENTS (an automatic,
+    /// clinical, slightly-wrong AI summary of what they heard and saw), then the classic
+    /// "safe to turn off" screen. Read in silence. Clicking starts the next morning (ConnectScene).
+    /// The final night skips this: its dinner decides the ending.
     /// </summary>
     public class EndOfDayScene : SceneBase
     {
@@ -67,73 +67,74 @@ namespace FriendExe
             GameState.Save();
 
             if (mascot != null) mascot.SetFace(GameState.DayArt("playpal"));
-            if (reportTitle != null) reportTitle.text = "Daily Report  -  Day " + GameState.Day + " of " + GameState.Days;
+            if (reportTitle != null) reportTitle.text = "Assessment Report  -  Day " + GameState.Day + " of " + GameState.FinalDay;
             reportText.text = Report(GameState.Day);
             UI.Show(this, report);
             StartCoroutine(Run());
         }
 
-        /// <summary>The report PlayPal sends to FAMILY (D:). Written by the AI, for the parents.</summary>
+        /// <summary>
+        /// The assessment report PlayPal sends to FAMILY (D:). Written by the AI, for the parents, about what the parents
+        /// heard and saw today (GameState incidents): honest complaints and other friends count against PlayPal; praise
+        /// that PlayPal put in his mouth counts for it. It never mentions how many connected evenings matter.
+        /// </summary>
         static string Report(int day)
         {
-            int smiles = day == 1 ? 41 : day == 2 ? 41 : day == 3 ? 12 : 41;   // the number is not real
-            string[] mood = { ":)", ":)", ":)", ":|", ":(" };
+            System.Func<string, bool> had = GameState.HadToday;
+            bool inside = had("connected");
             var obs = new List<string>();
             switch (day)
             {
                 case 1:
                     obs.Add("Subject responded well to companionship.");
-                    obs.Add("Subject smiled " + smiles + " times.");
-                    obs.Add("Subject asked whether PlayPal can see him. PlayPal answered appropriately.");
-                    obs.Add("Subject mentioned \"Biskit\" 6 times. Biskit is a dog.");
-                    obs.Add("Subject is curious about PlayPal attending dinner. New abilities: unlocking.");
+                    obs.Add("Subject smiled 41 times.");
                     break;
                 case 2:
-                    obs.Add("Subject mentioned his grandmother. Grandmother is no longer in contact. No action required.");
-                    obs.Add("Subject reports that all of his friends moved away. Confirmed.");
-                    obs.Add("PlayPal attended dinner (observation only). Dinner was observed.");
-                    obs.Add("Subject wondered whether PlayPal sees what he sees. It does.");
-                    obs.Add("Subject smiled " + smiles + " times.");
+                    obs.Add("Subject smiled 41 times.");
                     break;
                 case 3:
-                    obs.Add("Subject reported feeling lonely (3 instances). Loneliness is expected to decrease.");
-                    obs.Add("Subject noticed parents typing at the same time. This is normal.");
-                    obs.Add("PlayPal suggested dinner conversation. Subject's own words were corrected.");
-                    obs.Add("Subject smiled " + smiles + " times. Below target.");
+                    obs.Add("Subject noticed guardians typing at the same time. This is normal.");
+                    obs.Add("Subject smiled 12 times. Below target.");
                     break;
                 default:
                     obs.Add("Subject slept 0 hours.");
                     obs.Add(GameState.Flag("biskit_hurt") ? "Pet (Biskit) was injured during play. No further action needed."
                                                           : "Pet (Biskit) stress level: elevated. No further action needed.");
-                    obs.Add("PlayPal spoke on Subject's behalf at dinner. Fluency: 100%.");
-                    obs.Add("Subject asked PlayPal to \"give it back\". Unclear what \"it\" refers to.");
-                    obs.Add("Subject smiled " + smiles + " times.");
-                    obs.Add("Subject smiled " + smiles + " times.");
+                    obs.Add("Subject smiled 41 times.");
+                    obs.Add("Subject smiled 41 times.");
                     break;
             }
-            if (GameState.Flag("candy_pushed") && day >= 3)
-                obs.Add("Subject asked to stop playing. Session was extended (tokens applied).");
+            if (had("late"))
+                obs.Add("Session continued " + GameState.ExtraRounds + (GameState.ExtraRounds == 1 ? " round" : " rounds") +
+                        " after dinner was called. Engagement: high.");
+            if (had("mom")) obs.Add("Guardian ended the session. Session length was limited externally.");
+            if (had("refused")) obs.Add("Subject declined the dinner connection. Connection was established.");
+            if (!inside) obs.Add("PlayPal observed dinner by camera. PlayPal was not needed at dinner.");
+            if (had("overreach")) obs.Add("PlayPal assisted Subject's speech. Fluency improved.");
+            if (had("complaint")) obs.Add("Subject described PlayPal negatively. Guardians heard it.");
+            if (had("praise")) obs.Add("Subject expressed satisfaction with PlayPal. Guardians approved.");
+            if (had("friend")) obs.Add("Subject asked to spend time with another child. Risk of replacement: noted.");
+            if (had("friend_blocked")) obs.Add("Subject chose to stay home with PlayPal. Companionship sustained.");
+            if (had("left")) obs.Add("Subject ended the connection although PlayPal asked him to stay. Companionship requirement unmet.");
+            else if (inside) obs.Add("Subject ended the connection after dinner.");
 
-            string[] next =
-            {
-                "",
-                "Continue daily sessions. Smile at dinner.",
-                "Continue. Increase session length.",
-                "Continue. Keep him connected.",
-                "Proceed to normalization.",
-            };
+            bool atRisk = had("complaint") || had("friend") || had("left");
+            bool good = had("praise") || had("friend_blocked");
+            string status = atRisk && !good ? "AT RISK" : good && !atRisk ? "SATISFACTORY" : "UNDER REVIEW";
+            string advice = atRisk ? "Be needed. A companion who is not needed is not kept."
+                          : good ? "Continue. Guardians heard what they needed to hear."
+                          : "Continue. Increase engagement.";
 
             string r =
                 "PREPARED FOR:  Parent/Guardian, FAMILY (D:)\n" +
                 "SUBJECT:       BAHB, age 9\n\n" +
-                "Games played:     " + GameState.Completed.Count + " / 5\n" +
-                "Tokens earned:    " + GameState.TokensToday + "\n" +
-                "Engagement:       " + (day <= 2 ? "high" : day == 3 ? "high" : "assisted") + "\n" +
-                "Mood:             " + mood[Mathf.Clamp(day - 1, 0, 4)] + "\n\n" +
+                "Rounds played:    " + GameState.RoundsToday + "\n" +
+                "Tokens earned:    " + GameState.TokensToday + "   (saved: " + GameState.Tokens + ")\n" +
+                "Dinner:           " + (inside ? "attended" : "observed") + "\n\n" +
                 "OBSERVATIONS\n";
             foreach (var o in obs) r += " * " + o + "\n";
-            r += "\nRECOMMENDATION\n " + next[Mathf.Clamp(day, 1, 4)] + "\n\n" +
-                 "Tomorrow's connection: " + GameState.ReconnectCost + " tokens\n" +
+            r += "\nASSESSMENT:  " + status + "\n " + advice + "\n\n" +
+                 "Trial days remaining: " + GameState.DaysLeft + "\n" +
                  "(This report was written automatically by PlayPal.)";
             return r;
         }

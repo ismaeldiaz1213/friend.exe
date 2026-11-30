@@ -121,10 +121,15 @@ namespace FriendExe
                 for (int i = 0; i < devDays.Length; i++)
                 {
                     int d = i + 1;
+                    // Click: fresh day, no tokens, no history. Shift+click: a legitimate connected history (one connected
+                    // dinner each night from Night 2) and 10 tokens. Ctrl+click Day 5: the Day 6 extension.
                     UI.On(devDays[i], () =>
                     {
-                        if (d <= 5) { GameState.DevStart(d); Scenes.Go(Scenes.Desktop); }
-                        else { GameState.DevStart(5, allGamesDone: true); Scenes.Go(Scenes.Dinner); }
+                        var kb = UnityEngine.InputSystem.Keyboard.current;
+                        bool seeded = kb != null && kb.shiftKey.isPressed;
+                        bool extension = kb != null && kb.ctrlKey.isPressed;
+                        if (d <= 5) { GameState.DevStart(extension && d == 5 ? GameState.ExtensionDay : d, seeded: seeded); Scenes.Go(Scenes.Desktop); }
+                        else { GameState.DevStart(5, atDinner: true, seeded: seeded); Scenes.Go(Scenes.Dinner); }
                     });
                 }
             }

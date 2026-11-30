@@ -165,7 +165,7 @@ namespace FriendExe
 
                 bool correct = opts[picked] == answer;
                 Tint(options[picked], correct ? RightColor : WrongColor);
-                if (correct) { score++; Award(1); AudioManager.Play("correct", 0.7f); }
+                if (correct) { score++; AudioManager.Play("correct", 0.7f); }
                 else
                 {
                     AudioManager.Play("wrong", 0.7f);

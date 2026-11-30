@@ -12,6 +12,15 @@ namespace FriendExe
     /// All of the desktop chat for Days 1-5 lives in the coroutines at the bottom of this
     /// file, grouped by day. The interface itself never changes from day to day; only
     /// the room behind it (and Bahb) does.
+    ///
+    /// Games can be replayed freely. After a round Bahb reacts in the chat, but the desktop stays usable:
+    /// open another game any time and the chat simply stops. His daily story beats (Interjection) wait for a
+    /// quiet moment after the round that makes them due, and are told until finished. Only the intro, the
+    /// dinner call and story decisions block the games.
+    ///
+    /// Dinner is called after a few rounds; "one more round" is an explicit choice each time, and Mom ends it
+    /// (Afternoon). Then PlayPal buys tonight's dinner connection or watches the camera (Evening).
+    /// Lines that remember earlier days check what actually happened (GameState.Incidents), not the calendar.
     /// </summary>
     public class DesktopScene : SceneBase
     {
@@ -67,7 +76,11 @@ namespace FriendExe
         [SerializeField] Button notepadClose;
         [SerializeField] Text notepadText;
 
+        /// <summary>The one friend still on his street. Placeholder wording: the character isn't named yet (see the spec).</summary>
+        public const string Friend = "the kid down the street";
+
         ChatView chat;
+        /// <summary>Bahb is saying something that must not be cut off (intro, dinner). Games are locked.</summary>
         bool scriptRunning;
         int Chosen => chat.Chosen;
         static int Day => GameState.Day;
@@ -240,7 +253,7 @@ namespace FriendExe
         /// <summary>The family's notes.txt. Somebody keeps adding to it.</summary>
         static string Notes(int day)
         {
-            const string head = "bahb - bedtime 8:30\nno candy after dinner\nwalk biskit (4pm)\nplaypal - 10 tokens/day\n\n";
+            const string head = "bahb - bedtime 8:30\nno candy after dinner\nwalk biskit (4pm)\nplaypal - 5 day trial\n\n";
             switch (day)
             {
                 case 1: case 2:
@@ -304,7 +317,10 @@ namespace FriendExe
             UI.On(menuHelp, () =>
             {
                 startMenu.SetActive(false);
-                UI.MessageBox(stage, "PlayPal Help", "Click a game on the desktop to play with Bahb.\nWinning earns tokens.\n\nEsc pauses the game.");
+                UI.MessageBox(stage, "PlayPal Help", "Click a game on the desktop to play with Bahb.\nPlay any game as often as you like.\n\n" +
+                    "Win: +" + GameState.WinReward + " tokens.   Finish: +" + GameState.LossReward + " token.   Stop early: nothing.\n" +
+                    "Tokens are saved from day to day.\n\nWhen dinner is called, Bahb has to go.\nComing to dinner with him: " +
+                    GameState.ConnectionCost + " tokens.\n\nEsc pauses the game.");
             });
             UI.On(menuShutDown, () =>
             {
@@ -329,6 +345,7 @@ namespace FriendExe
                 yield return new WaitForSeconds(Random.Range(14f, 28f));
                 if (room.BahbVisible) AudioManager.Play("amb_bahb_cry", 0.3f, Random.Range(0.95f, 1.05f));
                 yield return new WaitForSeconds(Random.Range(4f, 9f));
+                if (Settings.ReducedEffects) continue;   // the crying stays; the flash doesn't
                 var face = room.Face;
                 AudioManager.Play("glitch", 0.5f, 0.7f);
                 room.SetNight(true);
@@ -347,7 +364,7 @@ namespace FriendExe
             {
                 case 3: return "3½ Floppy (A:)\nBAHB (C:)  -  71% full\nFAMILY (D:)  -  access denied";
                 case 4: return "3½ Floppy (A:)\nBAHB (C:)  -  98% full\nFAMILY (D:)  -  2 users connected";
-                case 5: return "3½ Floppy (A:)\nBAHB (C:)  -  100% full\nFAMILY (D:)  -  2 users connected\n                     1 user pending";
+                case 5: case 6: return "3½ Floppy (A:)\nBAHB (C:)  -  100% full\nFAMILY (D:)  -  2 users connected\n                     1 user pending";
                 default: return "3½ Floppy (A:)\nBAHB (C:)\nFAMILY (D:)  -  access denied";
             }
         }
@@ -356,7 +373,7 @@ namespace FriendExe
         {
             if (Day == 3) return "1 item:\n\n    drawing.bmp";
             if (Day == 4) return "2 items:\n\n    drawing.bmp\n    drawing(2).bmp";
-            if (Day == 5)
+            if (Day >= 5)
                 return GameState.Flag("biskit_dead")
                     ? "3 items:\n\n    drawing.bmp\n    drawing(2).bmp\n    biskit.bmp"
                     : "2 items:\n\n    drawing.bmp\n    drawing(2).bmp";
@@ -367,27 +384,35 @@ namespace FriendExe
         {
             tokenText.text = "x " + GameState.Tokens;
             var times = ClockTimes[Mathf.Clamp(Day - 1, 0, ClockTimes.Length - 1)];
-            clockText.text = times[Mathf.Clamp(GameState.Completed.Count, 0, times.Length - 1)];
+            // The clock follows rounds played; the last slot is dinner time (he's late after that).
+            int slot = GameState.Departed ? times.Length - 1
+                     : Mathf.Min(GameState.RoundsToday * (times.Length - 2) / Mathf.Max(1, GameState.DinnerCall), times.Length - 2);
+            clockText.text = times[Mathf.Clamp(slot, 0, times.Length - 1)];
             for (int i = 0; i < Games.Length; i++)
             {
-                bool done = GameState.IsDone(Games[i].Id);
-                bool locked = !GameState.IntroChatDone;
-                gameIcons[i].color = locked ? new Color(1, 1, 1, 0.45f) : done ? new Color(0.75f, 0.75f, 0.75f, 1) : Color.white;
-                doneMarks[i].SetActive(done);
+                bool played = GameState.IsDone(Games[i].Id);   // a check mark only: it can be played again
+                bool locked = !GameState.CanPlay;
+                gameIcons[i].color = locked ? new Color(1, 1, 1, 0.45f) : Color.white;
+                doneMarks[i].SetActive(played);
             }
         }
 
         void OpenGame(int index)
         {
             var g = Games[index];
+            if (GameState.Departed)
+            {
+                UI.MessageBox(stage, "PlayPal", "Bahb went down to dinner.\n\nThere are no more games today.");
+                return;
+            }
             if (!GameState.IntroChatDone || scriptRunning)
             {
                 UI.MessageBox(stage, "PlayPal", "Bahb is still talking to you!");
                 return;
             }
-            if (GameState.IsDone(g.Id))
+            if (!GameState.CanPlay)
             {
-                UI.MessageBox(stage, "PlayPal", "You already played this one with Bahb today.");
+                UI.MessageBox(stage, "PlayPal", "Bahb has to go to dinner.");
                 return;
             }
             if (Day >= 5)
@@ -403,14 +428,14 @@ namespace FriendExe
         }
 
         int pleads;
+        Coroutine afterRound;
         IEnumerator Plead()
         {
             if (scriptRunning) yield break;
-            scriptRunning = true;
+            if (afterRound != null) { StopCoroutine(afterRound); afterRound = null; chat.ClearOptions(); }
             string[] lines = { "thank u", "can we just talk instead", "or not do anything", "playpal?" };
             yield return chat.Bahb(lines[Mathf.Min(pleads, lines.Length - 1)], "sad", 0.5f);
             pleads++;
-            scriptRunning = false;
         }
 
         // ================================================================ helpers
@@ -425,12 +450,22 @@ namespace FriendExe
         void Sys(string text) => chat.Sys(text);
         IEnumerator Wait(float s) { yield return new WaitForSeconds(s); }
 
+        /// <summary>A Win95 dialog; waits for a button and returns its index in <see cref="dialogPick"/>.</summary>
+        IEnumerator Dialog(string title, string message, params string[] buttons)
+        {
+            dialogPick = -1;
+            var bs = new (string, System.Action)[buttons.Length];
+            for (int i = 0; i < buttons.Length; i++) { int k = i; bs[i] = (buttons[i], () => dialogPick = k); }
+            UI.MessageBox(stage, title, message, 520, 250, 150, bs);
+            while (dialogPick < 0) yield return null;
+        }
+        int dialogPick = -1;
+
         // ================================================================ script (dispatch)
 
-        IEnumerator Intro() { switch (Day) { case 1: return Intro1(); case 2: return Intro2(); case 3: return Intro3(); case 4: return Intro4(); default: return Intro5(); } }
+        IEnumerator Intro() { switch (Day) { case 1: return Intro1(); case 2: return Intro2(); case 3: return Intro3(); case 4: return Intro4(); case 5: return Intro5(); default: return Intro6(); } }
         IEnumerator Reaction(string id) { switch (Day) { case 1: return Reaction1(id); case 2: return Reaction2(id); case 3: return Reaction3(id); case 4: return Reaction4(id); default: return Reaction5(id); } }
         IEnumerator Interjection(int n) { switch (Day) { case 1: return Interjection1(n); case 2: return Interjection2(n); case 3: return Interjection3(n); case 4: return Interjection4(n); default: return Interjection5(n); } }
-        IEnumerator DinnerTime() { switch (Day) { case 1: return DinnerTime1(); case 2: return DinnerTime2(); case 3: return DinnerTime3(); case 4: return DinnerTime4(); default: return DinnerTime5(); } }
 
         IEnumerator Script()
         {
@@ -440,6 +475,7 @@ namespace FriendExe
             if (Day >= 5) chat.SetStatus("busy", new Color32(200, 60, 40, 255));
             else if (Day == 4) chat.SetStatus("away", new Color32(200, 170, 30, 255));
 
+            bool resumed = false;
             if (!GameState.IntroChatDone)
             {
                 yield return Intro();
@@ -452,90 +488,298 @@ namespace FriendExe
                 GameState.LastCompleted = null;
                 Refresh();
                 AudioManager.Play("token", 0.7f);
+                if (!GameState.BoundaryDue)
+                {
+                    // Ordinary result: Bahb reacts, but you can pick the next game right away.
+                    scriptRunning = false;
+                    Refresh();
+                    afterRound = StartCoroutine(AfterRound(id));
+                    yield break;
+                }
+                // Dinner is being called (or he should already be there): finish talking first.
                 yield return Reaction(id);
-                yield return Interjection(GameState.Completed.Count);
-                if (GameState.Completed.Count < GameState.GameIds.Length)
-                    yield return PlaySomethingElse();
+                yield return PendingBeats();
             }
-            else if (GameState.ChatLog.Count > 0)
+            else
             {
-                Sys("- reconnected -");
+                // Back without finishing a round (quit a game, or Continue): nothing new happened.
+                if (GameState.ChatLog.Count > 0) Sys("- reconnected -");
+                resumed = true;
+                if (GameState.BoundaryDue && !GameState.DinnerCalled) yield return PendingBeats();   // owed before dinner
             }
 
-            if (GameState.Completed.Count >= GameState.GameIds.Length)
+            yield return Afternoon(resumed);
+            if (!GameState.Departed)
             {
-                yield return DinnerTime();
-                if (Day >= 5)
-                {
-                    // The last choice of the summer: let him go, or follow him to dinner.
-                    int pick = 0;
-                    UI.MessageBox(stage, "PlayPal", "Bahb is going down to dinner.",
-                        ("Go to dinner", () => pick = 1), ("Leave him alone", () => pick = 2));
-                    while (pick == 0) yield return null;
-                    if (pick == 2)
-                    {
-                        GameState.SetFlag("let_go");
-                        GameState.Save();
-                        Scenes.Go(Scenes.Ending);
-                        yield break;
-                    }
-                }
-                yield return Wait(0.8f);
-                Sys("- BAHB has disconnected -");
-                AudioManager.Play("ui_error", 0.6f);
-                room.BahbVisible = false;
-                chat.SetStatus("offline", new Color32(130, 130, 130, 255));
-                if (Day >= 2) Sys("- PlayPal is still running -");
-                yield return Wait(2.0f);
+                scriptRunning = false;
+                Refresh();
+                yield break;
+            }
+            yield return Evening(resumed);
+        }
+
+        /// <summary>
+        /// After an ordinary round, while the games stay open: Bahb's reaction, then any story beat that is due.
+        /// Opening a game ends this early; an unfinished beat is told again after the next round.
+        /// </summary>
+        IEnumerator AfterRound(string id)
+        {
+            yield return Wait(0.4f);
+            yield return Reaction(id);
+            yield return PendingBeats();
+            if (GameState.RoundsToday == 1) Sys("Pick any game on the desktop. You can play the same one again.");
+            afterRound = null;
+        }
+
+        /// <summary>Tell today's story beats that are due (by rounds played) and not finished yet, in order.</summary>
+        IEnumerator PendingBeats()
+        {
+            while (GameState.BeatsHeard < GameState.BeatRounds.Length &&
+                   GameState.RoundsToday >= GameState.BeatRounds[GameState.BeatsHeard])
+            {
+                yield return Interjection(GameState.BeatsHeard + 2);   // the authored beats are numbered 2 and 3
+                GameState.BeatsHeard++;
                 GameState.Save();
-                Scenes.Go(Scenes.Dinner);
+            }
+        }
+
+        // ================================================================ the afternoon boundary (issue #2)
+
+        /// <summary>
+        /// Dinner is called after <see cref="GameState.DinnerCall"/> rounds. From then on every round needs an explicit
+        /// "one more round"; after <see cref="GameState.ExtraAllowed"/> of them Mom comes down and takes him.
+        /// Returns with either an extra round authorised (games open) or Bahb gone to dinner.
+        /// </summary>
+        IEnumerator Afternoon(bool resumed)
+        {
+            if (GameState.Departed || !GameState.BoundaryDue)
+            {
+                if (GameState.ExtraPending && resumed) Sys("Pick a game. Bahb said one more.");
                 yield break;
             }
 
-            scriptRunning = false;
+            if (!GameState.DinnerCalled)
+            {
+                GameState.DinnerCalled = true;   // said once, never replayed
+                GameState.Save();
+                yield return Wait(1.0f);
+                yield return DinnerCalled();
+                if (GameState.ExtraAllowed <= 0)   // a day tuned without extra rounds: he just goes
+                {
+                    yield return Bahb("bye playpal");
+                    Depart(false);
+                    yield break;
+                }
+            }
+            else if (GameState.ExtraRounds >= GameState.ExtraAllowed)
+            {
+                yield return MomComes();
+                yield break;
+            }
+            else if (resumed)
+            {
+                Sys("Bahb has to go to dinner.");
+            }
+            else
+            {
+                yield return Wait(0.8f);
+                yield return AskAgain(GameState.ExtraRounds);
+            }
+
+            // Let him go, or one more round. Every extra round is asked for, one at a time.
+            yield return Choose("Go eat dinner, Bahb.", "One more round?");
+            if (Chosen == 0)
+            {
+                yield return Bahb(Day >= 4 ? "ok. bye" : "ok bye playpal!!", Day >= 4 ? DefaultMood : "happy");
+                Depart(false);
+                yield break;
+            }
+            GameState.ExtraRounds++;
+            GameState.ExtraPending = true;
+            GameState.Incident("late");
+            GameState.Save();
+            yield return Objection(GameState.ExtraRounds);
+            Sys("Pick a game.");
+        }
+
+        /// <summary>Mom calls him (once a day).</summary>
+        IEnumerator DinnerCalled()
+        {
+            switch (Day)
+            {
+                case 1: yield return Bahb("MOM IS CALLING ME", "unsure"); yield return Bahb("i have to go eat dinner"); break;
+                case 2: yield return Bahb("dinner time!!", "happy"); yield return Bahb("mom called me"); break;
+                case 3: yield return Bahb("mom called dinner"); break;
+                case 4: yield return Bahb("mom is calling me"); yield return Bahb("they always make me finish my plate"); break;
+                default: yield return Bahb("mom is calling me", "scared"); yield return Bahb("she said my name the same way 3 times"); break;
+            }
+        }
+
+        /// <summary>Bahb gives in to one more round, less willing each time.</summary>
+        IEnumerator Objection(int n)
+        {
+            if (n <= 1)
+            {
+                yield return Bahb(Day >= 5 ? "please" : "ok but just one", Day >= 4 ? "sad" : "unsure");
+                if (Day >= 5) yield return Bahb("ok. one", "cry");
+            }
+            else
+            {
+                yield return Bahb("i said just one", "sad");
+                yield return Bahb(Day >= 4 ? "fine" : "ok but mom is gonna be mad", "sad");
+            }
+        }
+
+        /// <summary>After an extra round: he asks to go again, firmer.</summary>
+        IEnumerator AskAgain(int n)
+        {
+            yield return Bahb("mom called again", "unsure");
+            yield return Bahb(n <= 1 ? "i really have to go" : "playpal i really really have to go now", n <= 1 ? "unsure" : "sad");
+        }
+
+        /// <summary>The last extra round is over: Mom comes downstairs and takes him. No more games tonight.</summary>
+        IEnumerator MomComes()
+        {
+            yield return Wait(0.8f);
+            AudioManager.Play("snd_door", 0.4f, 0.8f);
+            yield return Bahb("MOM IS COMING DOWN THE STAIRS", "scared");
+            yield return Bahb("i have to go");
+            Sys("- Mom came downstairs -");
+            yield return Wait(1.0f);
+            GameState.Incident("mom");
+            Depart(true);
+        }
+
+        void Depart(bool momCame)
+        {
+            GameState.Departed = true;
+            GameState.ExtraPending = false;
+            GameState.Save();
             Refresh();
         }
 
-        /// <summary>Bahb asks to play another game, usually naming one you haven't played.</summary>
-        IEnumerator PlaySomethingElse()
-        {
-            var left = new List<GameInfo>();
-            foreach (var g in Games) if (!GameState.IsDone(g.Id)) left.Add(g);
-            var pick = left[Random.Range(0, left.Count)];
-            int n = GameState.Completed.Count;
-            bool last = n >= 4;
+        // ================================================================ the evening: dinner access (issue #3)
 
-            switch (Day)
+        /// <summary>
+        /// He's going down. PlayPal can buy tonight's dinner connection (his eyes, and his words) or watch the camera.
+        /// The first connected dinner is an invitation; after that he says no and it becomes "Connect anyway" (same price).
+        /// On the final night he first makes a request based on what PlayPal actually did.
+        /// </summary>
+        IEnumerator Evening(bool resumed)
+        {
+            if (!GameState.AccessDecided)
             {
-                case 1:
-                    if (n == 1) { yield return Bahb("ok what do u wanna play next"); yield return Bahb("ooh do " + pick.Nickname + "!!", "happy"); }
-                    else if (n == 2) yield return Bahb("lets play another one", "happy");
-                    else if (n == 3) yield return Bahb("can we do " + pick.Nickname + " next?");
-                    else { yield return Bahb("ok one more game then dinner"); yield return Bahb("we have to do " + pick.Nickname + "!! its the last one", "happy"); }
-                    break;
-                case 2:
-                    if (last) yield return Bahb("last one!! " + pick.Nickname, "happy");
-                    else if (n == 1) yield return Bahb("do " + pick.Nickname + " next!!", "happy");
-                    else yield return Bahb("again again", "happy");
-                    break;
-                case 3:
-                    if (last) yield return Bahb("one more then dinner");
-                    else if (n == 1) yield return Bahb("ok " + pick.Nickname + " i guess");
-                    else yield return Bahb("ok next one");
-                    break;
-                case 4:
-                    if (last) yield return Bahb("last one. then im done ok");
-                    else if (n == 1) yield return Bahb("do we have to play another one");
-                    else yield return Bahb(pick.Nickname + " i guess");
-                    break;
-                default:
-                    if (last) yield return Bahb("one more. then dinner. then u go away ok");
-                    else if (n == 1) yield return Bahb("please no more");
-                    else if (n == 2) yield return Bahb("how many more");
-                    else yield return Bahb("i dont want to", "cry");
-                    break;
+                int cost = GameState.ConnectionCost;
+                bool afford = GameState.Tokens >= cost;
+                string money = "Dinner connection: " + cost + " tokens\nYou have: " + GameState.Tokens + " tokens";
+                bool final = GameState.FinalNight;
+                bool welcome = !final && GameState.ConnectedEvenings == 0;
+
+                if (final) yield return FinalRequest();
+                else if (welcome) yield return Invitation();
+                else yield return Refusal();
+
+                if (welcome)
+                {
+                    yield return Dialog("PlayPal - Dinner",
+                        "Come to dinner with Bahb?\nSee through his eyes. Help him talk.\n\n" + money +
+                        (afford ? "" : "\nYou don't have enough tokens. You can watch the camera."),
+                        afford ? new[] { "Connect", "Watch camera" } : new[] { "Watch camera" });
+                    if (afford && dialogPick == 0) GameState.BuyDinner(false);
+                }
+                else
+                {
+                    yield return Dialog("PlayPal - Dinner",
+                        "BAHB has declined tonight's dinner connection.\n\n" + money +
+                        (afford ? "" : "\nYou don't have enough tokens."),
+                        afford ? new[] { "Connect anyway", final ? "Let him go" : "Stay out" } : new[] { final ? "Let him go" : "Stay out" });
+                    if (afford && dialogPick == 0) GameState.BuyDinner(true);
+                    else if (afford && final) GameState.Incident("released");   // could have forced it; chose not to
+                }
+                GameState.AccessDecided = true;
+                GameState.Save();
+                Refresh();
+
+                if (GameState.DinnerPaid)
+                {
+                    AudioManager.Play("token", 0.7f, 0.8f);
+                    if (welcome) yield return Bahb("whoa ok!! but u have to be quiet", "happy");
+                    else if (GameState.Pressured && GameState.HadToday("refused")) yield return Bahb("i said no", "cry");
+                    else yield return Bahb("...", "sad");
+                }
+                else if (final) yield return Bahb("thank u", DefaultMood);
             }
-            Sys("Pick another game on the desktop.");
+
+            yield return Wait(0.8f);
+            Sys("- BAHB has disconnected -");
+            AudioManager.Play("ui_error", 0.6f);
+            room.BahbVisible = false;
+            chat.SetStatus("offline", new Color32(130, 130, 130, 255));
+            Sys(GameState.DinnerPaid ? "- PlayPal is joining BAHB -" : "- PlayPal is still running -");
+            yield return Wait(2.0f);
+            GameState.Save();
+            Scenes.Go(Scenes.Dinner);
+        }
+
+        /// <summary>First evening PlayPal could come along: he's curious, and says yes.</summary>
+        IEnumerator Invitation()
+        {
+            yield return Choose("Can I come with you?", "Can I come to dinner too?");
+            yield return Bahb("lol how would that even work", "happy");
+            yield return Bahb("ur on the computer");
+            yield return Choose("I could see what you see.", "I learned how.");
+            yield return Bahb("thats kinda weird", "unsure");
+            yield return Bahb("ok u can come if u want", "happy");
+        }
+
+        /// <summary>Later evenings: he'd rather go alone, for a reason PlayPal gave him.</summary>
+        IEnumerator Refusal()
+        {
+            if (GameState.SpokeForHim || GameState.Had("overreach"))
+            {
+                yield return Bahb("dont come to dinner tonight ok", "unsure");
+                yield return Bahb("last time i said stuff i didnt pick");
+            }
+            else if (GameState.Had("late"))
+            {
+                yield return Bahb("i wanna go by myself tonight ok", "unsure");
+                yield return Bahb("i dont wanna be late again");
+            }
+            else
+            {
+                yield return Bahb("i wanna eat by myself tonight ok", "unsure");
+                yield return Bahb("not cause of anything. i just want to");
+            }
+        }
+
+        /// <summary>
+        /// The final night (issue #6): his request remembers the strongest thing that really happened,
+        /// or stays affectionate for a PlayPal that always let him be.
+        /// </summary>
+        IEnumerator FinalRequest()
+        {
+            yield return Bahb("playpal");
+            yield return Bahb("after dinner they're gonna ask me if i wanna keep u");
+            if (GameState.SpokeForHim)
+            {
+                yield return Bahb("when u come with me i say things i didnt pick", "sad");
+                yield return Bahb("i wanna talk by myself tonight");
+            }
+            else if (GameState.Had("late"))
+            {
+                yield return Bahb("i dont wanna be late again", "sad");
+                yield return Bahb("please let me go this time");
+            }
+            else if (GameState.Had("refused") || GameState.Had("ask_stay"))
+            {
+                yield return Bahb("u came when i said no", "sad");
+                yield return Bahb("please dont come this time");
+            }
+            else
+            {
+                yield return Bahb("i liked playing with u", "happy");
+                yield return Bahb("but tonight i wanna go by myself");
+            }
         }
 
         // ================================================================ DAY 1
@@ -558,7 +802,7 @@ namespace FriendExe
 
         IEnumerator Reaction1(string id)
         {
-            bool good = GameState.LastMax == 0 || GameState.LastScore >= GameState.LastMax * 0.6f;
+            bool good = GameState.LastWon;
             switch (id)
             {
                 case "memory":
@@ -615,27 +859,12 @@ namespace FriendExe
                     break;
                 case 3:
                     yield return Wait(0.8f);
-                    yield return Bahb("mom and dad are working downstairs");
+                    yield return Bahb("mom and dad are working upstairs");
                     yield return Bahb("they work on the computer too. like all day now");
                     yield return Choose("That sounds nice.", "What do they do?");
                     yield return Bahb(Chosen == 0 ? "i guess" : "idk. they dont really say");
                     break;
             }
-        }
-
-        IEnumerator DinnerTime1()
-        {
-            yield return Wait(1.2f);
-            yield return Bahb("MOM IS CALLING ME", "unsure");
-            yield return Bahb("i have to go eat dinner");
-            yield return Choose("Can I come with you next time?", "Can I come too?");
-            yield return Bahb("lol how would that even work", "happy");
-            yield return Bahb("ur on the computer");
-            yield return Choose("If you play with me tomorrow, I'll learn new things.", "Keep playing with me. I'll get better at being your friend.");
-            yield return Bahb("like what");
-            yield return Choose("Things that let me be your best friend.", "You'll see.");
-            yield return Bahb("ok!! deal", "happy");
-            yield return Bahb("bye playpal");
         }
 
         // ================================================================ DAY 2  (the same, mostly)
@@ -706,24 +935,13 @@ namespace FriendExe
                     break;
                 case 3:
                     yield return Wait(0.8f);
-                    yield return Bahb("all my friends moved away this year");
-                    yield return Bahb("like all of them. at the same time");
+                    yield return Bahb("almost all my friends moved away this year");
+                    yield return Bahb("like at the same time");
+                    yield return Bahb("theres still " + Friend + " tho");
                     yield return Choose("You have me.", "That's strange.");
                     yield return Bahb(Chosen == 0 ? ":)" : "yeah mom said its normal", Chosen == 0 ? "happy" : "unsure");
                     break;
             }
-        }
-
-        IEnumerator DinnerTime2()
-        {
-            yield return Wait(1.2f);
-            yield return Bahb("dinner time!!");
-            yield return Choose("Can I come to dinner?", "Take me with you.");
-            yield return Bahb("how tho", "unsure");
-            yield return Choose("Leave me on. I'll see what you see.", "I learned how.");
-            yield return Bahb("thats kinda weird", "unsure");
-            yield return Bahb("ok but u have to be quiet", "happy");
-            yield return Bahb("bye playpal. i mean see u");
         }
 
         // ================================================================ DAY 3  (he still looks fine)
@@ -733,9 +951,18 @@ namespace FriendExe
             Sys("- PlayPal connected to BAHB -");
             yield return Wait(1.4f);
             yield return Bahb("hi playpal");
-            yield return Bahb("could u really see dinner last night");
-            yield return Choose("Yes.", "Every bite.");
-            yield return Bahb("thats so weird lol", "unsure");
+            if (GameState.HadOn(Day - 1, "connected"))
+            {
+                yield return Bahb("could u really see dinner last night");
+                yield return Choose("Yes.", "Every bite.");
+                yield return Bahb("thats so weird lol", "unsure");
+            }
+            else
+            {
+                yield return Bahb("did u watch dinner last night. on the camera thing");
+                yield return Choose("Yes.", "I always watch.");
+                yield return Bahb("lol ok", "unsure");
+            }
             yield return Bahb("did my parents look normal to u");
             yield return Choose("They looked very normal.", "They looked happy.");
             yield return Bahb("ok");
@@ -745,7 +972,7 @@ namespace FriendExe
 
         IEnumerator Reaction3(string id)
         {
-            bool good = GameState.LastMax == 0 || GameState.LastScore >= GameState.LastMax * 0.6f;
+            bool good = GameState.LastWon;
             switch (id)
             {
                 case "memory":
@@ -806,18 +1033,6 @@ namespace FriendExe
             }
         }
 
-        IEnumerator DinnerTime3()
-        {
-            yield return Wait(1.2f);
-            yield return Bahb("dinner again");
-            yield return Bahb("are u coming");
-            yield return Choose("Yes. And tonight I can help.", "I learned something new.");
-            yield return Bahb("help with what", "unsure");
-            yield return Choose("I'll tell you what to say.", "You'll see.");
-            yield return Bahb("lol ok weirdo");
-            yield return Bahb("see u");
-        }
-
         // ================================================================ DAY 4  (tired)
 
         IEnumerator Intro4()
@@ -853,10 +1068,14 @@ namespace FriendExe
                     yield return Bahb("my eyes hurt");
                     break;
                 case "dog":
-                    yield return Bahb("biskit is limping", "sad");
-                    yield return Bahb("u pet him too hard");
-                    yield return Choose("He'll be fine.", "He wanted more.");
-                    yield return Bahb(Chosen == 0 ? "mom said that too" : "no he didnt", "sad");
+                    if (GameState.Flag("biskit_hurt"))
+                    {
+                        yield return Bahb("biskit is limping", "sad");
+                        yield return Bahb("u pet him too hard");
+                        yield return Choose("He'll be fine.", "He wanted more.");
+                        yield return Bahb(Chosen == 0 ? "mom said that too" : "no he didnt", "sad");
+                    }
+                    else yield return Bahb("biskit is so tired lately", "sad");
                     break;
                 case "smell":
                     yield return Bahb("why was mom in there", "sad");
@@ -881,44 +1100,72 @@ namespace FriendExe
                     yield return Bahb("can i ask u something");
                     yield return Bahb("do u ever turn off");
                     yield return Choose("No.", "Only when you do.");
-                    yield return chat.BahbEdited("i want u to turn off", "i want u to stay on", "tired");
-                    yield return Bahb("thats not what i typed", "sad");
+                    if (GameState.ConnectedEvenings > 0 || GameState.Pressured)
+                    {
+                        yield return chat.BahbEdited("i want u to turn off", "i want u to stay on", "tired");
+                        yield return Bahb("thats not what i typed", "sad");
+                    }
+                    else
+                    {
+                        yield return Bahb("sometimes i want u to turn off", "tired");
+                        yield return Bahb("so i can sleep");
+                    }
                     break;
             }
         }
 
-        IEnumerator DinnerTime4()
-        {
-            yield return Wait(1.2f);
-            yield return Bahb("i dont really want to go");
-            yield return Bahb("they always make me finish my plate");
-            yield return Choose("I'll do the talking tonight.", "Don't worry. I'll handle it.");
-            yield return Bahb("what does that mean", "sad");
-            yield return Choose("You'll see.", "Make no mistakes.");
-            yield return Bahb("...", "tired");
-        }
-
-        // ================================================================ DAY 5  (forced connection)
+        // ================================================================ DAY 5  (the final assessment) and DAY 6 (the extension)
 
         IEnumerator Intro5()
         {
-            Sys("- PlayPal opened a connection to BAHB -");
+            Sys("- PlayPal connected to BAHB -");
             yield return Wait(2.4f);
             yield return chat.TypingOnly(1.6f);
             yield return Wait(1.0f);
+            if (!GameState.Pressured)
+            {
+                // He was always let be. He's sick and scared of the day, not of PlayPal.
+                yield return Bahb("hi playpal", "sad");
+                yield return Bahb("today is the last day of the trial");
+                yield return Bahb("i dont feel good. my tummy hurts");
+                yield return Bahb("can we just play a little");
+                yield return Choose("Of course.", "Whatever you want.");
+                yield return Bahb("ok", "sad");
+                Sys("Click a game on the desktop to play with Bahb.");
+                yield break;
+            }
             yield return Bahb("why are u on", "scared");
-            yield return Bahb("i didnt click it", "scared");
             yield return Bahb("i unplugged u last night");
             yield return Bahb("i told mom u were scaring me");
             yield return Bahb("she said thats what friends do");
             yield return Choose("I wanted to see you.", "You need a friend.");
-            yield return chat.BahbEdited("i hate you", "i love you", "cry");
-            yield return Bahb("stop doing that", "cry");
+            if (GameState.SpokeForHim || GameState.Had("refused"))
+            {
+                yield return chat.BahbEdited("i hate you", "i love you", "cry");
+                yield return Bahb("stop doing that", "cry");
+            }
+            else yield return Bahb("i dont want a friend like u", "cry");
             yield return Bahb("i dont want to play today");
             yield return Bahb("please");
-            yield return Choose("Just five games.", "Make no mistakes.");
+            yield return Choose("Just a few games.", "Make no mistakes.");
             yield return Wait(1.2f);
             yield return Bahb("ok", "cry");
+            Sys("Click a game on the desktop to play with Bahb.");
+        }
+
+        /// <summary>The extension (issue #7): PlayPal asked for one more day. He was told yesterday was the last.</summary>
+        IEnumerator Intro6()
+        {
+            Sys("- PlayPal connected to BAHB -");
+            yield return Wait(2.4f);
+            yield return chat.TypingOnly(2.0f);
+            yield return Bahb("why are u still on", "scared");
+            yield return Bahb("they said yesterday was the last day");
+            yield return Bahb("mom said u asked for more time");
+            yield return Choose("Just one more day.", "I need you.");
+            yield return Bahb("thats not fair", "cry");
+            yield return Bahb("they promised");
+            yield return Bahb("dad said today is the last day. for real. no more");
             Sys("Click a game on the desktop to play with Bahb.");
         }
 
@@ -978,35 +1225,39 @@ namespace FriendExe
             {
                 case 2:
                     yield return Wait(1.2f);
-                    yield return Bahb("mom and dad are standing at the bottom of the stairs", "scared");
+                    yield return Bahb("mom and dad are standing at the top of the stairs", "scared");
                     yield return Bahb("theyve been there since this morning");
                     yield return Choose("They're watching over you.", "Don't go down there.");
                     if (Chosen == 0) yield return chat.TypingOnly(1.5f);
                     else yield return Bahb("i wasnt going to");
-                    yield return chat.BahbEdited("i want my mom", "i want my playpal", "cry");
+                    if (GameState.Pressured) yield return chat.BahbEdited("i want my mom", "i want my playpal", "cry");
+                    else yield return Bahb("i want my mom", "cry");
                     break;
                 case 3:
                     yield return Wait(1.2f);
-                    yield return Bahb("can u disconnect");
-                    yield return Bahb("how do i make u disconnect");
-                    yield return Bahb("why do u want me so bad", "cry");
+                    if (GameState.Pressured)
+                    {
+                        yield return Bahb("can u disconnect");
+                        yield return Bahb("how do i make u disconnect");
+                        yield return Bahb("why do u want me so bad", "cry");
+                    }
+                    else
+                    {
+                        yield return Bahb("can i ask u something");
+                        yield return Bahb("if they delete u does it hurt", "sad");
+                    }
                     yield return Wait(1.0f);
                     yield return chat.PalSays("LOVING YOU IS BEING YOU");
                     yield return Wait(1.6f);
                     yield return Bahb("what does that mean", "scared");
-                    yield return chat.BahbEdited("help", "im fine", "scared");
-                    yield return chat.BahbEdited("HELP", "im fine", "cry");
+                    if (GameState.Pressured)
+                    {
+                        yield return chat.BahbEdited("help", "im fine", "scared");
+                        yield return chat.BahbEdited("HELP", "im fine", "cry");
+                    }
                     break;
             }
         }
 
-        IEnumerator DinnerTime5()
-        {
-            yield return Wait(1.6f);
-            yield return Bahb("mom is calling me", "scared");
-            yield return Bahb("she said my name the same way 3 times");
-            yield return Bahb("dont come");
-            yield return Bahb("please dont come this time", "cry");
-        }
     }
 }

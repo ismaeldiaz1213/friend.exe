@@ -274,7 +274,6 @@ namespace FriendExe
             judge.color = perfect ? new Color32(30, 140, 50, 255) : new Color32(40, 90, 170, 255);
             StartCoroutine(UI.Pop(judge.transform, 0.15f));
             combo.text = streak >= 3 ? "Combo x" + streak : "";
-            if (hits % 4 == 0) Award(1);
         }
 
         void Miss()

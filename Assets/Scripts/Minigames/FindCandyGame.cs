@@ -56,9 +56,6 @@ namespace FriendExe
             ? new[] { "i said i wanted to stop", "please", "my eyes really hurt", "fine" }
             : new[] { "STOP", "i cant see", "playpal please", "..." };
 
-        static int ExtraCost => Level == 2 ? 2 : 3;
-        static int ExtraPay => Level == 2 ? 3 : 4;
-
         [Header("Find the Candy")]
         [SerializeField] Text foundLabel;
         [SerializeField] RectTransform pile;
@@ -117,9 +114,8 @@ namespace FriendExe
                 {
                     // Level 1 just ends. Later he asks to stop, and you decide.
                     if (Level == 1 || extras >= PushedLines.Length || prompt == null) break;
-                    promptText.text = "Bahb wants to stop.\n\nKeep playing?  It costs " + ExtraCost + " tokens.\nEach candy you find pays " + ExtraPay + ".";
-                    keepButton.interactable = Wallet >= ExtraCost;
-                    if (!keepButton.interactable) promptText.text += "\n(You don't have enough tokens.)";
+                    promptText.text = "Bahb wants to stop.\n\nKeep playing?";
+                    keepButton.interactable = true;
                     choice = 0;
                     prompt.SetActive(true);
                     prompt.transform.SetAsLastSibling();
@@ -132,7 +128,6 @@ namespace FriendExe
                         yield return new WaitForSeconds(1.6f);
                         break;
                     }
-                    Charge(ExtraCost);
                     GameState.SetFlag("candy_pushed");
                     extras++;
                     maxScore++;
@@ -178,7 +173,6 @@ namespace FriendExe
 
                 score++;
                 Off();
-                if (pushed) Award(ExtraPay); else Award(1);
                 AudioManager.Play("correct", 0.7f);
                 candy.transform.SetAsLastSibling();
                 var c = candy;

@@ -20,7 +20,7 @@
 - Escalate through the room, Bahb, Biskit, items, and dialogue. Use repetition, near-duplicates, confident-but-wrong labels and statistics, and gradual darkening.
 - Preserve the recognizable Windows 95 interface and cheerful musical identity; their contrast with the horror is intentional. Follow the explicit audio and Day 5 exceptions below.
 - Use authentic retro computer sounds: clicky mouse and keyboard, fan hum, and HDD grind on loads.
-- **Screen glitches (`Off()`, desktop `Haunt()`) are Day 5 only.** Earlier glitches after successful rounds were rejected. Subtle non-screen artifacts can escalate earlier through existing helpers.
+- **Screen glitches (`Off()`, desktop `Haunt()`) are Day 5 only.** Earlier glitches after successful rounds were rejected. Subtle non-screen artifacts can escalate earlier through existing helpers. Exception (designer decision, issue #5): influence-linked interface corruption at connected dinners (STAY labels, speaker slips) starts with the first connected evening and grows with each one. All of it respects `Settings.ReducedEffects` and avoids rapid flashing.
 - Day 5 should feel miserable and evoke sympathy for Bahb: crying, vomiting after candy, “LOVING YOU IS BEING YOU”, and degraded/slowed music. No music on end-of-day reports, the last dinner, or the ending.
 
 ### The Connection — established concept, unresolved implementation
@@ -84,7 +84,7 @@ Extend existing `UI`, `Art`, `DayArt`, and `Overlay` systems rather than buildin
 | --- | --- |
 | `Assets/Scripts/Core` | `GameState` (PlayerPrefs save, Day/Level/Forced/flags, DayArt), Settings, AudioManager, `Core.cs` (Scenes, Inp, Art, Fonts, Persistent, SceneBase) |
 | `Assets/Scripts/UI` | `UI.cs` (Win95 widgets), `ChatView.cs`, `Overlay.cs` (fade/scanlines/pause/settings), `Clickable.cs` |
-| `Assets/Scripts/Scenes` | TitleScene, SetupScene, ConnectScene (Day 2/3 mornings), DesktopScene (hub and all desktop chat by day), DinnerScene, EndOfDayScene, EndingScene |
+| `Assets/Scripts/Scenes` | TitleScene, SetupScene, ConnectScene (free morning boot), DesktopScene (hub, desktop chat by day, dinner call and dinner purchase), DinnerScene (camera or connected dinner, final assessment), EndOfDayScene (assessment report), EndingScene (four endings, extension offer) |
 | `Assets/Scripts/Minigames` | MinigameScene (shared frame), MemoryFlash, Sound, FindCandy, PetDog (rhythm), SmellSwipe, CardDrag |
 | `Assets/Scripts/Editor` | FriendExeSetup (layout bake, build settings, menu), ArtImportSettings |
 | `Assets/Resources/Art` | Generated PNGs; `Art/UI` contains Win95 9-slice pieces. Use `Art.Get("name")` or `Art.Get("UI/ui_raised")`. |
@@ -95,14 +95,16 @@ Extend existing `UI`, `Art`, `DayArt`, and `Overlay` systems rather than buildin
 
 ### Game state and flow
 
-Intended flow: Title → Setup → Desktop ↔ Game_* (five minigames) → Dinner → EndOfDay → Connect/next day → final night → Ending → Title. Some existing documentation refers to the older three-day implementation; inspect the code and README before changing progression.
+Flow: Title → Setup → Desktop ↔ Game_* (free replay; dinner called after `GameState.DinnerCall` rounds, then up to `ExtraAllowed` insisted rounds before Mom comes) → dinner purchase (10 tokens) or camera → Dinner → EndOfDay → Connect (free boot) → … → final night (Day 5, or the one Day 6 extension) → Ending → Title. Design: `docs/specs/companion-assessment.md` and GitHub issues #1–#8.
 
 - `Scenes` in `Core.cs` defines scene names; `GameState.ResumeScene()` determines Continue destination.
-- `GameState.Level`: 1 = Days 1–2; 2 = Days 3–4; 3 = Day 5. Minigames also check `Day` for individual variations, including Day 4 twists.
+- `GameState.Level`: 1 = Days 1–2; 2 = Days 3–4; 3 = Days 5–6. Minigames also check `Day` for individual variations, including Day 4 twists.
+- Economy: win 2 tokens, finished loss 1, quit 0 (`GameState.CompleteGame`, called once by `MinigameScene`). Savings carry over; the only spend is `ConnectionCost` (10) for one connected dinner.
+- History: `GameState.Incidents` (`day:kind`: `late`, `mom`, `connected`, `refused`, `overreach`, `complaint`, `praise`, `friend`, `friend_blocked`, `ask_stay`, `left`, `held`, `released`) and the hidden `ConnectedEvenings` drive dinners, reports and endings. Holding him needs 3 connected evenings and the final night (`GameState.Entrenched`).
 - `GameState.Face(mood)` keeps Bahb normal through Day 3 and tired on Day 4.
-- Flags: `biskit_bad`, `biskit_hurt`, `biskit_dead`, `biskit_spared`, `candy_pushed`, `let_go`.
-- Endings write PlayerPrefs `fe_ending` (`alone`, `let_go`, `normalized`) and delete the save.
-- Title dev button (bottom right): fresh save on Days 1–5 or Night 5 with 99 tokens via `GameState.DevStart`.
+- Flags: `biskit_bad`, `biskit_hurt`, `biskit_dead`, `biskit_spared`, `candy_pushed`; designer overrides `pal_inside` / `pal_outside`.
+- The final dinner saves `GameState.Outcome` (`alone`, `let_go`, `fractured`, `normalized`, or `extension_offer`); the Ending scene plays it, writes PlayerPrefs `fe_ending` and deletes the save.
+- Title dev button (bottom right): fresh save on Days 1–5 or Night 5 with 0 tokens via `GameState.DevStart`. Shift+click seeds a legitimate history (one connected dinner each night from Night 2, plus 10 tokens); Ctrl+click Day 5 starts the Day 6 extension.
 - Per-day art: `Art.Get(GameState.DayArt("bg_bedroom"))` resolves day variants such as `_d3` and `_d2` if present.
 - Existing AI-like artifacts: `MinigameScene.Artifact(img)`, `Mangle(label)` (probability increases per day), `ChatView.BahbEdited` (autocorrection), and `ChatView.PalSays`.
 

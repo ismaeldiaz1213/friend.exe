@@ -309,17 +309,21 @@ namespace FriendExe
 
         /// <summary>Runtime-only modal message box. Buttons are (label, action) pairs.</summary>
         public static RectTransform MessageBox(Transform stage, string title, string message, params (string label, Action action)[] buttons)
+            => MessageBox(stage, title, message, 460, 210, 110, buttons);
+
+        /// <summary>Runtime-only modal message box with a chosen window size and button width.</summary>
+        public static RectTransform MessageBox(Transform stage, string title, string message, float w, float h, float bw,
+                                               params (string label, Action action)[] buttons)
         {
             var root = Node(stage, "MessageBox");
             root.Fill();
             Blocker(root, 0.15f);
             var win = Window(root, title, out var body, Art.Get("icon_computer"));
-            float w = 460, h = 210;
             win.Place((1280 - w) / 2, (720 - h) / 2 - 20, w, h);
             var t = Label(body, message, 16, Ink, TextAnchor.UpperLeft);
             t.RT().Fill(12, 12, 12, 56);
             if (buttons == null || buttons.Length == 0) buttons = new (string, Action)[] { ("OK", null) };
-            float bw = 110, gap = 12;
+            float gap = 12;
             float total = buttons.Length * bw + (buttons.Length - 1) * gap;
             float x0 = (w - 16 - total) / 2;
             for (int i = 0; i < buttons.Length; i++)

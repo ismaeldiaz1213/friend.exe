@@ -208,6 +208,10 @@ namespace FriendExe
             nextButton.interactable = false;
             yield return new WaitForSeconds(0.8f);
             yield return Parent(promptField, "You are about to speak to Bahb. He needs a friend for the summer. Make no mistakes.");
+            yield return new WaitForSeconds(0.6f);
+            // The trial: the parents promised Bahb he can try PlayPal until it ends. Failing it means deletion.
+            yield return Parent(promptField, "\n\nYou will be assessed for " + GameState.Days +
+                                " days. We told him he can try you until then. If you are not right for him, you will be deleted.", promptField.text);
             yield return new WaitForSeconds(0.5f);
             nextButton.interactable = true;
             yield return WaitNext();
@@ -221,9 +225,11 @@ namespace FriendExe
             heading.text = "Ready to connect";
             connectText.text =
                 "PlayPal will now connect to Bahb.\n\n" +
-                "First connection:   FREE\n" +
-                "Each day after:    " + GameState.ReconnectCost + " tokens\n\n" +
-                "Tokens are earned by playing games together.";
+                "Trial period:   " + GameState.Days + " days\n" +
+                "Assessment:     daily, by FAMILY (D:)\n" +
+                "Not right for Bahb:   PlayPal is deleted\n\n" +
+                "Tokens are earned by playing games together.\n" +
+                "Coming to dinner with Bahb: " + GameState.ConnectionCost + " tokens.";
             ShowPage(pageConnect);
             UI.SetLabel(nextButton, "Connect");
             yield return WaitNext();
@@ -265,15 +271,15 @@ namespace FriendExe
         }
 
         /// <summary>The parent types. Perfectly evenly. No mistakes.</summary>
-        IEnumerator Parent(Text field, string text)
+        IEnumerator Parent(Text field, string text, string already = "")
         {
             for (int i = 1; i <= text.Length; i++)
             {
-                field.text = text.Substring(0, i) + "_";
+                field.text = already + text.Substring(0, i) + "_";
                 if (text[i - 1] != ' ') AudioManager.Play("key", 0.5f, 1f);
                 yield return new WaitForSeconds(0.085f);
             }
-            field.text = text;
+            field.text = already + text;
             yield return new WaitForSeconds(0.35f);
         }
 

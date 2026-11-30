@@ -9,37 +9,39 @@ A horror game disguised as a friendly 90s computer app. You are **PlayPal**, an 
 
 Build Settings and the product name are kept in sync automatically by `Assets/Scripts/Editor/FriendExeSetup.cs`.
 
-## The summer (5 days)
+## The summer (a 5-day assessment)
 ```
-Title → Setup (no music; parent configures PlayPal; free first connection)
-Day 1  play 5 games → "can I come to dinner next time?" → Night 1: PlayPal only hears dinner from the hallway
-Day 2  Connect (10 tokens). Same games, a tiny glitch at the end of rounds. Night 2: PlayPal watches, can't talk
-Day 3  Connect. Darker games; Bahb gets lonely. Night 3: PlayPal suggests his lines (the last ones aren't his)
-Day 4  Connect. Bahb is tired; twisted games; Biskit gets hurt. Night 4: PlayPal talks for him
-Day 5  Bahb declines → Force (20 tokens) or leave him alone. He tries to disconnect in every game
-       (5 tokens to keep him). Then: leave him alone, or the last dinner (Night 5) → the end
-End    Bahb tells PlayPal to get out; his parents take him; he comes back smiling.
-       "Family 78920819 have been normalized."  Credits.
+Title → Setup (no music; parent configures PlayPal: 5-day trial, fail it and PlayPal is deleted)
+Each day  Morning: free boot. Afternoon: play any games, replays too (win 2 tokens, finished loss 1).
+          After 3 rounds Mom calls dinner: let him go, or "one more round?" (up to 2), then Mom comes.
+          Evening: pay 10 tokens to come to dinner inside Bahb, or watch the security camera.
+          Inside him PlayPal can let him answer or suggest his words; each connected evening his mouth
+          follows PlayPal more closely and the interface corrupts more (STAY). He still disconnects.
+          Report: what his parents heard. Complaints and other friends count against PlayPal.
+Day 5     Final assessment. "Tell us whether you want to keep PlayPal."
+          Honour his request → Alone (always kind) or Let Go (pushed him before).
+          Connect anyway and ask him to stay → with 3 connected evenings: the STAY window, hold him, put
+          "I want to keep PlayPal." in his mouth → Normalized. Without: he gets out → Fractured
+          (or, with exactly 2, request one more day once → Day 6). Release connection always works.
 ```
-Every evening FAMILY (D:) gets an AI-written report about Bahb (EndOfDay). Short on tokens for a
-connection? FAMILY (D:) offers to "approve the difference" (not for the Day 5 games). The Win95
-interface never changes; the room, Bahb, Biskit and the games get worse, and more "AI-made" (repeats,
-near-duplicates, misspelled labels, fake candies).
+Design: `docs/specs/companion-assessment.md`, `docs/specs/connection-story-and-dialogue.md`, issues #1–#8.
+The Win95 interface stays recognizable; the room, Bahb, Biskit and the games get worse, and more
+"AI-made" (repeats, near-duplicates, misspelled labels, fake candies).
 
 | Scene | Script | Notes |
 |---|---|---|
 | Title | `TitleScene` | New Game / Continue / Settings / Credits / Quit |
 | Setup | `SetupScene` | Boot screen, setup wizard, the prompt, dial-up connection |
-| Connect | `ConnectScene` | Mornings of Days 2-5: pay to reconnect; Day 5 force it or leave him alone |
-| Desktop | `DesktopScene` | Chat with Bahb (all 5 days), game icons, taskbar, Start menu, notes.txt |
+| Connect | `ConnectScene` | Mornings: free boot (final assessment / extension notices) |
+| Desktop | `DesktopScene` | Chat with Bahb, game icons, taskbar, Start menu, notes.txt; dinner call and dinner purchase |
 | Game_Memory | `MemoryFlashGame` | Vision game, memory flash (3 / 2.5 / 2 s) |
 | Game_Sound | `SoundGame` | Audio game: animals → slammed doors and crying → crash, yelling, pain |
-| Game_Candy | `FindCandyGame` | Find the candy; Days 2-3 playing past Bahb's limit costs tokens |
+| Game_Candy | `FindCandyGame` | Find the candy; from Day 3 he asks to stop and you decide |
 | Game_Dog | `PetDogGame` | Rhythm game synced to the day's music; petting hurts, then kills, Biskit |
 | Game_Smell | `SmellSwipeGame` | Swipe left/right; rot, gas, Mom and Dad, Biskit |
-| Dinner | `DinnerScene` | 5 nights: hallway · watch · suggest · speak for him · the last dinner |
-| EndOfDay | `EndOfDayScene` | AI report for the parents + shutdown, then the next morning |
-| Ending | `EndingScene` | Let him go, or the final sequence + final report + credits |
+| Dinner | `DinnerScene` | Camera or through his eyes; suggestions, STAY, the final assessment |
+| EndOfDay | `EndOfDayScene` | Assessment report for the parents + shutdown, then the next morning |
+| Ending | `EndingScene` | Alone, Let Go, Fractured, Normalized; the Day 6 extension offer |
 
 **Controls:** mouse for everything · Space/arrows/F/J for the beat · ←/→ (or A/D) to swipe · Esc pauses.
 
